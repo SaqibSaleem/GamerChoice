@@ -1,0 +1,1 @@
+Demo project showcasing eBay & Walmart API integration with a web app for inventory and order management. Includes ShipEngine API for shipping labels and mobile API support. Selected code only; for demonstration of backend, API integration, and real-time sync.
