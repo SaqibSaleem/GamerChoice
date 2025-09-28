@@ -1,0 +1,2840 @@
+﻿@model List<GetReadyLogsForListingHelperWithErrors>
+@{
+    var Counter = 1;
+    var SpecCounter = 1;
+    var ErrorCount = 0;
+    if (Model != null && Model.Count > 0)
+    {
+        foreach (var i in Model)
+        {
+            ErrorCount = i.ErrorCount;
+        }
+    }
+}
+
+<style>
+    /*Swaping*/
+    .dragdrop {
+        background: red;
+        margin: 31px;
+        width: 100px;
+    }
+
+    .ui-state-hover {
+        background: lightyellow;
+    }
+
+    .ui-state-active {
+        background: lightgray
+    }
+    /*Slect2 issues*/
+    .select2-container {
+        width: 100% !important;
+    }
+
+    ul li:first-child {
+        margin-right: 0px !important;
+        font-weight: 100 !important;
+        font-size: 17px !important;
+    }
+
+    ul li:last-child {
+        margin-right: 0px !important;
+        font-weight: 100 !important;
+        font-size: 17px !important;
+        margin-left: 0px !important;
+    }
+    /* === CSS FILTER EFFECTS === */
+    .firstBlur.modalBlur > *:not(.modal) {
+        -webkit-filter: blur(8px);
+    }
+</style>
+
+<input type="hidden" id="modelCount" value="@Model.Count" />
+<input type="hidden" id="ErrorCount" value="@ErrorCount" />
+
+<table class="table table-striped firstBlur">
+    <thead>
+        <tr>
+            <th width="2%"><input id="select_all" class="checkbox-custom-size" type="checkbox" /></th>
+            <th width="25%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Details</th>
+            <th width="1%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Qty </th>
+            <th width="4%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> <span id="StorePrice"> Price </span></th>
+            <th width="3%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Category </th>
+            <th width="4%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Condition </th>
+            <th width="3%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Warehouse Quantity </th>
+            <th width="4%" style="display:none"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Unique ID </th>
+            <th width="5%" style="display:none"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Category Id </th>
+            <th width="5%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Weight Major</th>
+            <th width="5%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Weight Minor </th>
+            <th width="5%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Weight Unit </th>
+            <th width="7%"><span class="text-muted"><i class="fas fa-long-arrow-alt-down"></i><i class="fas fa-long-arrow-alt-up"></i></span> Shipping Profile </th>
+        </tr>
+    </thead>
+    <tbody id="myTable">
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var data in Model)
+            {
+                <tr class="ListTr">
+                    <td>
+                        <input class="checkbox-custom-size checkBoxClass" type="checkbox" />
+                        @if (data.ErrorId != 0)
+                        {
+                            <span><i style="color:red;font-size:35px; cursor:pointer" class="fa fa-exclamation getErrorsForReadyItem"></i></span>
+                            @*<span><i style="color:red; cursor:pointer" onclick="GetErrorsForReadyItem(@data.SKU, @data.ErrorId)" class="fa fa-exclamation getErrorsForReadyItem"></i></span>*@
+                        }
+                    </td>
+                    <td>
+                        <div class="row mt-0">
+                            <div class="col-lg-2 col-md-4 col-sm-12">
+                                <img class="ItemImage" id="firstimagerep" width="100%" src="@data.Images" alt="">
+                            </div>
+
+                            <div class="col-lg-10 col-md-8 col-sm-12">
+                                @if (data.Category == "Video Games")
+                                {
+                                    <p class="m-0 text-primary NewPName"><i style="color:blue; cursor:pointer" class="FlipItemImage"><img style="width:30px" src="/assets/images/flip.png"></i> @data.ProductName</p>
+                                }
+                                else
+                                {
+                                    <p class="m-0 text-primary NewPName">@data.ProductName</p>
+                                }
+                                <p class="m-0">(@data.UPC)</p>
+                                <p class="m-0">
+                                    Custom Label (SKU): @data.SKU
+                                </p>
+
+                                <input class="item-specifics-btn btn-listing-item cursor-pointer" type="button" data-toggle="modal" data-target="#ItemSpecificsModal" value="Item Specifics" />
+                                <a href="#" class="btn-listing-item btneBaySales" type="button">eBay Sales</a>
+                                <a href="#" class="btn-listing-item btneBayMarket" type="button">eBay Market</a>
+                                <a href="#!" class="btn-listing-item shipping-profile-edit" type="button">Packing Info</a>
+                                <a href="/WebScrapping/view_ScrappeProducts?upc=@data.UPC&list_upcs=@data.UPC" target="_blank" class="btn-listing-item" style="width: 160px;padding: 2px;" type="button">Scrape Sold Data</a>
+                                <br>
+                                <br>
+                                @Html.ActionLink(" List Manually ", "ReadyItemsListingBySKU", "ReadyItemsListing", new { SKU = data.SKU }, htmlAttributes: new { @class = "btn-listing-item", @target = "_blank", @type = "button", @style = "border-radius: 25px;background-color: #4E73DF;color: white;border: 0px;width: 130px;" })
+                                @if (@data.ProductName.Length > 80)
+                                {
+                                    @*<p style="margin-top:10px"><span style="color: red;">Title exceeds 80 characters</span></p>*@
+                                }
+                                @if (@data.ErrorDescription != "")
+                                {
+                                    <div style="color: red;" class="errordiv">@data.ErrorDescription</div>
+                                }
+
+                            </div>
+                        </div>
+                    </td>
+                    <td class="WareHouseQuantity">@data.WareHouseQuantity</td>
+                    <td class="FinalPrice">$<span class="PriceCounter" id="@Counter">@string.Format("{0:.##}", data.FinalPrice)</span>&nbsp;<i class="fas fa-pencil-alt price-edit"></i></td>
+                    <td class="Category removeidcat">@data.Category</td>
+                    <td class="Condition">@data.Condition</td>
+                    <td class="ActualWareHouseQuantity">@data.ActualWareHouseQuantity</td>
+                    <td class="UniqueID" style="display:none">@data.UniqueID</td>
+                    <td class="CategoryId" style="display:none">@data.CategoryId</td>
+                    @*<td class="SkuWeightMajor removeid">@data.SkuWeightMajor</td>
+                        <td class="SkuWeightMinor removeid">@data.SkuWeightMinor</td>*@
+                    <td class="SkuWeightMajor"><span class="SkuWeightMajor1 removeid" >@data.SkuWeightMajor</span>@*&nbsp;<i class="fas fa-pencil-alt shipping-profile-edit"></i>*@</td>
+                    <td class="SkuWeightMinor"><span class="SkuWeightMinor1 removeid">@data.SkuWeightMinor</span>@*&nbsp;<i class="fas fa-pencil-alt shipping-profile-edit"></i>*@</td>
+                    <td class="SkuWeightUnit">@data.SkuWeightUnit</td>
+                    @*<td class="SkuShippingProfile">@data.SkuShippingProfile</td>*@
+                    <td class="SkuShippingProfile"><span class="shippingprofiledataa removeid">@data.SkuShippingProfile</span>@*&nbsp;<i class="fas fa-pencil-alt shipping-profile-edit"></i>*@</td>
+                    <td class="Specifics" style="display:none">@data.Specifics</td>
+                    <td style="display:none" class="prodImage">@data.Images</td>
+                    <td style="display:none" class="prodName">@data.ProductName</td>
+                    <td style="display:none" class="SKU">@data.SKU</td>
+                    <td style="display:none" class="UPC">@data.UPC</td>
+                    <td style="display:none" class="skuPackageDepth removeid">@data.skuPackageDepth</td>
+                    <td style="display:none" class="skuPackageLength removeid">@data.skuPackageLength</td>
+                    <td style="display:none" class="SkuPackageType removeid">@data.SkuPackageType</td>
+                    <td style="display:none" class="SkuPackageWidth removeid">@data.SkuPackageWidth</td>
+                    <td style="display:none" class="Platform">@data.Platform</td>
+
+                    <td style="display:none" class="SpecificsJson"><span class=SpecificCounter id="Spc+@SpecCounter">@data.SpecificsJson</span></td>
+                </tr>
+                Counter++;
+                SpecCounter++;
+            }
+        }
+    </tbody>
+</table>
+<input type="hidden" id="SpecCounterCal" />
+<div class="modal fade firstBlur" id="ItemSpecificsModal" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="width: 100rem !important; margin-left: -324px;">
+            <div class="modal-header">
+                <h3>Items Specifications</h3>
+                <input type="hidden" id="UPCData" />
+                <input type="hidden" id="CategoryId" />
+                <input type="hidden" id="SpecificSKU" />
+                <button type="button" class="close closeandremoveiditem" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="col-lg-12 row">
+                    <div class="col-lg-3">
+                        <img id="ProductImage" class="ItemImage" style="height: 145px;" src="" />
+                    </div>
+                    <div class="col-lg-7 row">
+                        <div class="col-lg-4">
+                            <strong>Product Name</strong>
+                            <br />
+
+                        </div>
+                        <div class="col-lg-8">
+                            <textarea cols="3" rows="3" style="height:100px" type="text" row="5" class="form-control ProductNameCounter" id="ProductName" name="ProductName"></textarea><span id="ProductNameCount" class="ProductNameCount" style='color:#495057;float:right'></span>
+                            <span id="NameLength" style="color:red"></span>
+
+                        </div>
+                        <div class="col-lg-4">
+                            <strong>Category</strong>
+                        </div>
+                        <div class="col-lg-8">
+                            @*<span class="form-control" id="ProductCategory"></span>*@
+                            <select class="form-control categorydropdown">
+                                @foreach (var item in ViewBag.eBayCategories)
+                                {
+                                    <option class="categorydropdownunselect" value="@item.EbayCategoryID">@item.InternalCategory </option>
+                                }
+
+                            </select>
+
+                            <input type="hidden" id="GetRowId" />
+                        </div>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <button class="btn-listing-item-header form-control" id="PartialScraping" style="height: 55px" type="button">Partial Scraping</button>&nbsp;
+                        <button class="btn-listing-item-header form-control" id="FullScraping" style="height: 45px;" type="button">Full Scraping</button>
+                    </div>
+                </div>
+                <hr />
+                <div class="col-md-12 row">
+                    <div class="col-lg-4">
+                        <table>
+                            <thead>
+                                <tr style="height: 0px !important;">
+                                    <td colspan="3" style="text-align: center; font-weight: 700;">Required</td>
+                                </tr>
+                                <tr style='height: 10px!important;'>
+                                    <th width="20%">Name</th>
+                                    <th width="80%">Value</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <table>
+                            <thead>
+                                <tr style="height: 0px !important;">
+                                    <td colspan="3" style="text-align: center; font-weight: 700;">Recommended</td>
+                                </tr>
+                                <tr style='height: 10px!important;'>
+                                    <th width="20%">Name</th>
+                                    <th width="80%">Value</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div class="col-lg-4">
+                        <table>
+                            <thead>
+                                <tr style="height: 0px !important;">
+                                    <td colspan="3" style="text-align: center; font-weight: 700;">Optional</td>
+                                </tr>
+                                <tr style='height: 10px!important;'>
+                                    <th width="20%">Name</th>
+                                    <th width="80%">Value</th>
+                                    <th></th>
+                                </tr>
+
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+                <div class="row col-md-12 row" style="margin-left:.5px;height:370px;overflow-y: scroll;margin-top:15px">
+                    <div class="col-lg-4">
+                        <table id="ItemSpecificTable" style="width: 100%;">
+                            @*<thead>
+                                    <tr style="height: 0px !important;">
+                                        <td colspan="3" style="text-align: center; font-weight: 700;">Required</td>
+                                    </tr>
+                                    <tr style='height: 10px!important;'>
+                                        <th width="20%">Name</th>
+                                        <th width="80%">Value</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>*@
+                            <tbody id="ModalTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-4">
+                        <table id="ItemSpecificTable1" style="width: 100%;">
+                            @*<thead>
+                                    <tr style="height: 0px !important;">
+                                        <td colspan="3" style="text-align: center; font-weight: 700;">Recommended</td>
+                                    </tr>
+                                    <tr style='height: 10px!important;'>
+                                        <th width="20%">Name</th>
+                                        <th width="80%">Value</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>*@
+                            <tbody id="recommendedData">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-4">
+                        <table id="ItemSpecificTable2" style="width: 100%;">
+                            @*<thead>
+                                    <tr style="height: 0px !important;">
+                                        <td colspan="3" style="text-align: center; font-weight: 700;">Optional</td>
+                                    </tr>
+                                    <tr style='height: 10px!important;'>
+                                        <th width="20%">Name</th>
+                                        <th width="80%">Value</th>
+                                        <th></th>
+                                    </tr>
+
+                                </thead>*@
+                            <tbody id="optionaldata">
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+
+                @*<div class="col-lg-2">
+                        <button class="btn-listing-item-header form-control" id="PartialScraping" style="height: 55px" type="button">Partial Scraping</button>&nbsp;
+                        <button class="btn-listing-item-header form-control" id="FullScraping" style="height: 45px;" type="button">Full Scraping</button>
+                    </div>*@
+            </div>
+            @*<div class="col-md-12 row" style="margin-left:.5px;height:370px;overflow-y: scroll;margin-top:15px">
+                    <div class="col-lg-4">
+                    <table id="ItemSpecificTable" style="width: 100%;">
+                        <thead>
+                            <tr style="height: 0px !important;">
+                                <td colspan="3" style="text-align: center; font-weight: 700;">Required</td>
+                            </tr>
+                            <tr style='height: 10px!important;'>
+                                <th width="20%">Name</th>
+                                <th width="80%">Value</th>
+                               <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ModalTableBody">
+                        </tbody>
+                    </table>
+                    </div>
+                    <div class="col-lg-4">
+                    <table id="ItemSpecificTable1" style="width: 100%;">
+                        <thead>
+                            <tr style="height: 0px !important;">
+                                <td colspan="3" style="text-align: center; font-weight: 700;">Recommended</td>
+                            </tr>
+                            <tr style='height: 10px!important;'>
+                                <th width="20%">Name</th>
+                                <th width="80%">Value</th>
+                               <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendedData">
+                        </tbody>
+                    </table>
+                    </div>
+                    <div class="col-lg-4">
+                         <table id="ItemSpecificTable2" style="width: 100%;">
+                        <thead>
+                            <tr style="height: 0px !important;">
+                                <td colspan="3" style="text-align: center; font-weight: 700;">Optional</td>
+                            </tr>
+                            <tr style='height: 10px!important;'>
+                                <th width="20%">Name</th>
+                                <th width="80%">Value</th>
+                               <th></th>
+                            </tr>
+
+                        </thead>
+                        <tbody id="optionaldata">
+                        </tbody>
+                    </table>
+                    </div>
+
+
+                </div>*@
+            <div class="modal-footer">
+                <button type='button' class="btn btn-success" onclick="AddItemSpecifics()"><i class='fa fa-plus'></i></button>
+                <button type="button" id="updateItemSpecific" class="btn btn-primary">Update</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+@*<div id="ItemSpecificsModal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+                    </div>
+                    <div class="row col-md-12" style="margin-left:.5px">
+                        <button class="btn-listing-item-header" id="PartialScraping" type="button">Partial Scraping</button>&nbsp;
+                        <button class="btn-listing-item-header" id="FullScraping" type="button">Full Scraping</button>
+                    </div>
+                    <div class="row col-md-12">
+                        <div class="col-md-4">
+                            <img id="ProductImage" style="width:inherit" src="" />
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Product Name</strong>
+                                </div>
+                                <div class="col-md-8">
+
+                                    <textarea style="height:100px" type="text" row="5" class="form-control ProductNameCounter" id="ProductName" name="ProductName"></textarea><span id="ProductNameCount" class="ProductNameCount" style='color:#495057;float:right'></span>
+                                    <span id="NameLength" style="color:red"></span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row" style="padding-top:5%">
+                                <div class="col-md-6">
+                                    <strong>Category</strong>
+                                </div>
+                                <div class="col-md-6">
+                                    <span id="ProductCategory"></span>
+                                    <input type="hidden" id="GetRowId" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <table id="ItemSpecificTable" style="width: 100%;">
+                            <thead>
+                                <tr style='height: 10px!important;'>
+                                    <th width="20%">Name</th>
+                                    <th width="80%">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ModalTableBody">
+                            </tbody>
+                        </table>
+                        <div class="modal-footer">
+                            <button type='button' onclick="AddItemSpecifics()"><i class='fa fa-plus'></i></button>
+                            <button type="button" id="updateItemSpecific" class="btn btn-primary">Update</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>*@
+
+<div id="ErrorsModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="margin-left: -250px !important; width: 235% !important">
+            <div class="modal-header">
+                <h4 class="modal-title">Items Details</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body" style="padding: 0.25rem !important;">
+                <div style="height:210px" class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr style='height: 50px!important;'>
+                                <th style="width: 15%;">SKU</th>
+
+                                <th style="width: 50%;">Long Error</th>
+                                <th style="width: 10%;">Error Code</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ErrorsModalTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="ItemPriceModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Item Price</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12">
+                            <div class="form-group">
+                                <label for="Price">Price</label>
+                                <input type="text" class="form-control amount" id="Price" name="Price" placeholder="Enter New Price" autocomplete="off" />
+                                <input type="hidden" class="form-control" id="OldPrice" name="OldPrice" />
+                                <input type="hidden" class="form-control" id="OldSku" name="OldSku" />
+                                <input type="hidden" class="form-control" id="RowId" name="RowId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="OtherSkuPricingTable" style="width: 100%;">
+                                <thead>
+                                    <tr style='height: 10px!important;'>
+
+                                        <th>Condition</th>
+                                        <th>Quantity</th>
+                                        <th>Warehouse Quantity</th>
+                                        <th>Price</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="OtherSkuPricingTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 d-block">
+                            <button type="submit" id="btn-Update-Price"
+                                    class="btn btn-primary pull-right">
+                                Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*///package category further*@
+<div id="packagename" class="modal fade" role="dialog" style="z-index: 99999; padding-left: 21px; margin-top: 4rem;">
+    <div class="modal-dialog modal-sm">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Package Name</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                     <div id="packagenameselect"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Shippingprofile edit model *@
+
+<div id="ShippingprofileModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-xl">
+
+        <!-- Modal content-->
+        <div class="modal-content ">
+            <div class="modal-header">
+                <h4 class="modal-title">Change Packing Info</h4>
+                <button type="button" class="close closeandremoveid" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Presets</label>
+                            <select class="form-control categorydropdownshipping" id="categorydropdownshipchng">
+                                <option class="categorydropdownshipping" value="0">Custom </option>
+                                @foreach (var item in ViewBag.PackingPreset)
+                                {
+                                    <option class="" value="@item.Id">@item.Name  </option>
+                                }
+
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">SKU</label>
+                            <input type="text" class="form-control" id="skushippingval" readonly />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Type</label>
+                            <select class="form-control packagetypedropselected">
+                                @foreach (var item in ViewBag.PackageType)
+                                {
+                                    <option class="unselectedptype" value="@item">@item</option>
+                                }
+
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Weight Major</label>
+                            <input type="text" class="form-control" id="Weightmajorupdate" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Weight Minor</label>
+                            <input type="text" class="form-control" id="Weightminorupdate" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Unit</label>
+                            <input type="text" class="form-control" id="shippingunit" />
+
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        @*///value not found*@
+                        <div class="col-md-3">
+                            <label class="label label-default">Package Category</label>
+                            <select class="form-control" id="packgcategorychng">
+                                @foreach (var item in ViewBag.Packagecategory)
+                                {
+                                    <option value="@item.Id">@item.CategoryName </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="label label-default">Packing</label>
+                            <input class="packagename111 form-control" readonly />
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Length</label>
+                            <input type="text" class="form-control" id="Packagelength" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Depth</label>
+                            <input type="text" class="form-control" id="Packagedepth" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Width</label>
+                            <input type="text" class="form-control" id="Packagewidth" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Shipping Profile</label>
+                            <select class="form-control" id="shippingdropselected">
+                                @foreach (var item in ViewBag.ShippingClassdropdown)
+                                {
+                                    <option class="unselected" value="@item">@item</option>
+                                }
+
+                            </select>
+                            <br />
+
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="updatevalueofShippingprofile()" style="float:right">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*Images Model*@
+<div id="ItemImagesModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="width:575px">
+            <div class="modal-header">
+                <h4 class="modal-title">Item Images</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+
+            <div class="card-body">
+                <div class="container">
+                    <div class="w3-content w3-display-container">
+
+                        <div id="AppendImages">
+                        </div>
+
+                        <button class="w3-button w3-black w3-display-left" onclick="plusDivs(-1)">&#10094;</button>
+                        <button class="w3-button w3-black w3-display-right" onclick="plusDivs(1)">&#10095;</button>
+                    </div>
+
+
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="container">
+        <hr />
+        <button onclick="GetAllIamgeUrls()" id="buttonswapimage" class="btn btn-primary" style="float:right;">Save</button>
+        <br />
+        <div id="all-image" class="d-flex justify-content-center">
+
+
+
+        </div>
+    </div>
+    @*<div>
+            <div class="dragdrop" style="top:0px;  left: 0px;  "> <img src="~/uploads/202105171231433143xyz.jpg" style="width:6rem" ; /></div>
+            <div class="dragdrop" style="top:40px; left: 0px;  "> <img src="~/uploads/202105171231433143xyz.jpg" style="width:6rem" ; /></div>
+            <div class="dragdrop" style="top:60px; left: 0px;  "> <img src="~/uploads/202105171231433143xyz.jpg" style="width:6rem" ; /></div>
+            <div class="dragdrop" style="top:0px;  left: 100px;"> <img src="~/uploads/202105171231433143xyz.jpg" style="width:6rem" ; /></div>
+            <div class="dragdrop" style="top:40px; left: 100px;"> <img src="~/uploads/202105171231433143xyz.jpg" style="width:6rem" ; /></div>
+            <div class="dragdrop" style="top:60px; left: 100px;"> <img src="~/uploads/202105171231433143xyz.jpg" style="width:6rem" ; /></div>
+        </div>*@
+</div>
+
+@*Negative Words Model*@
+
+<div id="NegativeWordsModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row col-md-12">
+                    <h4 class="modal-title">Negative Words List</h4>
+                    <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+                </div>
+
+            </div>
+
+            <div>
+                <table id="NegativeWordsTable" style="width: 100%;">
+                    <thead>
+                        <tr style='height: 10px!important;'>
+                            <th width="10%"></th>
+                            <th width="90%"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="NegativeWordsModalTableBody">
+                    </tbody>
+
+                </table>
+                <div class="modal-footer">
+                    <button onclick="Add()" style="text-align: center;font-size: x-large;" type="button" id="AddWord"><i class="fa fa-plus"></i></button>
+                    <button type="button" id="UpdateNegativeWords" class="btn btn-primary">Update</button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .my-actions {
+        margin: 0 2em;
+    }
+
+    .order-1 {
+        order: 1;
+    }
+
+    .order-2 {
+        order: 2;
+    }
+
+    .order-3 {
+        order: 3;
+    }
+
+    .right-gap {
+        margin-right: auto;
+    }
+</style>
+<script>
+    var row5;
+    var RowId;
+
+    jQuery(document).ready(function () {
+
+        ErrorCount();
+
+        $("#packagename").modal("hide");
+
+        jQuery.fn.swap = function (b) {
+            debugger
+            // method from: http://blog.pengoworks.com/index.cfm/2008/9/24/a-quick-and-dirty-swap-method-for-jquery
+            b = jQuery(b)[0];
+            var a = this[0];
+            var t = a.parentNode.insertBefore(document.createTextNode(''), a);
+            b.parentNode.insertBefore(a, b);
+            t.parentNode.insertBefore(b, t);
+            t.parentNode.removeChild(t);
+            return this;
+        };
+
+
+
+
+        jQuery(".dragdrop").draggable({ revert: true, helper: "clone" });
+
+        jQuery(".dragdrop").droppable({
+
+
+
+            accept: ".dragdrop",
+            activeclass: "ui-state-hover",
+            hoverclass: "ui-state-active",
+            drop: function (event, ui) {
+
+                var draggable = ui.draggable, droppable = $(this),
+                    dragpos = draggable.position(), droppos = droppable.position();
+
+                draggable.css({
+                    left: droppos.left + 'px',
+                    top: droppos.top + 'px'
+                });
+
+                droppable.css({
+                    left: dragpos.left + 'px',
+                    top: dragpos.top + 'px'
+                });
+                debugger
+                draggable.swap(droppable);
+
+            }
+        });
+
+        });
+        function ErrorCount()
+    {
+
+        var Count = 0;
+         jQuery( ".getErrorsForReadyItem" ).each(function()
+         {
+             Count++;
+
+                    //CheckboxValue =CheckboxValue + jQuery( this ).val()+",";
+                    //jQuery(this).closest('.getErrorsForReadyItem').remove();
+               });
+               $("#TotalErrorItemCount").text(Count);
+    }
+    $('.price-edit').on('click', function () {
+        var $row = $(this).closest("tr");    // Find the row
+        var $Sku = $row.find(".SKU").text();
+        var StoreName = $('#StoreName :selected').text();
+        var $Price = $row.find(".FinalPrice").text();
+        var RowId = $row.find(".PriceCounter").attr('id');
+        var UPC = $row.find(".UPC").text();
+        var Condition = $row.find(".Condition").text();
+        $("#OldPrice").val($Price);
+        $("#OldSku").val($Sku);
+        $("#RowId").val(RowId);
+        $("#Price").val("");
+        $.ajax({
+            url: "/api/pricing_db/GetOtherConditionPricesByUPC/",
+            type: "GET",
+            data: {
+                UPC: UPC,
+                StoreName: StoreName
+            },
+            success: function (response) {
+                $("#OtherSkuPricingTableBody").empty();
+                var html = '';
+                $("#Price").focus();
+                $.each(response, function (key, item) {
+                    if (item.condition == Condition) {
+                        html += '<tr style="background:bisque;height:0px !important">';
+
+                        html += "<td>" + item.condition + "</td>";
+                        if (item.isListed == false) {
+                            html += "<td>" + item.quantity + "</td>";
+                        }
+                        else {
+                            html += "<td>" + item.quantityAvailable + "</td>";
+                        }
+                        html += "<td>" + item.quantity + "</td>";
+                        if (item.currentPrice != null) {
+                            html += "<td>$" + item.currentPrice.toFixed(2) + "</td>";
+                        }
+                        else {
+                            html += "<td>$0.00</td>";
+                        }
+                        if (item.isListed == false) {
+                            html += "<td><i class='fa fa-list' style='color:red'></i></td>"
+                        }
+                        else {
+                            html += "<td><i class='fa fa-list' style='color:green'></i></td>"
+                        }
+
+                        html += '</tr>';
+                    }
+                });
+                $.each(response, function (key, item) {
+                    if (item.condition != Condition)
+                    {
+                        html += '<tr style="height:0px !important">';
+
+                        html += "<td>" + item.condition + "</td>";
+                        if (item.isListed == false) {
+                            html += "<td>" + item.quantity + "</td>";
+                        }
+                        else {
+                            html += "<td>" + item.quantityAvailable + "</td>";
+                        }
+                        html += "<td>" + item.quantity + "</td>";
+                        if (item.currentPrice != null) {
+                            html += "<td>$" + item.currentPrice.toFixed(2) + "</td>";
+                        }
+                        else {
+                            html += "<td>$0.00</td>";
+                        }
+                        if (item.isListed == false) {
+                            html += "<td><i class='fa fa-list' style='color:red'></i></td>"
+                        }
+                        else {
+                            html += "<td><i class='fa fa-list' style='color:green'></i></td>"
+                        }
+
+                        html += '</tr>';
+                    }
+                });
+                $("#OtherSkuPricingTableBody").append(html);
+            }
+        });
+        $("#ItemPriceModal").modal("show");
+    });
+
+        $('.closeandremoveid').on('click', function () {
+            debugger
+            $(".removeid").each(function () {
+                $(this).attr('id', '');
+
+            });
+
+        })
+        //$('.closeandremoveiditem').on('click', function () {
+
+        //    $(".removeidcat").each(function () {
+        //        $(this).attr('id', '');
+
+        //    });
+        //})
+
+        //$('.shipping-profile-edit').on('click', function () {
+        //    debugger
+
+        //    $(".removeid").each(function () {
+        //        $(this).attr('id', '');
+
+        //    });
+
+        //    $(".categorydropdownshipping").each(function () {
+        //        $(this).attr('selected', false);
+        //        $(this).prop('selected', false);
+
+        //    });
+
+        //    $(".unselectedptype").each(function () {
+        //        $(this).attr('selected', false);
+        //        $(this).prop('selected', false);
+
+        //    });
+
+        //     $row = $(this).closest("tr");    // Find the row
+        //    var $Skushipping = $row.find(".SKU").text();
+        //    var $shippingunit = $row.find(".SkuWeightUnit").text();
+        //    var $SkuWeightMajor = $row.find(".SkuWeightMajor").text();
+        //    var $SkuWeightMinor = $row.find(".SkuWeightMinor").text();
+        //    var $skuPackageDepth = $row.find(".skuPackageDepth").text();
+        //    var $skuPackageLength = $row.find(".skuPackageLength").text();
+        //    var $SkuPackageType = $row.find(".SkuPackageType").text();
+        //    var $SkuPackageWidth = $row.find(".SkuPackageWidth").text();
+        //    var $Platform = $row.find(".Platform").text();
+        //    ///
+          
+        //     $row.find(".SkuWeightMinor1").attr('id', '1minor');
+        //    $row.find(".SkuWeightMajor1").attr('id', '1major');
+        //    $row.find(".shippingprofiledataa").attr('id', '1ship');
+        //    $row.find(".skuPackageDepth").attr('id', '1dep');
+        //    $row.find(".SkuPackageWidth").attr('id', '1wid');
+        //    $row.find(".skuPackageLength").attr('id', '1len');
+        //    $row.find(".SkuPackageType").attr('id', '1type');
+        //    ///
+        //    var $shippingprofile = $row.find(".shippingprofiledataa").text();
+        //    var $SkuWeightUnit = $row.find(".SkuWeightUnit").text();
+        //    /////
+        //    var ProductCategory = $row.find(".Category").text();
+        //    //$row.find(".Category").attr('id', '1catgory');
+        //    var CategoryId = $row.find(".CategoryId").text();
+
+
+        //    $("#GetRowId").val($row);
+
+        //    $("#CategoryId").val(CategoryId);
+        //    $("#Packagewidth").val($SkuPackageWidth);
+        //    $("#Packagedepth").val($skuPackageDepth);
+        //    $("#Packagelength").val($skuPackageLength);
+
+
+        //    $(".packagetypedropselected").find('option[value="' + $SkuPackageType + '"]').attr("selected", "selected");
+        //    $(".packagetypedropselected").find('option[value="' + $SkuPackageType + '"]').prop("selected", "selected");
+ 
+        //    $('.categorydropdownshipping').select2();
+        //    /////
+
+
+        //    //$(".unselected").each(function () {
+        //    //    $(this).attr('selected', false);
+        //    //    $(this).prop('selected', false);
+
+        //    //});
+
+
+        //     RowId = $row.find(".PriceCounter").attr('id');
+        //    //var UPC = $row.find(".UPC").text();
+
+        //    $("#Weightmajorupdate").val($SkuWeightMajor);
+        //    $("#Weightminorupdate").val($SkuWeightMinor);
+        //    $("#skushippingval").val($Skushipping);
+        //    $('#shippingunit').val($shippingunit)
+        //    $("#shippingdropselected").find('option[value="' + $shippingprofile + '"]').attr("selected", "selected");
+        //    $("#shippingdropselected").find('option[value="' + $shippingprofile + '"]').prop("selected", "selected");
+
+        //    $.get('GetSkuPackingInfo', $.param({ SKU: $Skushipping, skupwidth: $SkuPackageWidth, skupdepth: $skuPackageDepth, skuplength: $skuPackageLength}, true), function (data) {
+
+                
+        //        $("#packgcategorychng").each(function () {
+        //            $(this).attr('selected', false);
+        //            $(this).prop('selected', false);
+
+        //        });
+
+        //        $(".categorydropdownshipping").each(function () {
+        //            $(this).attr('selected', false);
+        //            $(this).prop('selected', false);
+
+        //        });
+
+        //          $(".unselectedptype").each(function () {
+        //        $(this).attr('selected', false);
+        //        $(this).prop('selected', false);
+
+        //    });
+
+        //    $(".unselected").each(function () {
+        //        $(this).attr('selected', false);
+        //        $(this).prop('selected', false);
+
+        //    });
+        //        ////
+        //        $("#Packagedepth").val("");
+        //        $("#Packagelength").val("");
+        //        $("#Packagewidth").val("");
+        //        $("#Weightmajorupdate").val("");
+        //        $("#Weightminorupdate").val("");
+        //        $("#shippingunit").val("");
+        //        $(".packagename111").val("")
+        //        ///////
+        //    $("#Packagedepth").val(data.skuPackageDepth);
+        //        $("#Packagelength").val(data.skuPackageLength);
+        //        $("#Packagewidth").val(data.skuPackageWidth);
+        //    $("#Weightmajorupdate").val(data.skuWeightMajor);
+        //    $("#Weightminorupdate").val(data.skuWeightMinor);
+        //        $("#shippingunit").val(data.skuWeightUnit);
+             
+
+        //        $(".packagetypedropselected").find('option[value="' + data.skuPackageType + '"]').attr("selected", "selected");
+        //        $(".packagetypedropselected").find('option[value="' + data.skuPackageType + '"]').prop("selected", "selected");
+    
+        //        $(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').attr("selected", "selected");
+        //        $(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').prop("selected", "selected");
+        //        $('.categorydropdownshipping').select2();
+        //        $(".packagename111").val(data.packName)
+        //        $("#packgcategorychng").find('option[value="' + data.packId + '"]').attr("selected", "selected");
+        //        $("#packgcategorychng").find('option[value="' + data.packId + '"]').prop("selected", "selected");
+ 
+
+        //        $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').attr("selected", "selected");
+        //       $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').prop("selected", "selected");
+        //       //////
+                   
+        //        $row.find(".SkuWeightUnit").html(data.skuWeightUnit);
+        //        $row.find(".SkuWeightMajor1").html(data.skuWeightMajor);
+        //        $row.find(".SkuWeightMinor1").html(data.skuWeightMinor);
+        //        $row.find(".skuPackageDepth").html(data.skuPackageDepth);
+        //        $row.find(".skuPackageLength").html(data.skuPackageLength);
+        //        $row.find(".SkuPackageType").html(data.skuPackageType);
+        //        $row.find(".SkuPackageWidth").html(data.skuPackageWidth);
+        //        $row.find(".shippingprofiledataa").html(data.skuShippingProfile);
+        //        $row.find(".SkuWeightUnit").html(data.skuWeightUnit);
+        //        $("#ShippingprofileModal").html("show");
+
+        //    });
+
+
+
+
+
+            
+        //});
+
+    jQuery(document).on('click', '.shipping-profile-edit', function () {
+        debugger
+
+        $(".removeid").each(function () {
+            $(this).attr('id', '');
+
+        });
+
+        $(".categorydropdownshipping").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+
+        $(".unselectedptype").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+
+        $row = $(this).closest("tr");    // Find the row
+        var $Skushipping = $row.find(".SKU").text();
+        var $shippingunit = $row.find(".SkuWeightUnit").text();
+        var $SkuWeightMajor = $row.find(".SkuWeightMajor1").text();
+        var $SkuWeightMinor = $row.find(".SkuWeightMinor1").text();
+        var $skuPackageDepth = $row.find(".skuPackageDepth").text();
+        var $skuPackageLength = $row.find(".skuPackageLength").text();
+        var $SkuPackageType = $row.find(".SkuPackageType").text();
+        var $SkuPackageWidth = $row.find(".SkuPackageWidth").text();
+        var $Platform = $row.find(".Platform").text();
+        $row.find(".SkuWeightMinor1").attr('id', '1minor');
+        $row.find(".SkuWeightMajor1").attr('id', '1major');
+        $row.find(".shippingprofiledataa").attr('id', '1ship');
+        $row.find(".skuPackageDepth").attr('id', '1dep');
+        $row.find(".SkuPackageWidth").attr('id', '1wid');
+        $row.find(".skuPackageLength").attr('id', '1len');
+        $row.find(".SkuPackageType").attr('id', '1type');
+        var $shippingprofile = $row.find(".shippingprofiledataa").text();
+        var $SkuWeightUnit = $row.find(".SkuWeightUnit").text();
+        /////
+        var ProductCategory = $row.find(".Category").text();
+        //$row.find(".Category").attr('id', '1catgory');
+        var CategoryId = $row.find(".CategoryId").text();
+
+
+        $("#GetRowId").val($row);
+
+        $("#CategoryId").val(CategoryId);
+        $("#Packagewidth").val($SkuPackageWidth);
+        $("#Packagedepth").val($skuPackageDepth);
+        $("#Packagelength").val($skuPackageLength);
+
+
+        $(".packagetypedropselected").find('option[value="' + $SkuPackageType + '"]').attr("selected", "selected");
+        $(".packagetypedropselected").find('option[value="' + $SkuPackageType + '"]').prop("selected", "selected");
+        ///
+        //$(".categorydropdownshipping").find('option[value="' + CategoryId + '"]').attr("selected", "selected");
+        //$(".categorydropdownshipping").find('option[value="' + CategoryId + '"]').prop("selected", "selected");
+        $('.categorydropdownshipping').select2();
+        /////
+
+
+        $(".unselected").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+
+
+        RowId = $row.find(".PriceCounter").attr('id');
+        var UPC = $row.find(".UPC").text();
+
+        $("#Weightmajorupdate").val($SkuWeightMajor);
+        $("#Weightminorupdate").val($SkuWeightMinor);
+        $("#skushippingval").val($Skushipping);
+        $('#shippingunit').val($shippingunit)
+        $("#shippingdropselected").find('option[value="' + $shippingprofile + '"]').attr("selected", "selected");
+        $("#shippingdropselected").find('option[value="' + $shippingprofile + '"]').prop("selected", "selected");
+        $.get('/ReadyItemsListing/GetSkuPackingInfo', $.param({ SKU: $Skushipping, skupwidth: $SkuPackageWidth, skupdepth: $skuPackageDepth, skuplength: $skuPackageLength }, true), function (data) {
+
+            $("#packgcategorychng").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".categorydropdownshipping").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".unselectedptype").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".unselected").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+            ////
+            $("#Packagedepth").val("");
+            $("#Packagelength").val("");
+            $("#Packagewidth").val("");
+            $("#Weightmajorupdate").val("");
+            $("#Weightminorupdate").val("");
+            $("#shippingunit").val("");
+            $(".packagename111").val("")
+            ///////
+            $("#Packagedepth").val(data.skuPackageDepth);
+            $("#Packagelength").val(data.skuPackageLength);
+            $("#Packagewidth").val(data.skuPackageWidth);
+            $("#Weightmajorupdate").val(data.skuWeightMajor);
+            $("#Weightminorupdate").val(data.skuWeightMinor);
+            $("#shippingunit").val(data.skuWeightUnit);
+
+
+            $(".packagetypedropselected").find('option[value="' + data.skuPackageType + '"]').attr("selected", "selected");
+            $(".packagetypedropselected").find('option[value="' + data.skuPackageType + '"]').prop("selected", "selected");
+
+            $(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').attr("selected", "selected");
+            $(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').prop("selected", "selected");
+            $('.categorydropdownshipping').select2();
+            $(".packagename111").val(data.packName)
+            $("#packgcategorychng").find('option[value="' + data.packId + '"]').attr("selected", "selected");
+            $("#packgcategorychng").find('option[value="' + data.packId + '"]').prop("selected", "selected");
+
+            $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').attr("selected", "selected");
+            $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').prop("selected", "selected");
+
+            //////
+
+            $row.find(".SkuWeightUnit").html(data.skuWeightUnit);
+            $row.find(".SkuWeightMajor1").html(data.skuWeightMajor);
+            $row.find(".SkuWeightMinor1").html(data.skuWeightMinor);
+            $row.find(".skuPackageDepth").html(data.skuPackageDepth);
+            $row.find(".skuPackageLength").html(data.skuPackageLength);
+            $row.find(".SkuPackageType").html(data.skuPackageType);
+            $row.find(".SkuPackageWidth").html(data.skuPackageWidth);
+            $row.find(".shippingprofiledataa").html(data.skuShippingProfile);
+            $row.find(".SkuWeightUnit").html(data.skuWeightUnit);
+            $("#ShippingprofileModal").modal("show");  /////
+            //$("#packgcategorychng").each(function () {
+            //    $(this).attr('selected', false);
+            //    $(this).prop('selected', false);
+
+            //});
+
+            //$(".categorydropdownshipping").each(function () {
+            //    $(this).attr('selected', false);
+            //    $(this).prop('selected', false);
+
+            //});
+
+            //$(".unselectedptype").each(function () {
+            //    $(this).attr('selected', false);
+            //    $(this).prop('selected', false);
+
+            //});
+
+            //$(".unselected").each(function () {
+            //    $(this).attr('selected', false);
+            //    $(this).prop('selected', false);
+
+            //});
+
+            //$("#Packagedepth").val(data.skuPackageDepth);
+            //$("#Packagelength").val(data.skuPackagewidth);
+            //$("#Packagewidth").val(data.skuPackageLength);
+            //$("#Weightmajorupdate").val(data.skuWeightMajor);
+            //$("#Weightminorupdate").val(data.skuWeightMinor);
+            //$("#shippingunit").val(data.skuWeightunit);
+            //$(".packagetypedropselected").find('option[value="' + data.skuPackingType + '"]').attr("selected", "selected");
+            //debugger
+            //$(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').attr("selected", "selected");
+            //$(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').prop("selected", "selected");
+            //$(".packagename111").val(data.packName)
+            //$("#packgcategorychng").find('option[value="' + data.packId + '"]').attr("selected", "selected");
+            //$("#packgcategorychng").find('option[value="' + data.packId + '"]').prop("selected", "selected");
+            //$("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').attr("selected", "selected");
+
+
+            //$('.categorydropdownshipping').select2();
+
+
+        });
+
+
+
+    });
+
+        function updatevalueofShippingprofile() {
+            debugger
+              var a = $("#Weightmajorupdate").val();
+              var b =  $("#Weightminorupdate").val();
+            var c = $('#shippingdropselected :selected').val();
+            var d = $("#skushippingval").val();
+            
+            var e = $(".categorydropdownshipping :selected").val();
+            var f = $(".packagetypedropselected :selected").val();
+            var g = $("#shippingunit").val();
+            var h = $("#packgcategorychng :selected").val();
+            var i = $("#Packagelength").val();
+            var j = $("#Packagedepth").val();
+            var k = $("#Packagewidth").val();
+          
+
+            $.get('UpdateShipingProfileData', $.param({ SKU: d, SkuWeightMajor: a, SkuWeightMinor: b, shippingprofile: c,shippingcat:e,packtype:f,shippingunit:g,packcat:h,packlength:i,packdepth:j,packwidth:k}, true), function (data) {
+                $("#ShippingprofileModal").modal("hide");
+                // $("#firstimagerep").attr("src", firstimage);
+                $("#1major").html(a);
+                $("#1minor").html(b);
+                $("#1ship").html(c);
+                $("#1dep").html(j);
+                $("#1wid").html(k);
+                $("#1len").html(i);
+                $("#1type").html(h);
+
+                //$("#1major").attr('id', '');
+                //$("#1minor").attr('id', '');
+                //$("#1ship").attr('id', '');
+                //$("#1dep").attr('id', '');
+                //$("#1wid").attr('id', '');
+                //$("#1len").attr('id', '');
+                //$("#1type").attr('id', '');
+                $(".removeid").each(function () {
+                    $(this).attr('id', '');
+
+                });
+               
+                swal.fire({
+                    icon: "success",
+                    title: '',
+                    text: 'Packing Info Updated.',
+                    type: "success",
+                    timer: 3000,
+                });
+
+            });
+
+        }
+
+        $("#categorydropdownshipchng").on('change', function () {
+
+            var catname = $("#categorydropdownshipchng :selected").text();
+            $.get('GetPackageDetailsByCategoryId', $.param({ categoryname: catname, }, true), function (data) {
+
+                //$(".categorydropdownshipping").each(function () {
+                //    $(this).attr('selected', false);
+                //    $(this).prop('selected', false);
+
+                //});
+
+                $(".unselectedptype").each(function () {
+                    $(this).attr('selected', false);
+                    $(this).prop('selected', false);
+
+                });
+
+                $(".unselected").each(function () {
+                    $(this).attr('selected', false);
+                    $(this).prop('selected', false);
+
+                });
+                debugger
+                $("#Packagedepth").val(data.skuPackageDepth);
+                $("#Packagelength").val(data.skuPackageLength);
+                $("#Packagewidth").val(data.skuPackagewidth);
+                $("#Weightmajorupdate").val(data.skuWeightMajor);
+                $("#Weightminorupdate").val(data.skuWeightMinor);
+                $("#shippingunit").val(data.skuWeightunit);
+                $(".packagetypedropselected").find('option[value="' + data.skuPackingType + '"]').attr("selected", "selected");
+                $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').attr("selected", "selected");
+
+
+
+
+
+            });
+
+        })
+
+
+    $("#packgcategorychng").on('change', function () {
+        debugger
+        var packcatid = $("#packgcategorychng :selected").val();
+        $.get('GetPackageDetailsByPackageCategoryId', $.param({ packagecategoryId: packcatid, }, true), function (data) {
+
+            if (data.length > 0) {
+                console.log(data);
+                var buttonpack = "";
+                for (var i = 0; i < data.length; i++) {
+                    buttonpack += "<input class='btn btn-info' id='" + data[i].packageName + "," + packcatid +"' onclick='GetPackageNameData(this.id)' style='display:block;margin-left:6px;' type='button', value='" + data[i].packageName + "'/><br/>"
+
+                }
+                $("#packagenameselect").html(buttonpack);
+
+            }
+            $("#packagename").modal("show");
+
+
+        });
+    });
+
+    function GetPackageNameData(val) {
+        var pname = val.toString();
+        debugger
+        $.get('GetPackageDetailsByPackageName', $.param({ packname: pname }, true), function (data) {
+
+             
+            debugger
+            $("#Packagedepth").val(data.packageDepth);
+            $("#Packagelength").val(data.packageLength);
+            $("#Packagewidth").val(data.packageWidth);
+            var myArray = pname.split(",");
+            $(".packagename111").val(myArray[0])
+        });
+        $("#packagename").modal("hide");
+    }
+
+
+    $("#Price").on('keypress', function (e) {
+        if (e.which == 13) {
+            UpdatePrice();
+        }
+    });
+    $("#btn-Update-Price").click(function () {
+        UpdatePrice();
+    });
+
+    function UpdatePrice() {
+        var Price = $("#Price").val();
+        var SKU = $("#OldSku").val();
+        var RId = $("#RowId").val();
+        var StoreName = $('#StoreName :selected').text();
+        $("#ItemPriceModal").modal("hide");
+        $.ajax({
+            url: "/ReadyItemsListing/AddNewItemPrice",
+            type: "GET",
+            data: { SKU: SKU, Price: Price, StoreName:StoreName },
+            success: function (response) {
+                var $row = $(this).closest("tr");    // Find the row
+                var $Sku = $row.find(".SKU").text();
+                var $Price = $row.find(".FinalPrice").text();
+                $("#" + RId + "").text(Price);
+                RowId = $row;
+                var isChecked = $("#MissingPriceItemsCheckBox").prop('checked');
+                swal.fire({
+                    icon: "success",
+                    title: '',
+                    text: 'Price updated successfully.',
+                    type: "success",
+                    timer: 1000,
+                });
+                if (isChecked) {
+                    $("#" + RId).parent('td').parent("tr:first").remove();
+                }
+            }
+        });
+    }
+
+    $('#select_all').change(function () {
+        $(".checkBoxClass").prop('checked', $(this).prop('checked'));
+    });
+
+    $('.checkBoxClass').change(function () {
+        var $row = $(this).closest("tr");
+        var $checked = $row.find(".checkBoxClass").prop('checked');
+        if ($checked == false) {
+            $("#select_all").prop('checked', false);
+        }
+    });
+
+    function ListItemsOneBay(){
+        debugger
+        var ItemsListJson = new Array();
+        var ItemsListForVideoGamesJson = new Array();
+        var $isChecked;
+        var StoreName = $('#StoreName :selected').text();
+        $("table > tbody > tr").each(function () {
+            var dataObj = {};
+            var dataObjForVideoGames = {};
+
+            var $chkbox = $(this).find('input[type="checkbox"]');
+            if ($chkbox.length) {
+                $isChecked = $chkbox.prop('checked');
+            }
+            if ($isChecked == true) {
+                dataObjForVideoGames.ProductCategory = $(this).children(".Category").text();
+                dataObjForVideoGames.ProductCondition = $(this).children(".Condition").text();
+                dataObj.SKU = $(this).children('.SKU').text();
+                ItemsListJson.push(dataObj);
+                ItemsListForVideoGamesJson.push(dataObjForVideoGames);
+            }
+        });
+        debugger
+        var IsVideoGameANDRCRIC = false;
+        if(ItemsListForVideoGamesJson.length > 0)
+        {
+            for(var i =0; i< ItemsListForVideoGamesJson.length; i++)
+            {
+                if(ItemsListForVideoGamesJson[i].ProductCategory == "Video Games" && (ItemsListForVideoGamesJson[i].ProductCondition == "Refurbished Complete" || ItemsListForVideoGamesJson[i].ProductCondition == "Refurbished Incomplete"))
+                {
+                    IsVideoGameANDRCRIC = true;
+                }
+            }
+        }
+        if(IsVideoGameANDRCRIC == true)
+        {
+            Swal.fire({
+              title: 'There are video games in this batch that require title verification would you like to proceed?',
+              showDenyButton: true,
+              confirmButtonText: 'Continue',
+              denyButtonText: 'Cancel',
+              customClass: {
+                actions: 'my-actions',
+                denyButton: 'order-1 right-gap',
+                confirmButton: 'order-2',
+              }
+            }).then((result) => {
+              if (result.isConfirmed) {
+                  debugger
+                  $.post( "AddItemEbayListing/ReadyItemsListing", { ItemsList: ItemsListJson, StoreName: StoreName } );
+                  Swal.fire('Listing on eBay is in Progress. Please check the status in notification!', '', 'success')
+              }
+            })
+        }
+        else
+        {
+            $.post( "AddItemEbayListing/ReadyItemsListing", { ItemsList: ItemsListJson, StoreName: StoreName } );
+            if (ItemsListJson.length > 0) {
+                 Swal.fire('Listing on eBay is in Progress. Please check the status in notification!', '', 'success')
+            }
+        }
+    }
+
+    function ExcludeItems(ExcludeInclude)
+    {
+        debugger;
+        var IsExclude = false;
+        if(ExcludeInclude == 1)
+        {
+            IsExclude = true;
+        }
+        var ExcludeItemsListJson = new Array();
+        var $isChecked;
+        $("table > tbody > tr").each(function () {
+            var dataObj = {};
+            var $chkbox = $(this).find('input[type="checkbox"]');
+            if ($chkbox.length) {
+                $isChecked = $chkbox.prop('checked');
+            }
+            if ($isChecked == true) {
+                dataObj.SKU = $(this).children('.SKU').text();
+                ExcludeItemsListJson.push(dataObj);
+            }
+        });
+
+        if(ExcludeItemsListJson.length > 0)
+        {
+            $("#Loader").css("display", "block");
+            $.post("ExcludeIncludeItems/ReadyItemsListing",
+            { excludedItems: ExcludeItemsListJson,IsExclude: IsExclude },
+            function(data)
+            {
+                $("#Loader").css("display", "none");
+                if(data == true || data == "true")
+                {
+                    swal.fire({
+                        icon: "success",
+                        title: '',
+                        text: 'Items has been Excluded/Included.',
+                        type: "success"
+                    });
+                    GetReadyItem();
+                }
+                else
+                {
+                    swal.fire({
+                        icon: "error",
+                        title: '',
+                        text: 'Items did not Excluded/Included.',
+                        type: "error"
+                    });
+                }
+            });
+        }
+        else
+        {
+            swal.fire({
+                        icon: "error",
+                        title: '',
+                        text: 'No Item is selected.',
+                        type: "error"
+                    });
+        }
+    }
+
+    $(".use-address").click(function () {
+        $("#Loader").css("display", "block");
+        var $row = $(this).closest("tr");    // Find the row
+        var $prodName = $row.find(".prodName").text(); // Find the text
+        var $SKU = $row.find(".SKU").text();
+        var $UPC = $row.find(".UPC").text();
+        var $FinalPrice = $row.find(".FinalPrice").text();
+        var $Category = $row.find(".Category").text();
+        var $Condition = $row.find(".Condition").text();
+        var $UniqueID = $row.find(".UniqueID").text();
+        var $Images = $row.find(".Images").text();
+        var $WareHouseQuantity = $row.find(".WareHouseQuantity").text();
+        var $CategoryId = $row.find(".CategoryId").text();
+        var $Specifics = $row.find(".Specifics").text();
+        var $SkuWeightMajor = $row.find(".SkuWeightMajor").text();
+        var $SkuWeightMinor = $row.find(".SkuWeightMinor").text();
+        var $SkuWeightUnit = $row.find(".SkuWeightUnit").text();
+        var $Image = $row.find(".Image img").attr('src');
+
+        var obj = {
+            SKU: $SKU,
+            Title: $prodName,
+            Description: $prodName,
+            Category: $Category,
+            CategoryID: $CategoryId,
+            Start_Price: $FinalPrice,
+            Condition: $Condition,
+            Quantity: $WareHouseQuantity,
+            Specifics: $Specifics,
+            Image: $Image
+        }
+        $.ajax({
+                type: "Get",
+                url: '@Url.Action("AddItemEbayListing", "ReadyItemsListing")',
+                contentType: "application/json; charset = utf8",
+                data: {
+                    SKU: $SKU,
+                    Title: $prodName,
+                    Description: $prodName,
+                    Category: $Category,
+                    CategoryID: $CategoryId,
+                    Start_Price: $FinalPrice,
+                    Condition: $Condition,
+                    Quantity: $WareHouseQuantity,
+                    Image: $Image
+                },
+            success: function (response) {
+                if (response == "true") {
+                    $row.find(".use-address").hide();
+                    alert('Listed Successsfully.');
+                }
+                else {
+                    alert(response);
+                }
+                $("#Loader").css("display", "none");
+
+                },
+            error: function (data) {
+                $("#Loader").css("display", "none");
+
+                    alert('There is some problem in Listing.');
+                }
+
+            });
+
+        });
+
+    $(".item-specifics-btn-Old").click(function ()
+    {
+        debugger;
+        $("#ModalTableBody").empty();
+        $("#NameLength").html("");
+         var $row = $(this).closest("tr");    // Find the row
+         var $Specifics = $row.find(".SpecificsJson").text();
+         var UpcNo = $row.find(".UPC").text();
+        $("#UPCData").val(UpcNo);
+        var SpecId = $row.find(".SpecificCounter").attr('id');
+        $("#SpecCounterCal").val(SpecId);
+         console.log($Specifics);
+         var rowsHtml = "";
+         var NameValuesList = JSON.parse($Specifics)
+         for (var i = 0; i < NameValuesList.length; i++)
+         {
+             console.log(NameValuesList[i]);
+             rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValuesList[i].Name + "</td><td class='ItemSpeVal'><input type='text' class='form-control GetData' name='hoge' value='" + NameValuesList[i].Value + "'/></td></tr>";
+         }
+         $("#ModalTableBody").append(rowsHtml);
+     });
+    
+    $("#ProductName").keyup(function(){
+        debugger
+        var NameLength = $("#ProductName").val().length;
+
+        if(NameLength > 80)
+        {
+
+            $("#NameLength").text("Title exceeds 80 characters");
+
+            $("#updateItemSpecific").attr("disabled",true);
+        }
+        else
+        {
+            $("#NameLength").text("");
+
+            $("#updateItemSpecific").attr("disabled",false);
+        }
+
+        });
+
+
+jQuery(document).on('click', '#updateItemSpecific', function()
+{
+    var PName = $("#ProductName").val();
+    $("#errordiv").hide();
+    jQuery('.current-tr').find(".NewPName").text(PName);
+
+    jQuery('.current-tr').find(".errordiv").hide();
+
+});
+
+
+    $("#updateItemSpecific").click(function ()
+    {
+        debugger
+
+        var UPC = $("#UPCData").val();
+        var CategoryId = $("#CategoryId").val();
+        var newcategoryid = $(".categorydropdown :selected").val();
+        var categoryname = $(".categorydropdown :selected").text();
+        var catename = $("#ProductCategory").text();
+        var ItemsSpecificJson = new Array();
+        var ItemsSpecificJson1 = new Array();
+        var ItemsSpecificJson2 = new Array();
+        var $ItemSpecificName;
+        var $ItemSpecificName1;
+        var $ItemSpecificName2;
+        var $ItemSpecificValue;
+        var $ItemSpecificValue1;
+        var $ItemSpecificValue2;
+        var PName = $("#ProductName").val();
+        var SKU=$("#SpecificSKU").val();
+        $("#ItemSpecificTable > #ModalTableBody > tr").each(function ()
+        {
+            var dataObj = {};
+            $ItemSpecificName = $(this).children('.ItemSpeName').text();
+            dataObj.Name = $ItemSpecificName;
+            if(dataObj.Name == "" || dataObj.Name == null)
+            {
+                $ItemSpecificName = $(this).find("td:eq(0) input[type='text']").val();
+                dataObj.Name = $ItemSpecificName;
+            }
+            $ItemSpecificValue = $(this).find("td:eq(1) input[type='text']").val();
+            dataObj.Value = $ItemSpecificValue;
+            if(dataObj.Name != null && dataObj.Name != "" && dataObj.Value != null && dataObj.Value != "")
+            {
+                ItemsSpecificJson.push(dataObj);
+            }
+        });
+        $("#ItemSpecificTable1 > #recommendedData > tr").each(function ()
+        {
+            var dataObj1 = {};
+            $ItemSpecificName1 = $(this).children('.ItemSpeName').text();
+            dataObj1.Name = $ItemSpecificName1;
+            if(dataObj1.Name == "" || dataObj1.Name == null)
+            {
+                $ItemSpecificName1 = $(this).find("td:eq(0) input[type='text']").val();
+                dataObj1.Name = $ItemSpecificName1;
+            }
+            $ItemSpecificValue1 = $(this).find("td:eq(1) input[type='text']").val();
+            dataObj1.Value = $ItemSpecificValue1;
+            if(dataObj1.Name != null && dataObj1.Name != "" && dataObj1.Value != null && dataObj1.Value != "")
+            {
+                ItemsSpecificJson.push(dataObj1);
+                //ItemsSpecificJson1.push(dataObj1);
+                //ItemsSpecificJson+=ItemsSpecificJson.push(dataObj1);
+            }
+        });
+        $("#ItemSpecificTable2 > #optionaldata > tr").each(function ()
+        {
+            var dataObj2 = {};
+            $ItemSpecificName2 = $(this).children('.ItemSpeName').text();
+            dataObj2.Name = $ItemSpecificName2;
+            if(dataObj2.Name == "" || dataObj2.Name == null)
+            {
+                $ItemSpecificName2 = $(this).find("td:eq(0) input[type='text']").val();
+                dataObj2.Name = $ItemSpecificName2;
+            }
+            $ItemSpecificValue2 = $(this).find("td:eq(1) input[type='text']").val();
+            dataObj2.Value = $ItemSpecificValue2;
+            if(dataObj2.Name != null && dataObj2.Name != "" && dataObj2.Value != null && dataObj2.Value != "")
+            {
+                ItemsSpecificJson.push(dataObj2);
+                //ItemsSpecificJson2.push(dataObj2);
+               //ItemsSpecificJson+= ItemsSpecificJson.push(dataObj2);
+            }
+        });
+
+        var json_text = JSON.stringify(ItemsSpecificJson);
+        debugger
+        // +JSON.stringify(ItemsSpecificJson1)+JSON.stringify(ItemsSpecificJson2)
+        //var json_text1 = JSON.stringify(ItemsSpecificJson1);
+        //var json_text2 = JSON.stringify(ItemsSpecificJson2);
+        console.log(json_text);
+        $.ajax({
+            url: "/ReadyItemsListing/UpdateItemSpecific",
+            type: "POST",
+            data: { json_text: json_text, UPC: UPC, PName: PName, CategoryId: CategoryId, newcategoryid: newcategoryid, SKU: SKU, categoryname: categoryname },
+            success: function (response)
+            {
+                //RowId.find(".NewPName").text(response.productName);
+                RowId.find(".prodName").text(response.productName);
+                RowId.find(".Category").html(response.category);
+                RowId.find(".CategoryId").html(response.categoryId);
+
+
+                debugger
+                //$("#1catgory").val(catename)
+                //$("#1catgory").attr('id', '');
+                $("#ItemSpecificsModal").modal("hide");
+
+
+
+
+                swal.fire({
+                    icon: "success",
+                    title: '',
+                    text: 'Item Specifics Updated.',
+                    type: "success",
+                    timer: 3000,
+                });
+
+            }
+
+        });
+
+    });
+
+    //$(".item-specifics-btn").click(function ()
+    //{
+    //    debugger
+    //    //$(".removeidcat").each(function () {
+    //    //    $(this).attr('id', '');
+
+    //    //});
+
+    //    $(".categorydropdownunselect").each(function () {
+    //         $(this).attr('selected', false);
+    //         $(this).prop('selected', false);
+
+    //    });
+    //    $('.current-tr').removeClass('current-tr');
+
+    //    $("#ModalTableBody").empty();
+    //    $("#optionaldata").empty();
+    //    $("#recommendedData").empty();
+    //    $("#NameLength").text("");
+    //    $("#ItemSpecificsModal").modal("show");
+    //    $(this).closest('tr').addClass('current-tr');
+
+    //    var $row = $(this).closest("tr"); // Find the row
+    //    row5 = $row;
+    //    var UpcNo = $row.find(".UPC").text();
+    //    var ProductName = $row.find(".prodName").text();
+    //    var ProductImage = $row.find(".prodImage").text();
+    //    var ProductCategory = $row.find(".Category").text();
+    //    //$row.find(".Category").attr('id', '1catgory');
+    //    var CategoryId = $row.find(".CategoryId").text();
+    //    var SKU = $row.find(".SKU").text();
+    //    var UPC = UpcNo;
+    //    $("#GetRowId").val($row);
+    //    $("#UPCData").val(UpcNo);
+    //    $("#CategoryId").val(CategoryId);
+
+
+    //    $(".categorydropdown").find('option[value="' + CategoryId + '"]').attr("selected", "selected");
+    //    $(".categorydropdown").find('option[value="' + CategoryId + '"]').prop("selected", "selected");
+    //    $('.categorydropdown').select2();
+    //    RowId = $row;
+    //    var rowsHtml = "";
+    //    var optionall = "";
+    //    var recommendedd = "";
+    //    var FieldValues = "";
+    //    var FieldsList = "";
+    //    $.ajax({
+    //        url: "/ReadyItemsListing/GetItemSpecificFieldValue",
+    //        type: "POST",
+    //        data: { UPC: UPC, CategoryId:CategoryId },
+    //        success: function (response)
+    //        {
+    //             rowsHtml = "";
+    //             optionall = "";
+    //             recommendedd = "";
+    //             FieldValues = JSON.parse(response.fieldValues);
+    //             FieldsList = JSON.parse(response.fields);
+    //            if(FieldsList.length > 0)
+    //            {
+    //                for(var i = 0; i < FieldsList.length; i++)
+    //                {
+    //                    //rowsHtml += "<tr class='ItemS' style='height: 10px!important; font-weight: bold;'><td colspan='3'>"+FieldsList[i].UsageConstraint+"</td></tr>";
+    //                    for(var j = 0; j < FieldsList[i].NameList.length; j++){
+    //                        var NameValue = FieldValues.filter(function (e) { return e.Name == FieldsList[i].NameList[j].Name; });
+    //                        debugger
+
+    //                        if(NameValue != null && NameValue.length > 0)
+    //                        {
+    //                            var CountChar = NameValue[0].Value.length;
+    //                            if(FieldsList[i].UsageConstraint.toLowerCase() == "required")
+    //                            {
+    //                                rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td colspan='2' class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar +"</span></td></tr>";
+    //                            }
+    //                            else if(FieldsList[i].UsageConstraint.toLowerCase() == "recommended")
+    //                            {
+    //                                recommendedd += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar +"</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+    //                            }
+    //                            else if(FieldsList[i].UsageConstraint.toLowerCase() == "optional")
+    //                            {
+    //                                optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar +"</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+    //                            }
+    //                        }
+    //                    }
+    //                }
+    //                for(var k = 0; k < FieldValues.length; k++ ){
+    //                    var IsExist = false;
+    //                    for(var l = 0; l < FieldsList.length; l++)
+    //                    {
+    //                        for(var m = 0; m < FieldsList[l].NameList.length; m++)
+    //                        {
+    //                            if(FieldValues[k].Name == FieldsList[l].NameList[m].Name)
+    //                            {
+    //                                IsExist = true;
+    //                                break;
+    //                            }
+    //                        }
+    //                        if(IsExist == true)
+    //                        {
+    //                            break;
+    //                        }
+    //                    }
+    //                    if(IsExist == false)
+    //                    {
+    //                        var CountChar = FieldValues[k].Value.length;
+    //                        rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[k].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" +FieldValues[k].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar +"</span><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></td></tr>";
+    //                    }
+    //                }
+    //            }
+    //            else
+    //            {
+    //                for (var i = 0; i < FieldValues.length; i++) {
+    //                    var CountChar = FieldValues[i].Value.length;
+    //                    rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[i].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[i].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar +"</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+    //                }
+    //            }
+
+    //            $("#ModalTableBody").append(rowsHtml);
+    //            $("#optionaldata").append(optionall);
+    //            $("#recommendedData").append(recommendedd);
+    //            $("#ProductImage").attr("src", ProductImage);
+    //            $("#ProductName").val(ProductName);
+    //            $("#ProductCategory").text(ProductCategory);
+    //            $("#ItemSpecificsModal").modal("show");
+    //            var ProductNameCo = ProductName.length;
+    //            $("#ProductNameCount").text(ProductNameCo);
+    //            $("#SpecificSKU").val(SKU);
+    //        }
+    //    });
+    //});
+
+
+    jQuery(document).on('click', '.item-specifics-btn', function () {
+        //baker
+        $(".categorydropdownunselect").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+        //baker
+
+        $('.current-tr').removeClass('current-tr');
+        $("#ModalTableBody").empty();
+        $("#NameLength").text("");
+        $(this).closest('tr').addClass('current-tr');
+
+        var $row = $(this).closest("tr"); // Find the row
+        row5 = $row;
+        var UpcNo = $row.find(".UPC").text();
+        var ProductName = $row.find(".prodName").text();
+        var ProductImage = $row.find(".prodImage").text();
+        var ProductCategory = $row.find(".Category").text();
+        var CategoryId = $row.find(".CategoryId").text();
+        var SKU = $row.find(".SKU").text();
+        var UPC = UpcNo;
+        $("#GetRowId").val($row);
+        $("#UPCData").val(UpcNo);
+        $("#CategoryId").val(CategoryId);
+
+        //baker
+        $(".categorydropdown").find('option[value="' + CategoryId + '"]').attr("selected", "selected");
+        $(".categorydropdown").find('option[value="' + CategoryId + '"]').prop("selected", "selected");
+        $('.categorydropdown').select2();
+        //baker
+
+
+        RowId = $row;
+        $.ajax({
+            url: "/ReadyItemsListing/GetItemSpecificFieldValue",
+            type: "POST",
+            data: { UPC: UPC, CategoryId: CategoryId },
+            success: function (response) {
+                debugger;
+                $("#ModalTableBody").empty();
+                $("#optionaldata").empty();
+                $("#recommendedData").empty();
+                var rowsHtml = "";
+                var optionall = "";
+                var recommendedd = "";
+                var FieldValues = JSON.parse(response.fieldValues);
+                var FieldsList = JSON.parse(response.fields);
+                if (FieldsList.length > 0) {
+                    for (var i = 0; i < FieldsList.length; i++) {
+                        //rowsHtml += "<tr class='ItemS' style='height: 10px!important; font-weight: bold;'><td colspan='3'>"+FieldsList[i].UsageConstraint+"</td></tr>";
+                        for (var j = 0; j < FieldsList[i].NameList.length; j++) {
+                            var NameValue = FieldValues.filter(function (e) { return e.Name == FieldsList[i].NameList[j].Name; });
+                            if (NameValue != null && NameValue.length > 0) {
+                                var CountChar = NameValue[0].Value.length;
+                                debugger;
+                                if (FieldsList[i].UsageConstraint.toLowerCase() == "required") {
+                                    rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td colspan='2' class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td></tr>";
+                                }
+                                else if (FieldsList[i].UsageConstraint.toLowerCase() == "recommended") {
+                                    recommendedd += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                }
+
+                                else if (FieldsList[i].UsageConstraint.toLowerCase() == "optional") {
+                                    debugger;
+                                    optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                }
+                            }
+                        }
+                    }
+                    debugger;
+                    for (var k = 0; k < FieldValues.length; k++) {
+                        var IsExist = false;
+                        for (var l = 0; l < FieldsList.length; l++) {
+                            for (var m = 0; m < FieldsList[l].NameList.length; m++) {
+                                if (FieldValues[k].Name == FieldsList[l].NameList[m].Name) {
+                                    IsExist = true;
+                                    break;
+                                }
+                            }
+                            if (IsExist == true) {
+                                break;
+                            }
+                        }
+                        if (IsExist == false) {
+                            var CountChar = FieldValues[k].Value.length;
+                            optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[k].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[k].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></td></tr>";
+                        }
+                    }
+                }
+                else {
+                    for (var i = 0; i < FieldValues.length; i++) {
+                        var CountChar = FieldValues[i].Value.length;
+                        rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[i].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[i].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                    }
+                }
+
+                $("#ModalTableBody").append(rowsHtml);
+                $("#optionaldata").append(optionall);
+                $("#recommendedData").append(recommendedd);
+                $("#ProductImage").attr("src", ProductImage);
+                $("#ProductName").val(ProductName);
+                $("#ProductCategory").text(ProductCategory);
+                $("#ItemSpecificsModal").modal("show");
+                var ProductNameCo = ProductName.length;
+                $("#ProductNameCount").text(ProductNameCo);
+                $("#SpecificSKU").val(SKU);
+            }
+        });
+    });
+
+
+
+        $(".categorydropdown").change(function () {
+            debugger
+            //$(".removeidcat").each(function () {
+            //    $(this).attr('id', '');
+
+            //});
+
+            //$(".categorydropdownunselect").each(function () {
+            //    $(this).attr('selected', false);
+            //    $(this).prop('selected', false);
+
+            //});
+            //$('.current-tr').removeClass('current-tr');
+
+            $("#ModalTableBody").empty();
+            $("#optionaldata").empty();
+            $("#recommendedData").empty();
+            $("#NameLength").text("");
+            $("#ItemSpecificsModal").modal("show");
+            //$(this).closest('tr').addClass('current-tr');
+
+            //var $row = $(this).closest("tr"); // Find the row
+            //row5 = $row;
+            //var UpcNo = $row.find(".UPC").text();
+            //var ProductName = $row.find(".prodName").text();
+            //var ProductImage = $row.find(".prodImage").text();
+            //var ProductCategory = $row.find(".Category").text();
+            ////$row.find(".Category").attr('id', '1catgory');
+            //var CategoryId = $row.find(".CategoryId").text();
+            //var SKU = $row.find(".SKU").text();
+            //var UPC = UpcNo;
+            //$("#GetRowId").val($row);
+            //$("#UPCData").val(UpcNo);
+            //$("#CategoryId").val(CategoryId);
+
+
+            //$(".categorydropdown").find('option[value="' + CategoryId + '"]').attr("selected", "selected");
+            //$(".categorydropdown").find('option[value="' + CategoryId + '"]').prop("selected", "selected");
+            //$('.categorydropdown').select2();
+            //RowId = $row;
+            var newcategoryid = $(".categorydropdown :selected").val();
+            var rowsHtml = "";
+            var optionall = "";
+            var recommendedd = "";
+            var FieldValues = "";
+            var FieldsList = "";
+            $.ajax({
+                url: "/ReadyItemsListing/GetItemSpecificFieldsbycategory",
+                type: "POST",
+                data: { CategoryId: newcategoryid },
+                success: function (response) {
+                    rowsHtml = "";
+                    optionall = "";
+                    recommendedd = "";
+                    FieldValues = JSON.parse(response.fieldValues);
+                    FieldsList = JSON.parse(response.fields);
+                    console.log(FieldsList);
+                    console.log(FieldValues);
+                    if (FieldsList.length > 0) {
+                        for (var i = 0; i < FieldsList.length; i++) {
+                            //rowsHtml += "<tr class='ItemS' style='height: 10px!important; font-weight: bold;'><td colspan='3'>"+FieldsList[i].UsageConstraint+"</td></tr>";
+                            for (var j = 0; j < FieldsList[i].NameList.length; j++) {
+                                if (FieldValues != null) {
+                                    var NameValue = FieldValues.filter(function (e) { return e.Name == FieldsList[i].NameList[j].Name; });
+                                    if (NameValue != null && NameValue.length > 0) {
+                                        var CountChar = NameValue[0].Value.length;
+                                        if (FieldsList[i].UsageConstraint.toLowerCase() == "required") {
+                                            rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td colspan='2' class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td></tr>";
+                                        }
+                                        else if (FieldsList[i].UsageConstraint.toLowerCase() == "recommended") {
+                                            recommendedd += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                        }
+                                        else if (FieldsList[i].UsageConstraint.toLowerCase() == "optional") {
+                                            optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                        }
+                                    }
+                                }
+                                else {
+                                    var CountChar = 0;
+                                    if (FieldsList[i].UsageConstraint.toLowerCase() == "required") {
+                                        rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldsList[i].NameList[j].Name + "</td><td colspan='2' class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value=''/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td></tr>";
+                                    }
+                                    else if (FieldsList[i].UsageConstraint.toLowerCase() == "recommended") {
+                                        recommendedd += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldsList[i].NameList[j].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value=''/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                    }
+                                    else if (FieldsList[i].UsageConstraint.toLowerCase() == "optional") {
+                                        optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldsList[i].NameList[j].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value=''/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                    }
+                                }
+                            }
+                        }
+                        if (FieldValues != null) {
+                        for (var k = 0; k < FieldValues.length; k++) {
+                            var IsExist = false;
+                            for (var l = 0; l < FieldsList.length; l++) {
+                                for (var m = 0; m < FieldsList[l].NameList.length; m++) {
+                                    if (FieldValues[k].Name == FieldsList[l].NameList[m].Name) {
+                                        IsExist = true;
+                                        break;
+                                    }
+                                }
+                                if (IsExist == true) {
+                                    break;
+                                }
+                            }
+                            if (IsExist == false) {
+                                var CountChar = FieldValues[k].Value.length;
+                                rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[k].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[k].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></td></tr>";
+                            }
+                        }
+                       }
+                    }
+                    else {
+                        for (var i = 0; i < FieldValues.length; i++) {
+                            var CountChar = FieldValues[i].Value.length;
+                            rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[i].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[i].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                        }
+                    }
+
+                    $("#ModalTableBody").append(rowsHtml);
+                    $("#optionaldata").append(optionall);
+                    $("#recommendedData").append(recommendedd);
+                    //$("#ProductImage").attr("src", ProductImage);
+                    //$("#ProductName").val(ProductName);
+                   // $("#ProductCategory").text(ProductCategory);
+                    $("#ItemSpecificsModal").modal("show");
+                    //var ProductNameCo = ProductName.length;
+                    //$("#ProductNameCount").text(ProductNameCo);
+                   // $("#SpecificSKU").val(SKU);
+                }
+            });
+        });
+
+
+
+
+
+    $(".getErrorsForReadyItem").click(function () {
+        var $row = $(this).closest("tr");    // Find the row
+        var SKU = $row.find(".SKU").text();
+         $("#ErrorsModalTableBody").empty();
+        $.ajax({
+            url: "/ReadyItemsListing/GetErrorsForReadyItems",
+            type: "GET",
+            data: { SKU: SKU },
+            success: function (response) {
+            var rowsHtml = "";
+            for (var i = 0; i < response.length; i++) {
+                //rowsHtml += "<tr><td>"+response[i].sku+"</td><td>"+response[i].shortError+"</td><td>"+response[i].longError+"</td><td>"+response[i].errorCode+"</td></tr>";
+                rowsHtml += `<tr style='height: 10px!important;'>
+                                        <td>` + response[i].sku + `</td>
+
+                                        <td>`+ response[i].longError + `</td>
+                                        <td>`+ response[i].errorCode + `</td>
+                                      </tr>`
+            }
+            $("#ErrorsModalTableBody").append(rowsHtml);
+            $("#ErrorsModal").modal("show");
+            }
+        });
+    });
+
+    function AddItemSpecifics() {
+        var CountChar = 0;
+        var rowsHtml = "";
+            rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'><input type='text' class='form-control' name='hoge' value=''/></td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value=''/><span class='CountChar' style='color:#495057;float:right'>" + CountChar +"</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+            $("#optionaldata").append(rowsHtml);
+    }
+
+    function GetErrorsForReadyItem(SKU, ErrorId) {
+        $("#ErrorsModalTableBody").empty();
+        $.ajax({
+            url: "/ReadyItemsListing/GetErrorsForReadyItems",
+            type: "GET",
+            data: { SKU: SKU },
+            success: function (response) {
+            var rowsHtml = "";
+            for (var i = 0; i < response.length; i++) {
+                rowsHtml += "<tr><td>"+response[i].sku+"</td><td>"+response[i].shortError+"</td><td>"+response[i].longError+"</td><td>"+response[i].errorCode+"</td></tr>";
+            }
+            $("#ErrorsModalTableBody").append(rowsHtml);
+            $("#ErrorsModal").modal("show");
+            }
+        });
+    }
+
+    $("#ModalTableBody").on("click", ".DeleteItemSpecificsBtn", function() {
+        $(this).closest("tr").remove();
+    });
+    $("#optionaldata").on("click", ".DeleteItemSpecificsBtn", function() {
+        $(this).closest("tr").remove();
+    });
+    $("#recommendedData").on("click", ".DeleteItemSpecificsBtn", function() {
+        $(this).closest("tr").remove();
+    });
+
+    $(".btneBaySales").click(function () {
+        var $row = $(this).closest("tr");    // Find the row
+        var UpcNo = $row.find(".UPC").text();
+        var Condition = $row.find(".Condition").text();
+        var UPC = UpcNo;
+
+        if ($("#chkNegativeWords").prop('checked') == true) {
+            var NegativeWords = true;
+            $.ajax({
+                url: "/ReadyItemsListing/GetEbaySalesURL",
+                type: "POST",
+                data: { UPC: UPC, Condition: Condition, NegativeWords: NegativeWords },
+                success: function (response) {
+                    debugger
+                    window.open(response);
+                }
+
+            });
+        }
+        else {
+            var NegativeWords = false;
+            $.ajax({
+                url: "/ReadyItemsListing/GetEbaySalesURL",
+                type: "POST",
+                data: { UPC: UPC, Condition: Condition, NegativeWords: NegativeWords },
+                success: function (response) {
+                    debugger
+                    window.open(response);
+                }
+
+            });
+        }
+
+        //var SpecId = $row.find(".SpecificCounter").attr('id');
+        //$("#SpecCounterCal").val(SpecId);
+        //console.log($Specifics);
+    });
+
+    $(".btneBayMarket").click(function () {
+        debugger
+        var $row = $(this).closest("tr");    // Find the row
+        //var $Specifics = $row.find(".SpecificsJson").text();
+        var UpcNo = $row.find(".UPC").text();
+        var Condition = $row.find(".Condition").text();
+        var UPC = UpcNo;
+        if ($("#chkNegativeWords").prop('checked') == true) {
+            var NegativeWords = true;
+            $.ajax({
+                url: "/ReadyItemsListing/GetEbayMarketURL",
+                type: "POST",
+                data: { UPC: UPC, Condition: Condition, NegativeWords: NegativeWords },
+                success: function (response) {
+                    debugger
+                    window.open(response);
+                }
+
+            });
+        }
+        else {
+            var NegativeWords = false;
+            $.ajax({
+                url: "/ReadyItemsListing/GetEbayMarketURL",
+                type: "POST",
+                data: { UPC: UPC, Condition: Condition, NegativeWords: NegativeWords },
+                success: function (response) {
+                    debugger
+                    window.open(response);
+                }
+
+            });
+        }
+
+
+        //var SpecId = $row.find(".SpecificCounter").attr('id');
+        //$("#SpecCounterCal").val(SpecId);
+        //console.log($Specifics);
+    });
+
+    $(".ItemImage").click(function () {
+        debugger
+        var $row = $(this).closest("tr");    // Find the row
+        //var $Specifics = $row.find(".SpecificsJson").text();
+        var SKU = $row.find(".SKU").text();
+        if (SKU == "") {
+            SKU = $("#SpecificSKU").val();
+        }
+        
+        $.ajax({
+            url: "/ReadyItemsListing/GetImagesBySKU",
+            type: "POST",
+            data: { SKU: SKU },
+            success: function (response) {
+
+                $("#AppendImages").empty();
+                $("#all-image").empty();
+                var html = '';
+                var html1 = '';
+                $.each(response, function (key, item) {
+
+                    html += '<img class="mySlides" src="' + item.images + '" style="width:100%">'
+                    //html += '<div class="gallery col-md-6">';
+                    //html += '<a target="_blank" href="' + item.images + '">';
+                    //html += ' <img src="' + item.images + '">';
+                    //html += '</a>';
+                    //html += '</div>';
+                });
+                $.each(response, function (key, item) {
+
+                    html1 += '<div class="dragdrop" style="top:0px; left: 0px;"><img  src="' + item.images + '"id="' + SKU + '" class="imageurls" style="width:10rem"></div>'
+
+                });
+                debugger
+                $("#AppendImages").append(html);
+                $("#all-image").append(html1);
+                ///////
+                jQuery(".dragdrop").draggable({ revert: true, helper: "clone" });
+                jQuery(".dragdrop").droppable({
+
+
+
+                    accept: ".dragdrop",
+                    activeclass: "ui-state-hover",
+                    hoverclass: "ui-state-active",
+                    drop: function (event, ui) {
+
+                        var draggable = ui.draggable, droppable = $(this),
+                            dragpos = draggable.position(), droppos = droppable.position();
+
+                        draggable.css({
+                            left: droppos.left + 'px',
+                            top: droppos.top + 'px'
+                        });
+
+                        droppable.css({
+                            left: dragpos.left + 'px',
+                            top: dragpos.top + 'px'
+                        });
+                        debugger
+                        draggable.swap(droppable);
+                        $("#buttonswapimage").attr("disabled", false);
+                    }
+                });
+
+                ///blur modal background
+                $('#ItemImagesModal').on('show.bs.modal', function (e) {
+                    console.log('show');
+                    $('.firstBlur').addClass('modalBlur');
+                })
+
+                ////////
+                $("#ItemImagesModal").modal("show");
+
+                //Remove modal
+                $('#ItemImagesModal').on('hide.bs.modal', function (e) {
+                    console.log('hide');
+                    $('.firstBlur').removeClass('modalBlur');
+                })
+                ///
+                plusDivs(0);
+                
+            }
+        });
+        //var SpecId = $row.find(".SpecificCounter").attr('id');
+        //$("#SpecCounterCal").val(SpecId);
+        //console.log($Specifics);
+    });
+
+    $(".FlipItemImage").click(function () {
+        debugger
+        var $row = $(this).closest("tr");    // Find the row
+        //var $Specifics = $row.find(".SpecificsJson").text();
+        var SKU = $row.find(".SKU").text();
+        var OldImg = $row.find(".ItemImage")[0].src;
+        $.ajax({
+            url: "/ReadyItemsListing/GetUpdateImagesBySKU",
+            type: "POST",
+            data: { SKU: SKU, ImagePath: OldImg },
+            success: function (response) {
+                var NewImage = response.filter(function(e){ return e.images != OldImg; });
+                 $row.find(".ItemImage").attr("src",NewImage[0].images)
+            }
+        });
+        //var SpecId = $row.find(".SpecificCounter").attr('id');
+        //$("#SpecCounterCal").val(SpecId);
+        //console.log($Specifics);
+    });
+
+    //Get Negative Words
+
+    $("#btnNegativeWords").click(function () {
+        $.ajax({
+            url: "/ReadyItemsListing/GetNegativeWords",
+            type: "GET",
+
+            success: function (response) {
+
+                var rowsHtml = "";
+
+                $("#NegativeWordsModalTableBody").empty();
+                $.each(response, function (key, item) {
+                    rowsHtml += '<tr class="TableRow" id = "TableRow-' + item.id + '" style="height: 0px!important;">'
+                    rowsHtml += '<td  style="position:relative;top:4%"><button type="button" onclick = "DeleteR(' + item.id + ')"  class="DeleteRow btn btn-danger"><i class="fa fa-trash"></i></button><input class="form-control NegativeWordsId" type="hidden" name="txtNegativeWords" value=' + item.id + '></td>';
+                    rowsHtml += '<td><span class="NegativeId" hidden>' + item.id + '</span><span class="NegativeWords" hidden>' + item.negativeWord + '</span><input class="form-control NegativeWords" type="text" name="txtNegativeWords" value="' + item.negativeWord + '"></td>';
+                    rowsHtml += '</tr>';
+
+                });
+
+                $("#NegativeWordsModalTableBody").append(rowsHtml);
+                $("#NegativeWordsModal").modal("show");
+            }
+
+        });
+    });
+    function Add() {
+        var rowsHtml = "";
+        rowsHtml += '<tr class="TableRow" id="TableRow-0" style="height: 0px!important;">';
+        rowsHtml += '<td  style="position:relative;top:4%"><button type="button" onclick = "DeleteR(0)" class="DeleteRow btn btn-danger"><i class="fa fa-trash"></i></button><input class="form-control NegativeWordsId" type="hidden" name="txtNegativeWords" value=0></td>';
+        rowsHtml += '<td> <input class="form-control NegativeWords" type="text" name="txtNegativeWords"></td>';
+        rowsHtml += '</tr>';
+        $("#NegativeWordsModalTableBody").append(rowsHtml);
+    }
+    $("#UpdateNegativeWords").click(function () {
+        var NegativeWords = new Array();
+        var IdList = new Array();
+        var $WordValue;
+        var $WordId;
+
+
+        $("#NegativeWordsTable > #NegativeWordsModalTableBody > tr").each(function () {
+
+            $WordId = $(this).find("td:eq(0) input[type='hidden']").val();
+            //IddataObj.IdList = $WordId;
+
+            $WordValue = $(this).find("td:eq(1) input[type='text']").val();
+            //dataObj.NegativeWords = $WordValue;
+
+            NegativeWords.push($WordValue);
+            IdList.push($WordId);
+
+        });
+        var Obj = { NegativeWordsList: NegativeWords, IdList: IdList }
+        //ItemsListJson = { ItemsList: ItemsListJson };
+        debugger
+        var array_text = JSON.stringify(Obj);
+        $(".loading").css("display", "block");
+        $("#NegativeWordsModal").modal("hide");
+
+        $.ajax({
+            url: "/ReadyItemsListing/AddNegativeWords",
+            type: "POST",
+            dataType: "json",
+            //cache: false,
+            //contentType: "application/json; charset = utf8",
+            //processData: false,
+            //data: ItemsListJson,
+            data: Obj,
+
+            success: function (response) {
+
+
+                //$(".SpecificCounter").find("id", SpeRowId).text(response.fieldValues);
+                $(".loading").css("display", "none");
+                swal.fire({
+                    icon: "success",
+                    title: '',
+                    text: 'Negative words updated successfully.',
+                    type: "success",
+                    timer: 3000,
+                });
+
+            }
+
+        });
+
+    });
+
+</script>
+<script>
+    function DeleteR(itemId) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You won't be able to revert this!",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        })
+            .then((result) => {
+
+                if (result.value) {
+
+                    if (itemId == 0) {
+
+                        $('#TableRow-' + itemId).remove();
+                    }
+                    else {
+                        $('#TableRow-' + itemId).remove();
+                        $.ajax({
+                            type: "Get",
+                            url: '@Url.Action("DeleteNagativeWordById", "ReadyItemsListing")',
+                            //dataType: "json",
+                            //cache: false,
+                            contentType: "application/json; charset = utf8",
+                            //processData: false,
+                            data: {
+                                Id: itemId
+                            },
+                            success: function (response) {
+                                Swal.fire({
+                                    icon: "success",
+                                    title: '',
+                                    text: 'Deleted successfully.',
+                                    type: "success",
+                                    timer: 2000,
+                                });
+                            },
+                            error: function (data) {
+
+                            }
+                        });
+
+                    }
+                }
+            });
+    }
+</script>
+
+<script>
+    function InputFieldsChangeCount(obj) {
+        var rowValue = $(obj).closest('tr');
+        var data1 = rowValue.find("td:eq(1) input[type='text']").val();
+        var Count = data1.length;
+        rowValue.find(".CountChar").text(Count);
+
+        //var GetValueKeyUp = rowValue.find("td:eq(1)", ".GetValueKeyUp").val();
+        //var Len = GetValueKeyUp.length;
+        //rowValue.find(".CountChar").text(Len);
+    }
+    //$(".GetValueKeyUp").keyup(function () {
+    //    alert();
+    //});
+    $(".ProductNameCounter").keyup(function () {
+        var DataName = $("#ProductName").val();
+        $("#ProductNameCount").text(DataName.length);
+    });
+</script>
+@*//Partial and Full Scraping*@
+
+<script>
+    $("#PartialScraping").click(function () {
+        var UPC = $("#UPCData").val();
+        var Obj = {};
+        Obj.UPC = UPC;
+        Obj.ProductName = null;
+        Obj.Category = null;
+        Obj.isForScrap = false;
+        Obj.ScrapPartialData = true;
+        Obj.Condition = null;
+        //ScrappingObj = { Obj: ScrappingObj };
+        $("#ItemSpecificsModal").modal("hide");
+        $("#ModalTableBody").empty();
+        $(".loading").css("display", "block");
+        $.ajax({
+            type: "POST",
+            contentType: 'application/json; charset=utf-8',
+            url: "/api/UPCScrapedData/GetScrapedDataForScanningProduct",
+
+            data: JSON.stringify(Obj),
+
+            dataType: "json",
+            success: function (response) {
+                debugger
+                PrepareModelAfterScrappingData(response);
+            }
+        });
+    });
+
+    $("#FullScraping").click(function () {
+
+        var UPC = $("#UPCData").val();
+
+        var Obj = {};
+        Obj.UPC = UPC;
+        Obj.ProductName = null;
+        Obj.Category = null;
+        Obj.isForScrap = true;
+        Obj.ScrapPartialData = false;
+        Obj.Condition = null;
+        //ScrappingObj = { Obj: ScrappingObj };
+        $("#ItemSpecificsModal").modal("hide");
+        $("#ModalTableBody").empty();
+        $(".loading").css("display", "block");
+        $.ajax({
+            type: "POST",
+            contentType: 'application/json; charset=utf-8',
+            url: "/api/UPCScrapedData/GetScrapedDataForScanningProduct",
+
+            data: JSON.stringify(Obj),
+
+            dataType: "json",
+            success: function (response) {
+                debugger
+                PrepareModelAfterScrappingData(response);
+            }
+        });
+    });
+      function PrepareModelAfterScrappingData(response){
+        $("#ProductName").val(response.productName);
+               $(".loading").css("display", "none");
+                $("#ModalTableBody").empty();
+                $("#optionaldata").empty();
+                $("#recommendedData").empty();
+                var rowsHtml = "";
+                var optionall = "";
+                var recommendedd = "";
+                var FieldValues = JSON.parse(response.uPCFieldsData.fieldValues);
+                var FieldsList = JSON.parse(response.itemSpecifics);
+                if (FieldsList.length > 0) {
+                    for (var i = 0; i < FieldsList.length; i++) {
+                        //rowsHtml += "<tr class='ItemS' style='height: 10px!important; font-weight: bold;'><td colspan='3'>"+FieldsList[i].UsageConstraint+"</td></tr>";
+                        for (var j = 0; j < FieldsList[i].NameList.length; j++) {
+                            var NameValue = FieldValues.filter(function(e) { return e.Name == FieldsList[i].NameList[j].Name; });
+                            if (NameValue != null && NameValue.length > 0) {
+                                var CountChar = NameValue[0].Value.length;
+                                debugger;
+                                if (FieldsList[i].UsageConstraint.toLowerCase() == "required") {
+                                    rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td colspan='2' class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td></tr>";
+                                }
+                                else if (FieldsList[i].UsageConstraint.toLowerCase() == "recommended") {
+                                    recommendedd += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                }
+
+                                else if (FieldsList[i].UsageConstraint.toLowerCase() == "optional") {
+                                    debugger;
+                                    optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValue[0].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValue[0].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                                }
+                            }
+                        }
+                    }
+                    debugger;
+                    for (var k = 0; k < FieldValues.length; k++) {
+                        var IsExist = false;
+                        for (var l = 0; l < FieldsList.length; l++) {
+                            for (var m = 0; m < FieldsList[l].NameList.length; m++) {
+                                if (FieldValues[k].Name == FieldsList[l].NameList[m].Name) {
+                                    IsExist = true;
+                                    break;
+                                }
+                            }
+                            if (IsExist == true) {
+                                break;
+                            }
+                        }
+                        if (IsExist == false) {
+                            var CountChar = FieldValues[k].Value.length;
+                            optionall += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[k].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[k].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></td></tr>";
+                        }
+                    }
+                }
+                else {
+                    for (var i = 0; i < FieldValues.length; i++) {
+                        var CountChar = FieldValues[i].Value.length;
+                        rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + FieldValues[i].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + FieldValues[i].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td><td><button type='button' class='DeleteItemSpecificsBtn btn btn-danger'><i class='fa fa-trash'></i></button></td></tr>";
+                    }
+                }
+
+                $("#ModalTableBody").append(rowsHtml);
+                $("#optionaldata").append(optionall);
+                $("#recommendedData").append(recommendedd);
+                $("#ItemSpecificsModal").modal("show");
+    }
+</script>
+
+<script>
+    var slideIndex = 1;
+    showDivs(slideIndex);
+
+    function plusDivs(n) {
+        debugger
+        showDivs(slideIndex += n);
+    }
+
+    function showDivs(n) {
+        var i;
+        var x = document.getElementsByClassName("mySlides");
+        if (n > x.length) { slideIndex = 1 }
+        if (n < 1) { slideIndex = x.length }
+        for (i = 0; i < x.length; i++) {
+            x[i].style.display = "none";
+        }
+        x[slideIndex - 1].style.display = "block";
+    }
+
+    //Price Format
+
+    function formatAmountNoDecimals(number) {
+
+        var rgx = /(\d+)(\d{3})/;
+        while (rgx.test(number)) {
+            number = number.replace(rgx, '$1' + ',' + '$2');
+        }
+        return number;
+    }
+
+    function formatAmount(number) {
+
+        // remove all the characters except the numeric values
+        number = number.replace(/[^0-9]/g, '');
+
+        // set the default value
+        if (number.length == 0) number = "0.00";
+        else if (number.length == 1) number = "0.0" + number;
+        else if (number.length == 2) number = "0." + number;
+        else number = number.substring(0, number.length - 2) + '.' + number.substring(number.length - 2, number.length);
+
+        // set the precision
+        number = new Number(number);
+        number = number.toFixed(2);    // only works with the "."
+
+        // change the splitter to ","
+        number = number.replace(/\./g, '.');
+
+        // format the amount
+        x = number.split('.');
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+
+        return formatAmountNoDecimals(x1) + x2;
+    }
+
+    $(function () {
+
+        $('.amount').keyup(function () {
+            $(this).val(formatAmount($(this).val()));
+        });
+    });
+    //////
+
+    function GetAllIamgeUrls() {
+        debugger
+        var imglist = [];
+        var id;
+        var firstimage = $(".imageurls").attr('src');
+        $(".imageurls").each(function () {
+            var imageURI = $(this).attr('src');
+            imglist.push(imageURI);
+            id = $(this).attr('id');
+        });
+
+
+        $.get('UpdateImageUrlsBySku', $.param({ imglist: imglist, sku: id }, true), function (data) {
+            $("#ItemImagesModal").modal("hide");
+            $("#firstimagerep").attr("src", firstimage);
+            RowId.find(".prodImage").html(firstimage);
+            toastr.success('Images Swaped')
+
+        });
+
+        //$.ajax({
+        //    url: "UpdateImageUrlsBySku",
+        //    type: "GET",
+        //    data: {
+        //        imglist: JSON.stringify(imglist),
+        //        sku: id
+        //    },
+        //    success: function (result) {
+
+
+        //    }
+        //});
+
+    }
+
+
+</script>
+

@@ -1,0 +1,641 @@
+@{
+    ViewData["Title"] = "Print Label";
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+<link href="~/assets/css/ShipmentStyleSheet.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/Admin/css/Shipment.css" />
+
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+@*<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>*@
+
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+
+<style>
+    .prominent-fields
+{
+    font-weight:bold;
+    font-size:11px;
+    color:black;
+}
+    .void-date-range
+    {
+        width:40%;
+        margin-top:7px;
+    }
+    .Presets-label {
+        width: 30%;
+        margin-top: 10px;
+        font-size: 15px;
+        color: black;
+    }
+
+    .Presets-val {
+        width: 60%;
+        margin-top: 10px;
+        font-size: 15px;
+        color: black;
+    }
+
+    .Presets-Fields {
+        float: right;
+        text-align: start;
+        width: -webkit-fill-available;
+        border: 2px solid #a2a2a2;
+        border-radius: 3px;
+    }
+
+    .Presets {
+        width: 90%;
+        border: 1px solid #a2a2a2;
+        border-radius: 3px;
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 15px;
+    }
+
+    .btn-header {
+        width: 110px;
+        height: 36px;
+        max-width: 160px;
+        color: #fff;
+        outline: none;
+        border: none;
+        background-color: #4e73df;
+        font-size: 11px;
+        text-align: center;
+        padding: 10px 0px;
+    }
+
+    .btn-manifest-div {
+        width: 16%;
+        margin-left: 130px;
+        padding-left: 48px;
+    }
+
+    .orders_list_print {
+        height: auto;
+        width: 100%;
+        max-width: 1366px;
+        padding: 8px 0px;
+        display: flex;
+        border-top: 1px solid #a8a8a8;
+        display: flex;
+    }
+
+    #myInput {
+        border-radius: 0px !important;
+    }
+
+    .dropdown-select-print {
+        width: 20%;
+        padding-left: 20px;
+    }
+
+    .Search-box {
+        width: 30%;
+    }
+
+    .search-button {
+        width: 10%;
+    }
+
+    .total-record {
+        width: 10%;
+    }
+
+    .search-bar {
+        border: 1px solid #d1d3e2 !important;
+        border-radius: 0.35rem !important;
+        width: 100% !important;
+    }
+    /* Absolute Center Spinner */
+    .loading {
+        position: fixed;
+        z-index: 999;
+        height: 2em;
+        width: 2em;
+        overflow: show;
+        margin: auto;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+    }
+
+        /* Transparent Overlay */
+        .loading:before {
+            content: '';
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .3);
+        }
+
+        /* :not(:required) hides these rules from IE9 and below */
+        .loading:not(:required) {
+            /* hide "loading..." text */
+            font: 0/0 a;
+            color: transparent;
+            text-shadow: none;
+            background-color: transparent;
+            border: 0;
+        }
+
+            .loading:not(:required):after {
+                content: '';
+                display: block;
+                font-size: 15px;
+                width: 1em;
+                height: 1em;
+                margin-top: -0.5em;
+                -webkit-animation: spinner 150ms infinite linear;
+                -moz-animation: spinner 150ms infinite linear;
+                -ms-animation: spinner 150ms infinite linear;
+                -o-animation: spinner 150ms infinite linear;
+                animation: spinner 150ms infinite linear;
+                border-radius: 0.5em;
+                -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+            }
+
+    /* Animation */
+
+    @@-webkit-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-moz-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-o-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+            modal_shipmentOptions
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    .addBorderScannedSKU {
+        border: red;
+        border-style: dashed;
+        border-width: 1px;
+    }
+</style>
+<!-- Begin Page Content -->
+<div class="container-fluid" id="ForFocus">
+    <div style="display:flex">
+        <div class="breadCrumbs">
+            <input type="hidden" id="PackageTypeInfo" />
+            <a href="/Admin/Index">Bulk shippings</a> <span> | </span>
+            <a href="/EbayMappingWeb">Print labels (<span class="FulfillmentSpanId">0</span>)</a>
+            
+        </div>
+        <div style="margin-left:30%;margin-bottom:5px" class="right-side">
+            <a id="btnDownloadLabel" href="~/Shipment/DownloadLabelsZip" target="_blank" style="padding:12px" class="btn-header">Download Labels</a>
+            <button id="btnGetManifest" class="btn-header">Manifest History</button>
+            <button id="ModelVoidLabel" data-toggle="modal" data-target="#VoidLabelModal" class="btn-header">Void Label</button>
+        </div>
+    </div>
+    <!-- DataTales Example -->
+    <div class="orders_list_print">
+        <div class="left-side">
+            <input id="select_all" type="checkbox" />
+            <label>Select All</label>
+        </div>
+        <div class="dropdown-select-print">
+            <select class="form-control" id="PrintStatus">
+                <option selected value="1">Unfulfilled<span id="TotalRecord"></span></option>
+                <option value="2">Fulfilled</option>
+                <option value="5">Shipped</option>
+            </select>
+        </div>
+        <div class="dropdown-select-print">
+            <select id="ShipmentCategory" class="form-control">
+                <option value="Both">Both</option>
+                <option value="Combined">Combined</option>
+                <option value="Individual">Individual</option>
+            </select>
+        </div>
+        
+        <div style="width:40%" class="input-group">
+            <input name="myInput" id="myInput" style="width:40%" type="text" class="form-control bg-light small FocousClass txtSearch" placeholder="Search SKU"
+                   aria-label="Search" aria-describedby="basic-addon2">
+            <div style="height:38px" class="input-group-append">
+                <button id="btnScanSKU" class="btn btn-primary" type="button">
+                    <i class="fas fa-search fa-sm"></i>
+                </button>
+            </div>
+        </div>
+        <div id="BulkVoidPrintDiv" style="padding-left:10px;width:20%;display:none">
+            <select class="form-control" id="BulkVoidPrint">
+                <option selected value="0">Select Option</option>
+                <option value="1">Print Label</option>
+                <option value="2">Void Label</option>
+            </select>
+        </div>
+        <div class="btn-manifest-div" style="padding-left:0px">
+            <button id="btnPrintManifest" disabled style="background-color:#848ead;display:none" class="btn-header">Create Manifest</button>
+        </div>
+    </div>
+    <div class="orders_list_print TotalManifest" style="padding:0px;display:none">
+        <div style="display:flex">
+            <div class="void-date-range" style="display:none">
+                 
+                      <div id="reportrange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+                        <i class="fa fa-calendar"></i>&nbsp;
+                    <span></span> <i class="fa fa-caret-down"></i>
+                </div>
+                </div>
+        <div style="margin-left:40%">
+           <h5 style="margin:8px;font-size:17px" class="text-dark text-right"><strong>Total Fulfilled Items : <span id="TotalRecord">0</span></strong></h5>
+        </div>
+        </div>
+        
+        
+            @*<div class="left-side" style="margin-top:-15px;width:20%">
+                    
+            </div>*@
+        
+    </div>
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div id="_GetOrdersForPrinting">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--Modals Portion-->
+<div id="ShipmentOptionsModal" class="modal fade" role="dialog" data-keyboard="false" data-backdrop="static">
+  <div class="modal-dialog" style="max-width:100%">
+    <!-- Modal content-->
+    <div class="modal-content order_model">
+      <div class="modal-header">
+        
+         <h3 class="text-dark" style="border-bottom:1px solid lightgray">Shipment Options</h3>
+            <button type="button" class="close btnCloseModal" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="row text-dark">
+                <div class="col-md-6" style="border-right:1px solid lightgray">
+                    <div class="row px-3 py-1" id="se-2181513">
+                        Stamps.com
+                    </div>
+                </div>
+                <div class="col-md-6" style="border-right:1px solid lightgray">
+                    <div class="row px-3 py-1" id='se-2181520'>
+                        UPS
+                    </div>
+                </div>
+            </div>
+      </div>
+      @*<div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>*@
+    </div>
+
+  </div>
+</div>
+
+
+
+@*Address Model*@
+<div id="EditAddressModal" class="modal fade" role="dialog" data-keyboard="false" data-backdrop="static">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="width:579px !important">
+            <div class="modal-header">
+                <h4 class="modal-title">Change Addresses</h4>
+                @*<button type="button" class="close" onclick="MultipleSKUModalClose()">&times;</button>*@
+            </div>
+
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12">
+                            <div class="form-group form-group-address">
+                                <label><i class="fa-solid fa-circle-info"></i>You may not be covered by the ebay Seller Protection Policy if you send to a different address. <a href="#">Learn more</a></label>
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">Country*</label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" value="US" readonly id="country" />
+                                    <input type="hidden" id="txtaddressOrderId" />
+                                </div>
+
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">Name*</label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" id="name" />
+                                </div>
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">Company Name*</label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" id="company_name" />
+                                </div>
+
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">Address*</label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" id="address" />
+                                </div>
+
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">Address line2 </label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" id="address_line2 " />
+                                </div>
+
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">City* </label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" id="city" />
+                                </div>
+
+                            </div>
+                            <div class="form-group-address form-group row">
+                                <label class="col-md-4 address-font" for="Price">State* </label>
+                                <div class="col-md-8">
+                                    <select class="form-control amount" id="state">
+                                        <option value="AL">Alabama</option>
+                                        <option value="AK">Alaska</option>
+                                        <option value="AZ">Arizona</option>
+                                        <option value="AR">Arkansas</option>
+                                        <option value="CA">California</option>
+                                        <option value="CO">Colorado</option>
+                                        <option value="CT">Connecticut</option>
+                                        <option value="DE">Delaware</option>
+                                        <option value="DC">District Of Columbia</option>
+                                        <option value="FL">Florida</option>
+                                        <option value="GA">Georgia</option>
+                                        <option value="HI">Hawaii</option>
+                                        <option value="ID">Idaho</option>
+                                        <option value="IL">Illinois</option>
+                                        <option value="IN">Indiana</option>
+                                        <option value="IA">Iowa</option>
+                                        <option value="KS">Kansas</option>
+                                        <option value="KY">Kentucky</option>
+                                        <option value="LA">Louisiana</option>
+                                        <option value="ME">Maine</option>
+                                        <option value="MD">Maryland</option>
+                                        <option value="MA">Massachusetts</option>
+                                        <option value="MI">Michigan</option>
+                                        <option value="MN">Minnesota</option>
+                                        <option value="MS">Mississippi</option>
+                                        <option value="MO">Missouri</option>
+                                        <option value="MT">Montana</option>
+                                        <option value="NE">Nebraska</option>
+                                        <option value="NV">Nevada</option>
+                                        <option value="NH">New Hampshire</option>
+                                        <option value="NJ">New Jersey</option>
+                                        <option value="NM">New Mexico</option>
+                                        <option value="NY">New York</option>
+                                        <option value="NC">North Carolina</option>
+                                        <option value="ND">North Dakota</option>
+                                        <option value="OH">Ohio</option>
+                                        <option value="OK">Oklahoma</option>
+                                        <option value="OR">Oregon</option>
+                                        <option value="PA">Pennsylvania</option>
+                                        <option value="RI">Rhode Island</option>
+                                        <option value="SC">South Carolina</option>
+                                        <option value="SD">South Dakota</option>
+                                        <option value="TN">Tennessee</option>
+                                        <option value="TX">Texas</option>
+                                        <option value="UT">Utah</option>
+                                        <option value="VT">Vermont</option>
+                                        <option value="VA">Virginia</option>
+                                        <option value="WA">Washington</option>
+                                        <option value="WV">West Virginia</option>
+                                        <option value="WI">Wisconsin</option>
+                                        <option value="WY">Wyoming</option>
+                                        <option value="AS">American Samoa</option>
+                                        <option value="GU">Guam</option>
+                                        <option value="MP">Northern Mariana Islands</option>
+                                        <option value="PR">Puerto Rico</option>
+                                        <option value="UM">United States Minor Outlying Islands</option>
+                                        <option value="VI">Virgin Islands</option>
+                                        <option value="AA">Armed Forces Americas</option>
+                                        <option value="AP">Armed Forces Pacific</option>
+                                        <option value="AE">Armed Forces Others</option>
+                                    </select>
+                                </div>
+                                @*<input type="text" class="form-control amount" id="state"  />*@
+
+                            </div>
+                            <div class="form-group row form-group-address ">
+                                <label class="col-md-4 address-font" for="Price">Zip Code*</label>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control amount" id="zipcode" />
+                                    @*<input type="hidden" id="CurrentPrice" />*@
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 d-block">
+                            <button onclick="UpdateAddress()" style="background-color:midnightblue" type="button" @*id="btn-Update-Price"*@
+                                    class="btn btn-primary pull-right text-white">
+                                Save
+                            </button>
+                            <button onclick="closeUpdateAddressModal()" type="submit" id="btn-Update-Price"
+                                    class="btn btn-primary pull-right">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*Void Label Model*@
+<div id="VoidLabelModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Voiding Label</h4>
+                <a style="background-color:midnightblue;font-size:11px;height:32px;position:relative;left:173px" id="VoidHistory" class="btn btn-primary pull-right text-white">Void History</a>
+
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12">
+
+                            <div class="form-group">
+                                <label for="TrackingId">Tracking No.</label>
+                                <input type="text" class="form-control amount" id="txtTrackingId" name="txtTrackingId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 d-block">
+                            <button style="background-color:midnightblue" type="button" id="btnVoidLabel"
+                                    class="btn btn-primary pull-right text-white">
+                                Save
+                            </button>
+                            <button data-dismiss="modal" type="button"
+                                    class="btn btn-primary pull-right">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*Multiple Items Model*@
+<!-- Modal -->
+<div id="ScanSKUForPrintingSingleOrCombinedModal" class="modal fade" role="dialog" data-keyboard="false" data-backdrop="static">
+  <div class="modal-dialog" style="max-width:100%">
+    <!-- Modal content-->
+    <div class="modal-content order_model">
+      <div class="modal-header">
+        
+         <div class="row" style="padding-top:20px;margin-bottom:15px">
+                <div class="sctn-rgh">
+                    <input class="form-control FocousClass ml-4" id="MultipleSKUSearch" name="MultipleSKUSearch" type="text" style="width:350px; height:50px;border-radius:40px" placeholder="Search SKU...">
+                </div>
+                <div>
+                    <button id="btnVerifySKU" class="btn btn-primary text-white" style="float:right;background-color:#4e73df;border-radius:40px; height:50px; margin-left:10px">Search</button>
+                </div>
+                <div style="margin: 18px; font-size: 2em;"> Total: <span id="ItemsToScanCount"></span> | Scanned: <span id="ScannedItemsCount"></span></div>
+               
+            </div>
+            <button type="button" class="close ClosePopUp" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+         <div id="ScanSKUForPrintingSingleOrCombinedModalData">
+            </div>
+      </div>
+      @*<div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>*@
+    </div>
+
+  </div>
+</div>
+
+@*<div id="ScanSKUForPrintingSingleOrCombinedModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content order_model">
+            <div class="row" style="padding-top:20px;margin-bottom:15px">
+                <div class="sctn-rgh">
+                    <input class="form-control ml-4" id="MultipleSKUSearch" name="MultipleSKUSearch" type="text" style="width:350px; height:50px;border-radius:40px" placeholder="Search SKU...">
+                </div>
+                <div>
+                    <button id="btnVerifySKU" class="btn btn-primary text-white" style="float:right;background-color:#4e73df;border-radius:40px; height:50px; margin-left:10px">Search</button>
+                </div>
+                <div style="margin: 18px; font-size: 2em;"> Total: <span id="ItemsToScanCount"></span> | Scanned: <span id="ScannedItemsCount"></span></div>
+                <span onclick="MultipleSKUModalClose()" class="close-button topright">&times;</span>
+            </div>
+            <div id="ScanSKUForPrintingSingleOrCombinedModalData">
+            </div>
+        </div>
+    </div>
+</div>*@
+<div class="loading" style="display:none">Loading</div>
+<script src="~/assets/js/customjs/LabelsPrint.js"></script>
+
+@*<script>
+
+    </script>*@

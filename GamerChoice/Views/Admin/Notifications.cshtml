@@ -1,0 +1,518 @@
+﻿
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+@*file Model*@
+<div class="modal fade" id="FileModel" tabindex="-1" role="dialog" aria-labelledby="XPOLogisticModelTItle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title text-dark" id="FileMoodTppe"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="container mt-4">
+                <table class="table table-bordered">
+                    <thead id="tablehead">
+
+                    </thead>
+                    <tbody id="fileTable">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer" id="FileModelFooter">
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    .IterationName {
+        white-space: nowrap;
+    }
+
+    #tablehead tr th {
+        text-align: center;
+    }
+
+    #fileTable tr td {
+        text-align: center;
+    }
+</style>
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Admin/Notifications">Notifications</a>
+    </div>
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">All System Notification</h1>
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <div class="d-sm-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Notifications</h6>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered NotificationTable" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Notfication</th>
+                            <th>Date(dd-mm-yy)</th>
+                            <th>Status</th>
+                            <th>Iteration Files</th>
+                            <th>Delete</th>
+                            <th>Store</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div id="ListedItemsModel" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="margin-left: -250px !important; width: 200% !important">
+            <div class="modal-header">
+                <h4 class="modal-title">Items Details</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body" style="padding: 0.25rem !important;">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr style='height: 50px!important;'>
+                                <th style="width: 15%;">SKU</th>
+                                <th style="width: 25%;">Short Error</th>
+                                <th style="width: 50%;">Long Error</th>
+                                <th style="width: 10%;">Error Code</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ListedItemsModelBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*Label Print Model*@
+<div id="LabelPrintModel" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="margin-left: -250px !important; width: 200% !important">
+            <div class="modal-header">
+                <h4 class="modal-title">Label Print</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body" style="padding: 0.25rem !important;">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr style='height: 50px!important;'>
+                                <th style="width: 15%;">Order Id</th>
+                                <th style="width: 25%;">Date</th>
+                                <th style="width: 50%;">Description</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody id="LabelPrintModelBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="SuccessfullyListedItemsModel" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="margin-left:-250px !important;width:200% !important">
+            <div class="modal-header">
+                <h4 class="modal-title">Items Details</h4>
+                <button type="button"  class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div>
+                <div class="card-body" style="padding: 0.25rem !important;">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr style='height: 50px!important;'>
+                                    <th style="width: 15%;">SKU</th>
+                                    <th style="width: 25%;">Item Id</th>
+                                    <th style="width: 40%;">Title</th>
+                                    <th style="width: 10%;">Quantity</th>
+                                    <th style="width: 10%;">Condition</th>
+                                </tr>
+                            </thead>
+                            <tbody id="SuccessfullyListedItemsModelBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*Update Price Model*@
+<div id="UpdatePriceItemsModel" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="margin-left:-250px !important;width:200% !important">
+            <div class="modal-header">
+                <h4 class="modal-title">Items Details</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div>
+                <div class="card-body" style="padding: 0.25rem !important;">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="dataTablePrice" width="100%" cellspacing="0">
+                            <thead>
+                                <tr style='height: 50px!important;'>
+                                    <th style="width: 15%;">SKU</th>
+                                    <th style="width: 40%;">Product Name</th>
+                                    <th style="width: 15%;">Old Price</th>
+                                    <th style="width: 15%;">New Price</th>
+                                   
+                                </tr>
+                            </thead>
+                            <tbody id="UpdatePriceItemsModelBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /.container-fluid -->
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+
+<script>
+    $(document).ready(function () {
+        GetData();
+    })
+
+    function ViewDetails(ActiveListingLogId) {
+
+        $("#ListedItemsModelBody").empty();
+        $("#SuccessfullyListedItemsModelBody").empty();
+        $.ajax({
+            url: "/Admin/ShowListingItemsLogs",
+            type: "POST",
+            data: { Id: ActiveListingLogId },
+            success: function (response) {
+                var tableRows = "";
+                debugger
+                if (response.length > 0) {
+                    for (var i = 0; i < response.length; i++) {
+                        if (response[i] != null) {
+                            if (response[i].itemId == null) {
+                                tableRows += `<tr style='height: 10px!important;'>
+                                        <td>` + response[i].sku + `</td>
+                                        <td>`+ response[i].shortError + `</td>
+                                        <td>`+ response[i].longError + `</td>
+                                        <td>`+ response[i].errorCode + `</td>
+                                      </tr>`
+                            }
+                            else {
+                                tableRows += `<tr style='height: 10px!important;'>
+                                        <td>` + response[i].sku + `</td>
+                                        <td>`+ response[i].itemId + `</td>
+                                        <td>`+ response[i].productName + `</td>
+                                        <td>`+ response[i].quantity + `</td>
+                                        <td>`+ response[i].condition + `</td>
+                                      </tr>`
+                            }
+                        }
+                    }
+                    if (response[0].itemId == null) {
+                        $("#ListedItemsModelBody").append(tableRows);
+                        $("#ListedItemsModel").modal('show');
+                    }
+                    else {
+                        $("#SuccessfullyListedItemsModelBody").append(tableRows);
+                        $("#SuccessfullyListedItemsModel").modal('show');
+                    }
+                }
+            },
+            error: function (response) {
+
+            }
+        });
+    }
+
+    function GetData() {
+
+        let searchParams = new URLSearchParams(window.location.search);
+
+        $(".NotificationTable").DataTable({
+            "processing": true,
+            "serverSide": true,
+            "ordering": false,
+            "scrollY": 700,
+            "pageLength":@ViewBag.PerPageLength,
+            "searching": false,
+            "deferRender": true,
+            "fixedHeader": {
+                header: true,
+                footer: true
+            },
+            "scrollX": true,
+            "filter": true,
+            "ajax": {
+                "url": "/Admin/GetNotification",
+                "type": "POST",
+                "datatype": "json"
+            },
+        });
+    }
+</script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+<script>
+    function Delete(id) {
+
+        $.ajax({
+            url: "/Admin/DeleteNotification",
+            type: "POST",
+            data: { Id: id },
+            success: function (response) {
+                if (response.status === "success") {
+                    swal.fire({
+                        icon: "success",
+                        title: 'Delete Successfully',
+                        text: 'Notifications Deleted Successfully.',
+                        type: "success",
+                        timer: 5000,
+                    });
+                    $('.NotificationTable').DataTable().clear().destroy();
+                    GetData();
+                }
+                if (response.status === "error") {
+                    swal.fire({
+                        icon: "error",
+                        title: 'Error Occurred',
+                        text: 'Data Not Found!',
+                        type: "error",
+                        timer: 5000,
+                    });
+                }
+
+            },
+            error: function (response) {
+
+            }
+        });
+
+    }
+
+</script>
+
+<script>
+    function ShowRelativeFile(id) {
+
+        debugger
+        $.ajax({
+            url: "/Admin/ShowRelativeFile",
+            type: "POST",
+            data: { Id: id },
+            success: function (response) {
+
+                debugger
+                $("#tablehead").empty();
+                $("#tablehead").append("<tr><th scope='col'>File Name</th><th scope='col'>View</th><th scope='col'>Download</th></tr>")
+                $('#FileModel').modal('show');
+                $("#FileMoodTppe").empty();
+                $("#FileMoodTppe").append(response.fileMoodtype);
+                $("#fileTable").empty();
+                $("#FileModelFooter").empty();
+                $("#FileModelFooter").append("<a href='/Manifest/DownloadById?Id=" + response.iterationId + "' class='btn btn-primary float-lg-right'>Download All Files</a><button type='button' class='btn btn-danger float-lg-right' data-dismiss='modal' aria-label='Close'>Cancel</a>");
+                for (var i = 0; i < response.list.length; i++) {
+                    var asid = response.list[i]
+                    if (asid.fileMood == "pdf") {
+                        $("#fileTable").append('<tr><td>' + asid.fileNmae + '</td><td><a href="/Manifest/OpenPDF?source=' + asid.viewSource + '" target="_blank"><i class="fas fa-eye"></i></a></td><td><a href="/Manifest/DownloadFile?fileSource=' + asid.downloadSource + '&filename=' + asid.fileNmae + '"><i class="fa fa-download"></i></a></td></tr>')
+                    }
+                    else {
+                        $("#fileTable").append('<tr><td>' + asid.fileNmae + '</td><td></td><td><a href="/Manifest/DownloadFile?fileSource=' + asid.downloadSource + '&filename=' + asid.fileNmae + '"><i class="fa fa-download"></i></a></td></tr>')
+                    }
+                }
+            },
+            error: function (response) {
+
+            }
+        });
+    }
+</script>
+<script>
+    function ViewPriceDetails(UpdatedPriceSKU) {
+
+        
+        $("#UpdatePriceItemsModelBody").empty();
+        
+        $.ajax({
+            url: "/Admin/ShowUpdatedPriceItems",
+            type: "POST",
+            data: { Id: UpdatedPriceSKU },
+            success: function (response) {
+                var tableRows = "";
+                debugger
+                if (response.length > 0) {
+                    for (var i = 0; i < response.length; i++) {
+                        if (response[i] != null) {
+                                tableRows += `<tr style='height: 10px!important;'>
+                                        <td>` + response[i].sku + `</td>
+                                        <td>`+ response[i].productName + `</td>
+                                        <td>$`+ response[i].oldPrice + `</td>
+                                        <td>$`+ response[i].newPrice + `</td>
+                                      </tr>`
+                        }
+                    }
+                    $("#UpdatePriceItemsModelBody").append(tableRows);
+                    $("#UpdatePriceItemsModel").modal('show');
+                }
+            },
+            error: function (response) {
+            }
+        });
+    }
+    function LabelPrintSuccess(TransId) {
+        
+        
+        $("#LabelPrintModelBody").empty();
+        
+        $.ajax({
+            url: "/Admin/LabelPrintSuccess",
+            type: "POST",
+            data: { TransId: TransId },
+            success: function (response) {
+                var tableRows = "";
+                
+                if (response.length > 0) {
+                    for (var i = 0; i < response.length; i++) {
+                        if (response[i] != null) {
+                                tableRows += `<tr style='height: 10px!important;'>
+                                        <td>` + response[i].orderId + `</td>
+                                        <td>`+ response[i].date + `</td>
+                                        <td>`+ response[i].description + `</td>
+                                      </tr>`
+                        }
+                    }
+                    $("#LabelPrintModelBody").append(tableRows);
+                    $("#LabelPrintModel").modal('show');
+                }
+            },
+            error: function (response) {
+            }
+        });
+    }
+    function LabelPrintError(TransId) {
+        
+        
+        $("#LabelPrintModelBody").empty();
+        
+        $.ajax({
+            url: "/Admin/LabelPrintError",
+            type: "POST",
+            data: { TransId: TransId },
+            success: function (response) {
+                var tableRows = "";
+                
+                if (response.length > 0) {
+                    for (var i = 0; i < response.length; i++) {
+                        if (response[i] != null) {
+                                tableRows += `<tr style='height: 10px!important;'>
+                                        <td>` + response[i].orderId + `</td>
+                                        <td>`+ response[i].date + `</td>
+                                        <td>`+ response[i].description + `</td>
+                                      </tr>`
+                        }
+                    }
+                    $("#LabelPrintModelBody").append(tableRows);
+                    $("#LabelPrintModel").modal('show');
+                }
+            },
+            error: function (response) {
+            }
+        });
+    }
+</script>

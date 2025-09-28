@@ -1,0 +1,1040 @@
+﻿
+@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+
+}
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="~/assets/css/style.css">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+
+<style>
+    .btn-listing-item {
+        border-radius: 25px;
+        background-color: #4E73DF;
+        color: white;
+        border: 0px;
+        text-align: center;
+        width: 130px;
+        text-decoration: none;
+    }
+
+        .btn-listing-item:hover {
+            background-color: #4E73DF;
+            color: white;
+            text-decoration: none;
+        }
+
+    .btn-listing-item-header {
+        border-radius: 25px;
+        background-color: #4E73DF;
+        color: white;
+        border: 0px;
+        text-align: center;
+        width: 130px;
+        text-decoration: none;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+    /*Images Class*/
+    div.gallery {
+        margin: 5px;
+        border: 1px solid #ccc;
+        float: left;
+        width: 180px;
+    }
+
+        div.gallery:hover {
+            border: 1px solid #777;
+        }
+
+        div.gallery img {
+            width: 100%;
+            height: auto;
+        }
+
+    div.desc {
+        padding: 15px;
+        text-align: center;
+    }
+    /* Absolute Center Spinner */
+    .loading {
+        position: fixed;
+        z-index: 999;
+        height: 2em;
+        width: 2em;
+        overflow: show;
+        margin: auto;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+    }
+
+        /* Transparent Overlay */
+        .loading:before {
+            content: '';
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .3);
+        }
+
+        /* :not(:required) hides these rules from IE9 and below */
+        .loading:not(:required) {
+            /* hide "loading..." text */
+            font: 0/0 a;
+            color: transparent;
+            text-shadow: none;
+            background-color: transparent;
+            border: 0;
+        }
+
+            .loading:not(:required):after {
+                content: '';
+                display: block;
+                font-size: 15px;
+                width: 1em;
+                height: 1em;
+                margin-top: -0.5em;
+                -webkit-animation: spinner 150ms infinite linear;
+                -moz-animation: spinner 150ms infinite linear;
+                -ms-animation: spinner 150ms infinite linear;
+                -o-animation: spinner 150ms infinite linear;
+                animation: spinner 150ms infinite linear;
+                border-radius: 0.5em;
+                -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+            }
+
+    /* Animation */
+
+    @@-webkit-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-moz-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-o-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    #btnPrevious, #btnNext {
+        border: none;
+    }
+
+    /*Slect2 issues*/
+    .select2-container {
+        width: 100% !important;
+    }
+
+    ul li:first-child {
+        margin-right: 0px !important;
+        font-weight: 100 !important;
+        font-size: 17px !important;
+    }
+
+    ul li:last-child {
+        margin-right: 0px !important;
+        font-weight: 100 !important;
+        font-size: 17px !important;
+        margin-left: 0px !important;
+    }
+</style>
+
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Reporting/Index">Reporting</a>
+    </div>
+
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">Reporting Item</h1>
+
+
+    <hr />
+    <div class="row" style="margin-top:15px;">
+        @*<div class="col-md-2">
+                <div class="row">
+                    <div>
+                        <input style="background-color: white; color: black; border: 0px;cursor:context-menu;margin-top:7px; margin-left:25px;" type="button" value="Listed Item">
+                    </div>
+                    <div>
+                        <input id="ListedItem" class="checkbox-custom-size" type="checkbox" />
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="row">
+                    <div>
+                        <input style="background-color: white; color: black; border: 0px;cursor:context-menu;margin-top:7px; margin-left:10px;" type="button" value="UnListed Item">
+                    </div>
+                    <div>
+                        <input id="UnListedItem" class="checkbox-custom-size" type="checkbox" />
+                    </div>
+                </div>
+            </div>*@
+        @*////*@
+        <div class="col-md-3">
+            <select class="dropdown form-control" name="Location" id="LocationType">
+                <option value="--Select Location--">--Select Location-- </option>
+                <option value="ALL">ALL </option>
+                <option value="MAIN" selected>MAIN </option>
+                <option value="PEND">PENDING </option>
+                <option value="DEFE">DEFER </option>
+                <option value="MISS">MISSING </option>
+            </select>
+        </div>
+        @*/////*@
+
+        <div class="col-md-3">
+            <div row>
+                <select id="StoreName" class="dropdown form-control" onchange="GetReportedDataItem()">
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div row>
+                <select id="listunlist" class="dropdown form-control" onchange="GetReportedDataItem()">
+                    <option value="">--Select Listing--</option>
+                    <option value="1">All</option>
+                    <option value="2">ListedItem</option>
+                    <option value="3">UnListedItem</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary" id="dreportcsv">Download CSV</button>
+        </div>
+
+    </div>
+
+    <hr />
+    <div class="panel panel-default">
+        <div class="row">
+            <div class="col-md-6">
+                Show<select class=" mx-2 custom-table-select" name="Pageno" id="Pageno">
+                    <option value="10">10 </option>
+                    <option value="25">25 </option>
+                    <option value="50">50 </option>
+                    <option value="75">75 </option>
+                    <option value="100">100 </option>
+                    <option value="200">200 </option>
+                </select>entries
+            </div>
+            <div class="sctn-rgh col-md-6" style="float:right">
+                <input class="form-control ml-4" id="myInput" name="myInput" type="text" placeholder="Search by SKU Or Name...">
+            </div>
+        </div>
+        <hr />
+        <div class="center-block fix-width scroll-inner">
+            <div id="dataTableBody"></div>
+        </div>
+    </div>
+
+
+    <div class="container-fluid" id="PaginationDiv">
+        <div class="row">
+            <div class="col-md-3" style="margin-top:15px">
+                <p class="m-0">showing <span id="spanEntry"></span> out of <span id="spanTotalEntry"></span> entries.</p>
+            </div>
+            <div class="col-md-9">
+                <div id="mainDiv">
+                    <ul class="pagination float-right custom-pagination">
+                        <li><a id="btnPrevious" onclick="" class="prev">&#60; Prev</a></li>
+
+                        <li class="pageNumber active"><a id="1" onclick="GetReportedDataItem(this.id)" href="#">1</a></li>
+                        @*<li class="pageNumber"><a id="2" onclick="GetReportedDataItem(this.id)" href="#">2</a></li>
+                            <li class="pageNumber"><a id="3" onclick="GetReportedDataItem(this.id)" href="#">3</a></li>
+                            <li class="pageNumber"><a id="4" onclick="GetReportedDataItem(this.id)" href="#">4</a></li>
+                            <li class="pageNumber"><a id="5" onclick="GetReportedDataItem(this.id)" href="#">5</a></li>*@
+                        <li class="pageNumber"></li>
+                        <li class="pageNumber"><a class="lastRec" id="6" onclick="getData(this.id)" href="#"></a></li>
+
+
+                        <li><a href="#" id="btnNext" class="next">Next &#62;</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="loading" style="display:none">Loading</div>
+</div>
+
+
+<div class="loading" style="display:none">Loading</div>
+
+@*modals*@
+
+<div id="ItemSpecificsModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row col-md-12">
+                    <h4 class="modal-title">Item Specifics</h4>
+                    <input type="hidden" id="UPCData" />
+                    <input type="hidden" id="CategoryId" />
+                    <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+                </div>
+
+            </div>
+            <div class="row col-md-12" style="margin-left:.5px">
+                <button class="btn-listing-item-header" id="PartialScraping" type="button">Partial Scraping</button>&nbsp;
+                <button class="btn-listing-item-header" id="FullScraping" type="button">Full Scraping</button>
+            </div>
+            <div class="row col-md-12">
+                <div class="col-md-4">
+                    <img id="ProductImage" style="width:inherit" src="" />
+                </div>
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Product Name</strong>
+                        </div>
+                        <div class="col-md-8">
+
+                            <textarea style="height:100px" type="text" row="5" class="form-control ProductNameCounter" id="ProductName" name="ProductName"></textarea><span id="ProductNameCount" class="ProductNameCount" style='color:#495057;float:right'></span>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row" style="padding-top:5%">
+                        <div class="col-md-6">
+                            <strong>Category</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <span id="ProductCategory"></span>
+                            <input type="hidden" id="GetRowId" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <table id="ItemSpecificTable" style="width: 100%;">
+                    <thead>
+                        <tr style='height: 10px!important;'>
+                            <th width="20%">Name</th>
+                            <th width="80%">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ModalTableBody">
+                    </tbody>
+                </table>
+                <div class="modal-footer">
+                    <button type="button" id="updateItemSpecific" class="btn btn-primary">Update</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Images Model*@
+<div id="ItemImagesModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content" style="width:575px">
+            <div class="modal-header">
+                <h4 class="modal-title">Item Images</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+
+            <div class="card-body">
+                <div class="container">
+                    <div class="w3-content w3-display-container">
+
+                        <div id="AppendImages">
+
+                        </div>
+
+                        <button class="w3-button w3-black w3-display-left" onclick="plusDivs(-1)">&#10094;</button>
+                        <button class="w3-button w3-black w3-display-right" onclick="plusDivs(1)">&#10095;</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*Locations Modal*@
+<div class="container">
+    <div class="modal fade" id="locationModal" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="height: 500px;">
+                <div class="modal-header">
+                    Locations
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body center-block fix-width scroll-inner">
+                    <table class="table table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th scope="col">Location</th>
+                                <th scope="col">Quantity</th>
+
+                            </tr>
+                        </thead>
+                        <tbody id="locationtbody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@*Sale History Modal*@
+<div class="container">
+    <div class="modal fade" id="salehistorymodal" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="height: 500px;">
+                <div class="modal-header">
+                    Sold History
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body center-block fix-width scroll-inner">
+                    <table class="table table-striped" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Price</th>
+                                <th scope="col">SaleDate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salehistorytbody">
+                            <tr style="height: 10px !important"><td scope="row"></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@*baker*@
+@*///package category further*@
+<div id="packagename" class="modal fade" role="dialog" style="z-index: 99999; padding-left: 21px; margin-top: 4rem;">
+    <div class="modal-dialog modal-sm">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Package Name</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                    <div id="packagenameselect"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Shippingprofile edit model *@
+
+<div id="ShippingprofileModal" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-xl">
+
+        <!-- Modal content-->
+        <div class="modal-content ">
+            <div class="modal-header">
+                <h4 class="modal-title">Change Shipping</h4>
+                <button type="button" class="close closeandremoveid" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Category</label>
+                            <select class="form-control categorydropdownshipping" id="categorydropdownshipchng">
+                                <option class="categorydropdownshipping" value="0">Custom </option>
+                                @foreach (var item in ViewBag.PackingPreset)
+                                {
+                                    <option class="categorydropdownshipping" value="@item.Id">@item.Name </option>
+                                }
+
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">SKU</label>
+                            <input type="text" class="form-control" id="skushippingval" readonly />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Type</label>
+                            <select class="form-control packagetypedropselected">
+                                @foreach (var item in ViewBag.PackageType)
+                                {
+                                    <option class="unselectedptype" value="@item">@item</option>
+                                }
+
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Weight Major</label>
+                            <input type="text" class="form-control" id="Weightmajorupdate" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Weight Minor</label>
+                            <input type="text" class="form-control" id="Weightminorupdate" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Unit</label>
+                            <input type="text" class="form-control" id="shippingunit" />
+
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        @*///value not found*@
+                        <div class="col-md-3">
+                            <label class="label label-default">Package Category</label>
+                            <select class="form-control" id="packgcategorychng">
+                                @foreach (var item in ViewBag.Packagecategory)
+                                {
+                                    <option value="@item.Id">@item.CategoryName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="label label-default">Packing</label>
+                            <input class="packagename111 form-control" readonly />
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Length</label>
+                            <input type="text" class="form-control" id="Packagelength" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Depth</label>
+                            <input type="text" class="form-control" id="Packagedepth" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="label label-default">Package Width</label>
+                            <input type="text" class="form-control" id="Packagewidth" />
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="label label-default">Shipping Profile</label>
+                            <select class="form-control" id="shippingdropselected">
+                                @foreach (var item in ViewBag.ShippingClassdropdown)
+                                {
+                                    <option class="unselected" value="@item">@item</option>
+                                }
+
+                            </select>
+                            <br />
+
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="updatevalueofShippingprofile()" style="float:right">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--pricing Modal content-->
+<div id="ItemPriceModal" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Item Price</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12">
+                            <div class="form-group">
+                                <label for="Price">Price</label>
+                                <input type="text" class="form-control amount" id="Price" name="Price" placeholder="Enter New Price" autocomplete="off" />
+                                <input type="hidden" class="form-control" id="OldPrice" name="OldPrice" />
+                                <input type="hidden" class="form-control" id="OldSku" name="OldSku" />
+                                <input type="hidden" class="form-control" id="RowId" name="RowId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="OtherSkuPricingTable" style="width: 100%;">
+                                <thead>
+                                    <tr style='height: 10px!important;'>
+                                        <th>Condition</th>
+                                        <th>Quantity</th>
+                                        <th>Warehouse Quantity</th>
+                                        <th>Price</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="OtherSkuPricingTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 d-block">
+                            <button type="submit" id="btn-Update-Price"
+                                    class="btn btn-primary pull-right">
+                                Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@*modals*@
+
+<script src="~/assets/js/bootstrap.bundle.min.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    var downloadcheck
+        $(document).ready(function () {
+            var ListedQty = "ASC";
+            var Price = "ASC";
+            var WareHousePrice = "ASC";
+            var WareHouseQty = "ASC";
+            var downloadcheck = false;
+
+            GeteBayStores();
+            $("#myInput").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $("#myTable tr").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+
+
+
+            $("#mainDiv").on('click', 'li', function () {
+                $("#mainDiv li.active").removeClass("active");
+                $(this).addClass("active");
+            });
+
+            $("#dataTableBody").on('click', 'th', function () {
+                debugger
+                var SortVal = (this.innerText).trim().replace(' ','');
+                //var SortType = this.id;
+                if (SortVal == "ListedQuantity") {
+                    var SortType = ListedQty;
+                    GetReportedDataItem('', SortVal, SortType)
+                    ListedQty = "DESC";
+                }
+                else if (SortVal == "Price") {
+                    var SortType = Price;
+                    GetReportedDataItem('', SortVal, SortType)
+                    Price = "DESC";
+                }
+                else if (SortVal == "WarehouseQuantity") {
+                    var SortType = WareHouseQty;
+                    GetReportedDataItem('', SortVal, SortType)
+                    WareHouseQty = "DESC";
+                }
+                else if (SortVal == "WarehousePrice") {
+                    var SortType = WareHousePrice;
+                    GetReportedDataItem('', SortVal, SortType)
+                    WareHousePrice = "DESC";
+                }
+                else {
+
+                }
+            });
+        });
+
+
+    $("#dreportcsv").on('click', function () {
+        downloadcheck = true;
+        GetExcelFile();
+    });
+
+    function GetReportedDataItem(PageNumber, SortingValue, SortingType) {
+
+        $(".loading").css("display", "block");
+        //var IsListed = $('#ListedItem').prop('checked');
+        var IsListed;
+        //var IsUnListed = $('#UnListedItem').prop('checked');
+        var IsUnListed;
+
+        var listunlist = $("#listunlist").val();
+
+        if (listunlist == "1") {
+            IsListed = true;
+            IsUnListed = true;
+        }
+        else if (listunlist == "2") {
+            IsListed = true;
+            IsUnListed = false;
+        }
+        else if (listunlist == "3") {
+            IsUnListed = true;
+            IsListed = false;
+        }
+            var StoreName = $('#StoreName :selected').text();
+            var PageLength = $("#Pageno").val();
+            var LocationType = $("#LocationType").val();
+            var PageNo = PageNumber;
+            var searchVal = $("#myInput").val();
+            if (PageNumber != "") {
+
+            }
+            if(StoreName == "--Select a Store--")
+            {
+                alert("First, Select a Store");
+                $(".loading").css("display", "none");
+            }
+            else if (LocationType == "--Select Location--")
+            {
+                alert("First, Select a Location");
+                $(".loading").css("display", "none");
+            }
+            else
+            {
+                $.ajax({
+                    type: "Get",
+                    url: '@Url.Action("GetReportedDataPartialView", "Reporting")',
+                    contentType: "application/json; charset = utf8",
+                    data: {
+                        IsListedData: IsListed,
+                        IsUnListedData: IsUnListed,
+                        StoreName: StoreName,
+                        PageLength: PageLength,
+                        PageNo: PageNo,
+                        searchVal: searchVal,
+                        LocationType: LocationType,
+                        SortingValue: SortingValue,
+                        SortingType: SortingType,
+                        downloadcheck: downloadcheck
+                    },
+                    success: function (response) {
+                        debugger
+                        downloadcheck = false;
+                        $(".loading").css("display", "none");
+                        $("#dataTableBody").html(response);
+                        $("#spanEntry").html(PageLength);
+                        $("#spanTotalEntry").html($("#TotalRecord").html());
+                        debugger
+                        var TotalPage = parseInt($("#TotalRecord").html(), 10) / PageLength;
+                        TotalPage = parseInt(TotalPage, 10);
+                        if (PageNumber == undefined) {
+                            PageNumber=1;
+                        }
+                        var start1 = parseInt(PageNumber);
+                        var StartingPages = parseInt(PageNumber);
+                        if (PageNumber > 2) {
+                            StartingPages = PageNumber - 1;
+                        }
+                        var goprev = start1 - 1;
+                        var gonext = start1 + 1;
+                        var EndingPage = TotalPage - 1;
+                        var Paginghtml = '';
+
+
+                        if (searchVal == "" || searchVal == " ") {
+                            if (gonext - 1 != TotalPage) {
+                                $("#PaginationDiv").show();
+                                Paginghtml += '<ul class="pagination float-right custom-pagination">';
+                                //Paginghtml += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                                Paginghtml += ' <li><button href="#" id="btnPrevious"  onclick="GetReportedDataItem(' + goprev + ')"class="next">&#60;Prev </button></li>';
+                                /////baker
+                                //if (EndingPage < StartingPages + 2) {
+
+                                //    Paginghtml += '<li class="pageNumber"><a id="' + 1 + '" onclick="GetReportedDataItem(this.id)" href="#">' + 1 + '</a></li>';
+                                //    Paginghtml += '<li class="pageNumber"><a id="' + 2 + '" onclick="GetReportedDataItem(this.id)" href="#">' + 2 + '</a></li>';
+                                //    Paginghtml += '<li class="pageNumber"><a id="' + 3 + '" onclick="GetReportedDataItem(this.id)" href="#">' + 3 + '</a></li>';
+                                //    Paginghtml += '<li class="pageNumber"><a id="" href="#!">.</a></li>';
+                                //    Paginghtml += '<li class="pageNumber"><a id="" href="#!">.</a></li>';
+                                //}
+                                /////baker
+                                for (i = StartingPages; i <= StartingPages + 2; i++) {
+
+                                    if (i == PageNumber) {
+                                        Paginghtml += '<li class="pageNumber active"><a id="' + i + '" onclick="GetReportedDataItem(this.id)" href="#">' + i + '</a></li>';
+                                    }
+                                    else {
+                                        Paginghtml += '<li class="pageNumber"><a id="' + i + '" onclick="GetReportedDataItem(this.id)" href="#">' + i + '</a></li>';
+                                    }
+                                }
+                                if (EndingPage > StartingPages + 2) {
+                                    Paginghtml += '<li class="pageNumber"><a id="" href="#!">.</a></li>';
+                                    Paginghtml += '<li class="pageNumber"><a id="" href="#!">.</a></li>';
+
+                                    for (i = EndingPage; i <= EndingPage + 1; i++) {
+
+                                        Paginghtml += '<li class="pageNumber"><a id="' + i + '" onclick="GetReportedDataItem(this.id)" href="#">' + i + '</a></li>';
+
+                                    }
+                                }
+
+                                Paginghtml += ' <li><button href="#" id="btnNext"  onclick="GetReportedDataItem(' + gonext + ')"class="next">Next &#62;</button></li>';
+                                Paginghtml += '</ul>';
+
+
+
+
+                                $("#mainDiv").html(Paginghtml);
+                                //////////
+                                if (StartingPages == 1) {
+                                    $("#btnPrevious").attr("disabled", true);
+                                }
+                                else {
+                                    $("#btnPrevious").attr("disabled", false);
+
+                                }
+
+                                $("#btnNext").attr("disabled", false);
+
+                            }
+                            else {
+                                $("#btnNext").attr("disabled", true);
+                                $("#btnPrevious").attr("disabled", true);
+
+                            }
+
+                        }
+                        else {
+                            $("#PaginationDiv").hide();
+                        }
+                    },
+                    error: function (data) {
+                        $(".loading").css("display", "none");
+                        alert('error');
+                        downloadcheck = false;
+                    }
+                });
+            }
+        }
+
+    function GetExcelFile(PageNumber, SortingValue, SortingType) {
+
+        Swal.fire({
+            icon: "info",
+            title: '',
+            text: 'Download Started.',
+            type: "info",
+            timer: 1000,
+        });
+        //$(".loading").css("display", "block");
+        //var IsListed = $('#ListedItem').prop('checked');
+        var IsListed;
+        //var IsUnListed = $('#UnListedItem').prop('checked');
+        var IsUnListed;
+        debugger
+        var listunlist = $("#listunlist").val();
+
+        if (listunlist == "1") {
+            IsListed = true;
+            IsUnListed = true;
+        }
+        else if (listunlist == "2") {
+            IsListed = true;
+            IsUnListed = false;
+        }
+        else if (listunlist == "3") {
+            IsUnListed = true;
+            IsListed = false;
+        }
+            var StoreName = $('#StoreName :selected').text();
+            var PageLength = $("#Pageno").val();
+            var LocationType = $("#LocationType").val();
+            var PageNo = PageNumber;
+            var searchVal = $("#myInput").val();
+            if (PageNumber != "") {
+
+            }
+            if(StoreName == "--Select a Store--")
+            {
+                alert("First, Select a Store");
+                $(".loading").css("display", "none");
+            }
+            else if (LocationType == "--Select Location--")
+            {
+                alert("First, Select a Location");
+                $(".loading").css("display", "none");
+            }
+            else
+            {
+                $.ajax({
+                    type: "Get",
+                    url: '@Url.Action("DownloadExcelFile", "Reporting")',
+                    contentType: "application/json; charset = utf8",
+                    data: {
+                        IsListedData: IsListed,
+                        IsUnListedData: IsUnListed,
+                        StoreName: StoreName,
+                        PageLength: PageLength,
+                        PageNo: PageNo,
+                        searchVal: searchVal,
+                        LocationType: LocationType,
+                        SortingValue: SortingValue,
+                        SortingType: SortingType,
+                        downloadcheck: downloadcheck
+                    },
+                    success: function (response) {
+                        debugger
+                        downloadcheck = false;
+                        //$(".loading").css("display", "none");
+                        //location.href = 'Reporting/DownloadFile';
+                    },
+                    error: function (data) {
+                        $(".loading").css("display", "none");
+                        alert('error');
+                        downloadcheck = false;
+                    }
+                });
+            }
+        }
+
+    function GeteBayStores() {
+        debugger
+            $.ajax({
+                url: "/api/eBayStores/GetEbayStores/",
+                type: "GET",
+                data: {},
+                success: function (data) {
+                    var s = '<option value="-1">--Select a Store--</option>';
+                    for (var i = 0; i < data.length; i++) {
+
+                        if (data[i].storeName == "GamerChoice") {
+                            s += '<option value="' + data[i].storeName + '" selected>' + data[i].storeName + '</option>';
+                        }
+                        else {
+                            s += '<option value="' + data[i].storeName + '">' + data[i].storeName + '</option>';
+                        }
+                    }
+                    $("#StoreName").html(s);
+                }
+            });
+        }
+
+        $("#ListedItem").change(function () {
+            GetReportedDataItem();
+        });
+        $("#UnListedItem").change(function () {
+            GetReportedDataItem();
+        });
+        $("#Pageno").change(function () {
+            GetReportedDataItem();
+        });
+        $("#myInput").keyup(function () {
+            var value = $(this).val().toLowerCase();
+            if (value.length >= 7) {
+                GetReportedDataItem();
+            }
+        });
+        $("#LocationType").change(function () {
+            GetReportedDataItem();
+        });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.css" rel="stylesheet">

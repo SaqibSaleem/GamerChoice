@@ -1,0 +1,43 @@
+﻿@model List<ScrappedProductDetailListing>;
+@{
+    var Counter = 1;
+}
+
+@if (Model.Count > 0)
+{
+    <table style="width:100%" class="table table-bordered p-3" cellspacing="0" id="table_partial_products_mapping">
+        <thead>
+            <tr>
+                <th>Sr#</th>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Price</th>
+                <th>Shipping</th>
+                <th>Total</th>
+                <th>Condition</th>
+                <th>Sold Date</th>
+                <th>Seller Status</th>
+                
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Counter</td>
+                    <td><img id=@("zoomimg"+item.Id) onmouseover="EnlargeImage(@item.Id)" onmouseout="DefaultImage(@item.Id)" width="50" height="50" src="@item.ImageLink" /></td>
+                    <td><a target="_blank" href="@item.TitleLink">@item.Title</a></td>
+                    <td>@item.Price</td>
+                    <td>@item.ShippingPrice</td>
+                    <td>@item.TotalPrice</td>
+                    <td>@item.Condition</td>
+                    <td>@item.SoldDate</td>
+                    <td>@item.SellerStatus</td>
+                </tr>
+                Counter++;
+            }
+
+        </tbody>
+    </table>
+}

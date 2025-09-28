@@ -1,0 +1,148 @@
+﻿@model List<string>     
+
+ 
+@{
+    ViewData["Title"] = "Print Manifest";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+<style>
+    /*Label Headers Css*/
+    .void-label
+    {
+        width:10%;
+    }
+    .void-label
+    {
+        width:10%;
+    }
+    .void-dropdown-shipping
+    {
+        width:30%;
+        margin-left: 10px;
+    }
+    .void-date-range
+    {
+        width:50%;
+    }
+    /*End Label Headers Css*/
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    .IterationName {
+        white-space: nowrap;
+    }
+
+    #tablehead tr th {
+        text-align: center;
+    }
+
+    #fileTable tr td {
+        text-align: center;
+    }
+</style>
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Shipment/GetManifest">Void Labels</a>
+    </div>
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">Void Label History</h1>
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <div style="display:flex">
+                <div class="void-label"><h6 class="m-0 font-weight-bold text-primary" style="padding-top:10px">Void Label</h6></div>
+                 <div class="void-date-range">
+                 
+                      <div id="reportrange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+                        <i class="fa fa-calendar"></i>&nbsp;
+                    <span></span> <i class="fa fa-caret-down"></i>
+                </div>
+                </div>
+                <div class="void-dropdown-shipping">
+                    <select id="ShippingOption" class="form-control">
+                    <option value="" selected>--Select Shipping--</option>
+                    @foreach(var item in Model)
+                        {
+                            <option value="@item">@item</option>
+                        }
+                </select>
+                </div>
+               
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                
+                    <div id="_VoidLabelHistoryPartial">
+
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+
+</div>
+<script src="~/assets/js/customjs/VoidLabel.js"></script>
+<!-- /.container-fluid -->
+
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>

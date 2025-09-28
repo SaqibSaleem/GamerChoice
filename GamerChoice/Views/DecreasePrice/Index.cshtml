@@ -1,0 +1,1237 @@
+﻿@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css">*@
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" integrity="sha512-uto9mlQzrs59VwILcLiRYeLKPPbS/bT71da/OEBYEwcdNUk8jYIy+D176RYoop1Da+f9mvkYrmj5MCLZWEtQuA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="stylesheet" href="~/assets/css/style.css">
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <title>Document</title>
+    <style>
+        .mySlides {
+            display: none;
+        }
+
+        .btn-negative-words {
+            background-color: #4E73DF;
+            border-radius: 25px;
+            color: white;
+            border: 0px;
+            margin-top: 7px;
+        }
+
+        .btn-actions {
+            display: block;
+            border-radius: 25px;
+            background-color: #4E73DF;
+            color: white;
+            border: 0px;
+            width: 95%;
+            margin-left: 10px;
+            margin-top: 7px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+            .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            -webkit-transition: .4s;
+            transition: .4s;
+        }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 26px;
+                width: 26px;
+                left: 4px;
+                bottom: 4px;
+                background-color: white;
+                -webkit-transition: .4s;
+                transition: .4s;
+            }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px #2196F3;
+        }
+
+        input:checked + .slider:before {
+            -webkit-transform: translateX(26px);
+            -ms-transform: translateX(26px);
+            transform: translateX(26px);
+        }
+
+        /* Rounded sliders */
+        .slider.round {
+            border-radius: 34px;
+        }
+
+            .slider.round:before {
+                border-radius: 50%;
+            }
+    </style>
+</head>
+<body>
+    <div class="main-panel">
+        <div>
+            <div class="sort-header">
+                <div class="sctn-rgh">
+                    <input class="form-control ml-3" id="myInput" name="myInput" type="text" placeholder="Search in table...">
+                </div>
+            </div>
+        </div>
+        <div class="">
+            <div class="row">
+                <div class="col-md-2">
+                    <label style="background-color: white; color: black; border: 0px;cursor:context-menu;">Include Price<input type="checkbox" id="IncludePriceCheckBox" style="margin-left: 5px; height: 18px; width: 18px;"></label>
+                    @*<input style="background-color: white; color: black; border: 0px;cursor:context-menu;margin-top:7px" type="button" value="Include Price">
+                    <input id="IncludePriceCheckBox" class="checkbox-custom-size" style="margin-top:7px" type="checkbox" />*@
+                </div>
+                <div class="form-group" style="margin-top:5px;">
+                    <label for="Percentage">Price Range:</label>
+                </div>
+                <div class="col-md-2 col-sm-3">
+                    <div class="form-group">
+                        <input type="number" class="form-control" id="minPrice" name="Percentage" placeholder="Min">
+                    </div>
+                </div>
+                <div class="">
+                    <div class="form-group" style="margin-top:5px;">
+                        <label style="">-</label>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-3">
+                    <div class="form-group">
+                        <input type="number" class="form-control" id="maxPrice" name="Percentage" placeholder="Max">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid ">
+            <form>
+                <div class="container" style="padding:30px 0 !important">
+                    <div class="row">
+                        <div class="col-md-2 col-sm-3">
+                            <div class="form-group">
+                                <label for="Percentage">Days:</label>
+                                <input type="number" min="0" max="90" class="form-control" id="Days" name="Days" value="15" placeholder="Enter Days">
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 col-sm-3">
+                            <div class="form-group">
+                                <label for="Percentage">Percentage:</label>
+                                <input type="number" min="0" value="10" max="100" class="form-control" id="Percentage" name="Percentage" placeholder="Decrease Percent">
+                            </div>
+                        </div>
+
+                        <div class="col-md-2 col-sm-3">
+                            <div class="form-group">
+                                <label for="FloorPrice">Floor Price:</label>
+                                <input type="number" min="0" value="4.98" class="form-control" id="FloorPrice" placeholder="Enter Floor Price">
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-sm-3">
+                            <div class="form-group">
+                                <label>StoreName:</label>
+                                <select id="StoreName" class="dropdown form-control">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 col-sm-3" style="margin-top:30px">
+                            <button type="button" class="btn btn-primary" id="btnGetData">Get Data</button>
+                            <button type="button" class="btn btn-primary" id="btnSelectAll">Select All</button>
+                            <button type="button" class="btn btn-primary" onclick="DownloadFile()" id="btnDownloadExcel">Report</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-2">
+                            <div class="form-group">
+                                <label>Price Type:</label>
+                                <select id="PriceType" class="dropdown form-control" onchange="ChangeDataPrice()">
+                                    <option value="Current Price">Current Price</option>
+                                    <option value="Avg. Price Scrape Sold Data">Avg. Price Scrape Sold Data</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-10 propDisplay" style="display:none">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <input class="btn-actions" type="button" id="UpdateAllPrice" value="Update Price">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="btn-actions" type="button" id="RelistItems" value="Relist Items">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 propDisplay" style="margin-left:12px;margin-top:10px;display:none">
+                            <label>Total Items: <span id="TotalItemCount"></span></label>
+                        </div>&nbsp;
+                    </div>
+                    <div>
+                        <div class="sort-header">
+                            <div class="sctn-lft mr-3 d-flex align-items-center">
+                                Show<select class=" mx-2 custom-table-select" name="Pageno" id="Pageno">
+                                    @if (ViewBag.PerPageLength == "25")
+                                    {
+                                        <option value="25" selected>25 </option>
+                                        <option value="50">50 </option>
+                                        <option value="75">75 </option>
+                                        <option value="100">100 </option>
+                                        <option value="200">200 </option>
+                                    }
+                                    @if (ViewBag.PerPageLength == "50")
+                                    {
+                                        <option value="25">25 </option>
+                                        <option selected value="50">50 </option>
+                                        <option value="75">75 </option>
+                                        <option value="100">100 </option>
+                                        <option value="200">200 </option>
+                                    }
+                                    @if (ViewBag.PerPageLength == "75")
+                                    {
+                                        <option value="25">25 </option>
+                                        <option value="50">50 </option>
+                                        <option selected value="75">75 </option>
+                                        <option value="100">100 </option>
+                                        <option value="200">200 </option>
+                                    }
+                                    @if (ViewBag.PerPageLength == "100")
+                                    {
+                                        <option value="25">25 </option>
+                                        <option value="50">50 </option>
+                                        <option value="75">75 </option>
+                                        <option selected value="100">100 </option>
+                                        <option value="200">200 </option>
+                                    }
+                                    @if (ViewBag.PerPageLength == "200")
+                                    {
+                                        <option value="25">25 </option>
+                                        <option value="50">50 </option>
+                                        <option value="75">75 </option>
+                                        <option value="100">100 </option>
+                                        <option selected value="200">200 </option>
+                                    }
+                                </select> entries
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="panel panel-default">
+            <div class="center-block fix-width scroll-inner">
+                <table class="table table-striped" id="dataTableBody">
+                </table>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-3" style="margin-top:15px">
+                    <p class="m-0">showing <span id="spanEntry"></span> out of <span id="spanTotalEntry"></span> entries.</p>
+                </div>
+                <div class="col-md-9">
+                    <div id="mainDiv">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="loading" style="display:none">Loading</div>
+    <style>
+        .btn-listing-item {
+            border-radius: 25px;
+            background-color: #4E73DF;
+            color: white;
+            border: 0px;
+            text-align: center;
+            width: 130px;
+            text-decoration: none;
+        }
+
+            .btn-listing-item:hover {
+                background-color: #4E73DF;
+                color: white;
+                text-decoration: none;
+            }
+
+        .btn-listing-item-header {
+            border-radius: 25px;
+            background-color: #4E73DF;
+            color: white;
+            border: 0px;
+            text-align: center;
+            width: 130px;
+            text-decoration: none;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        /*Images Class*/
+        div.gallery {
+            margin: 5px;
+            border: 1px solid #ccc;
+            float: left;
+            width: 180px;
+        }
+
+            div.gallery:hover {
+                border: 1px solid #777;
+            }
+
+            div.gallery img {
+                width: 100%;
+                height: auto;
+            }
+
+        div.desc {
+            padding: 15px;
+            text-align: center;
+        }
+        /* Absolute Center Spinner */
+        .loading {
+            position: fixed;
+            z-index: 999;
+            height: 2em;
+            width: 2em;
+            overflow: show;
+            margin: auto;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+
+            /* Transparent Overlay */
+            .loading:before {
+                content: '';
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, .3);
+            }
+
+            /* :not(:required) hides these rules from IE9 and below */
+            .loading:not(:required) {
+                /* hide "loading..." text */
+                font: 0/0 a;
+                color: transparent;
+                text-shadow: none;
+                background-color: transparent;
+                border: 0;
+            }
+
+                .loading:not(:required):after {
+                    content: '';
+                    display: block;
+                    font-size: 15px;
+                    width: 1em;
+                    height: 1em;
+                    margin-top: -0.5em;
+                    -webkit-animation: spinner 150ms infinite linear;
+                    -moz-animation: spinner 150ms infinite linear;
+                    -ms-animation: spinner 150ms infinite linear;
+                    -o-animation: spinner 150ms infinite linear;
+                    animation: spinner 150ms infinite linear;
+                    border-radius: 0.5em;
+                    -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                    box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                }
+
+        /* Animation */
+
+        @@-webkit-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@-moz-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@-o-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+    <script>
+        $(document).ready(function() {
+          GeteBayStores();    
+         // changevalue = false;
+          
+        });
+        var changevalue = false;
+        var clickonbox = false;
+        $("#Days").change(function(){
+ changevalue = true;
+  // console.log(clickonbox);
+});
+ $("#Days").click(function(){
+ clickonbox = true;
+ //console.log(clickonbox);
+});
+    $("#FloorPrice").change(function(){
+ changevalue = true;
+  //console.log(clickonbox);
+});
+   $("#FloorPrice").click(function(){
+clickonbox = true;
+// console.log(clickonbox);
+});
+        $("#Percentage").change(function () {
+ changevalue = true;
+             //console.log(clickonbox);
+});
+        $("#Percentage").click(function () {
+clickonbox = true;
+            //console.log(clickonbox);
+});
+        $(document).keypress(function (e) {
+    if(e.which == 13) {
+               // console.log(" btn perform press")
+
+        if(changevalue == true && clickonbox ==false ){
+  GetReadyItem();
+        }
+        
+    }
+});
+    $(document).click(function () {
+        
+            // console.log(" click  press")
+             if(clickonbox ==true){
+                 clickonbox = false;
+             }else if(changevalue == true && clickonbox ==false){
+           //  console.log(" click perfrom press")
+  GetReadyItem();
+        }
+            
+});
+        function GeteBayStores() {
+            $.ajax({
+                url: "/api/eBayStores/GetEbayStores/",
+                type: "GET",
+                data: {},
+                success: function(data) {
+                    var s = '';
+                    for (var i = 0; i < data.length; i++) {
+                        s += '<option value="' + data[i].storeName + '">' + data[i].storeName + '</option>';
+                    }
+                    $("#StoreName").html(s);
+                }
+            });
+        }
+
+        $("#UpdateAllPrice").click(function() {
+            $("#UpdateAllPrice").prop("disabled", true);
+            if (CheckBit == 1) {
+                UpdateAllItemPrices();
+            }
+            else {
+                var StoreName = $('#StoreName :selected').text();
+                var ItemsListJson = new Array();
+                $("table > tbody > tr").each(function() {
+                    var dataObj = {};
+                    var $chkbox = $(this).find('input[type="checkbox"]');
+                    if ($chkbox.length) {
+                        $isChecked = $chkbox.prop('checked');
+                    }
+                    if ($isChecked == true) {
+                        dataObj.ItemId = $(this).children('.ItemId').text();
+                        dataObj.StartPrice = $(this).find('.EstimatedPriceSpan').text();
+                        //dataObj.ProductName = $(this).children('.prodName').text();
+                        //dataObj.UPC = $(this).children('.UPC').text();
+                        //dataObj.SKU = $(this).children('.SKU').text();
+                        //dataObj.Category = $(this).children('.Category').text();
+                        //dataObj.OldPrice = $(this).find('.PriceCounter').text();
+                        dataObj.OfferId = $(this).find('.OfferId').text();
+                        ItemsListJson.push(dataObj);
+                    }
+                });
+                if (ItemsListJson.length > 0) {
+                    $("#UpdateAllPrice").prop("disabled", false);
+                    ShowSweetAlert("success", '', "Prices update on eBay is in Progress", "success", 2000);
+                    $.ajax({
+                        type: "POST",
+                        url: '@Url.Action("BulkReviseEbayActiveListingItemPrices", "DecreasePrice")',
+                        dataType: "json",
+                        data: { ItemsList: ItemsListJson, StoreName: StoreName },
+                        success: function(response) {
+                            debugger;
+                            if (response == true) {
+                                GetReadyItem();
+                                ShowSweetAlert("success", '', "Prices are Updated Successfully", "success", 2000);
+                            }
+                            else {
+                                ShowSweetAlert("error", '', "Prices update failed", "error", 2000);
+                            }
+                        },
+                        error: function(data) {
+                        }
+                    });
+                }
+                else {
+                    $("#UpdateAllPrice").prop("disabled", false);
+                     ShowSweetAlert("error", '', "Please select atleast 1 item", "error", 3000);
+                    return false;
+                }
+            }
+        });
+
+        function UpdateAllItemPrices() {
+            debugger
+            var StoreName = $('#StoreName :selected').text();
+            var DaysNo = $("#Days").val();
+            var isChecked = $("#IncludePriceCheckBox").prop('checked');
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var SearchValue = $("#myInput").val();
+            var minPrice = ($("#minPrice").val());
+            var maxPrice = ($("#maxPrice").val());
+           ShowSweetAlert("success", '', "Prices update on eBay is in Progress", "success", 2000);
+            $.ajax({
+                type: "Get",
+                url: '@Url.Action("SelectAllItemsForPriceDecrease", "DecreasePrice")',
+                contentType: "application/json; charset = utf8",
+                data: {
+                    DaysNo: DaysNo,
+                    Percentage: Percentage,
+                    FloorPrice: FloorPrice,
+                    SearchValue: SearchValue,
+                    isChecked: isChecked,
+                    StoreName: StoreName,
+                    MinPrice: minPrice,
+                    MaxPrice: maxPrice
+                },
+                success: function(response) {
+                    if (response == true) {
+                                GetReadyItem();
+                                ShowSweetAlert("success", '', "Prices are updated Successfully", "success", 2000);
+                            }
+                            else {
+                                ShowSweetAlert("error", '', "Prices update failed", "error", 2000);
+                            }
+                },
+                error: function(data) {
+                    $(".loading").css("display", "none");
+                    ShowSweetAlert("error", '', "Error", "error", 3000);
+                }
+            });
+        }
+
+        var deleteRow = function(tableID) {
+            var ID = "#" + tableID;
+            var rowCount = jQuery(ID + " tbody tr").length;
+
+            jQuery(ID + " input:checked").not("#select_all").each(function() {
+                console.log(rowCount);
+                if (rowCount >= 1) {
+                    jQuery(this).closest('tr').fadeOut(function() {
+                        jQuery(this).remove();
+                    });
+                    rowCount--;
+                }
+            });
+
+            return false;
+        }
+
+        $("#RelistItems").click(function() {
+            debugger;
+            var StoreName = $('#StoreName :selected').text();
+            var PriceType = $('#PriceType :selected').text();
+
+            var ItemsListJson = new Array();
+            if (CheckBit == 1) {
+                RelistAllItems();
+            }
+            else {
+                debugger;
+
+                $("#tablePriceDecrease > tbody > tr").each(function() {
+                    var dataObj = {};
+                    debugger;
+                    var $chkbox = $(this).find('input[type="checkbox"]');
+                    if ($chkbox.length) {
+                        $isChecked = $chkbox.prop('checked');
+                    }
+                    console.log($isChecked);
+                    if ($isChecked == true) {
+                        dataObj.Start_Price = $(this).find('.PriceCounter').text();
+                        dataObj.ProductName = $(this).children('.prodName').text();
+                        dataObj.UPC = $(this).children('.UPC').text();
+                        dataObj.SKU = $(this).children('.SKU').text();
+                        dataObj.Category = $(this).children('.Category').text();
+                        dataObj.Condition = $(this).children('.Condition').text();
+                        dataObj.ActualWareHouseQuantity = $(this).children('.ActualWareHouseQuantity').text();
+                        dataObj.Quantity = $(this).children('.WareHouseQuantity').text();
+                        ItemsListJson.push(dataObj);
+                    }
+                });
+                ItemsListJson = { ActiveItems: ItemsListJson };
+                var generalObj = {
+                    PriceType: PriceType,
+                    StoreName: StoreName
+                };
+                if (ItemsListJson.ActiveItems.length > 0) {
+                    debugger;
+                    console.log(ItemsListJson.ActiveItems);
+                    ShowSweetAlert("success", '', 'Re-Listing item(s) on eBay is in Progress', "success", 2000);
+                    $.ajax({
+                        type: "POST",
+                        url: '@Url.Action("ReListItemEbayListing", "DecreasePrice")',
+                        dataType: "json",
+                        data: { ActiveItems: ItemsListJson.ActiveItems, generalModel: generalObj },
+                        success: function(response) {
+                            debugger;
+                            if (response.resRelist == true && response.resPriceUpdate == true) {
+                                deleteRow('tablePriceDecrease');
+                                ShowSweetAlert("success", '', "Item(s) re-listed and price(s) updated successfully.", "success", 2000);
+                            }
+                            else if (response.resRelist == true && response.resPriceUpdate == false) {
+                                deleteRow('tablePriceDecrease');
+                                ShowSweetAlert("success", '', "Item(s) re-listed successfully.", "success", 2000);
+                            }
+                            else if (response.resRelist == false && response.resPriceUpdate == true) {
+                                deleteRow('tablePriceDecrease');
+                                ShowSweetAlert("success", '', "Price(s) updated successfully.", "success", 2000);
+                            }
+                            else {
+                                ShowSweetAlert("error", '', "Re-listing items failed.", "error", 2000);
+                            }
+                        },
+                        error: function(data) {
+                        }
+                    });
+                }
+            }
+        });
+        function RelistAllItems() {
+            debugger;
+            var StoreName = $('#StoreName :selected').text();
+            var PriceType = $('#PriceType :selected').text();
+            var DaysNo = $("#Days").val();
+            var isChecked = $("#IncludePriceCheckBox").prop('checked');
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var SearchValue = $("#myInput").val();
+            ShowSweetAlert("success", '', 'Re-Listing item(s) on eBay is in Progress', "success", 2000);
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("ReListAllItemsEbayListing", "DecreasePrice")',
+                contentType: "application/json; charset = utf8",
+                data: {
+                    DaysNo: DaysNo,
+                    Percentage: Percentage,
+                    FloorPrice: FloorPrice,
+                    SearchValue: SearchValue,
+                    isChecked: isChecked,
+                    StoreName: StoreName,
+                    PriceType: PriceType
+                },
+                success: function(response) {
+                    console.log(response);
+                    if (response.resRelist == true && response.resPriceUpdate == true) {
+                        deleteRow('tablePriceDecrease');
+                        ShowSweetAlert("success", '', "Item(s) re-listed and price(s) updated successfully.", "success", 2000);
+                    }
+                    else if (response.resRelist == true && response.resPriceUpdate == false) {
+                        deleteRow('tablePriceDecrease');
+                        ShowSweetAlert("success", '', "Item(s) re-listed successfully.", "success", 2000);
+                    }
+                    else if (response.resRelist == false && response.resPriceUpdate == true) {
+                        deleteRow('tablePriceDecrease');
+                        ShowSweetAlert("success", '', "Price(s) updated successfully.", "success", 2000);
+                    }
+                    else {
+                        ShowSweetAlert("error", '', "Re-listing items failed.", "error", 2000);
+                    }
+                },
+                error: function(data) {
+                    $(".loading").css("display", "none");
+                    ShowSweetAlert("error", '', "Error", "error", 2000);
+                }
+            });
+        }
+        function ShowSweetAlert(alertIcon, alertTitle, alertText, alertType, alertTimer) {
+            swal.fire({
+                icon: alertIcon,
+                title: alertTitle,
+                text: alertText,
+                type: alertType,
+                timer: alertTimer,
+            });
+        }
+        function DownloadFile(){
+            var DaysNo = $("#Days").val();
+            var isChecked = $("#IncludePriceCheckBox").prop('checked');
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var Length = $("#Pageno").val();
+            var PageNo = 1;
+            var SearchValue = $("#myInput").val();
+            var Index = "0";
+            var Value = "desc";
+            var StoreName = $('#StoreName :selected').text();
+            var minPrice = ($("#minPrice").val());
+            var maxPrice = ($("#maxPrice").val());
+            var IsValidate = ValidateForm(minPrice, maxPrice);
+            var PriceType = $('#PriceType :selected').text();
+               if (IsValidate) {
+                    console.log("File going to download");
+                     $(".loading").css("display", "block");
+                    $.ajax({
+                     type: "Get",
+                    url:'@Url.Action("ExcelDecreasePriceReport", "DecreasePrice")',
+                    contentType: "application/json; charset = utf8",
+                     data: {
+                        DaysNo: DaysNo,
+                        Percentage: Percentage,
+                        FloorPrice: FloorPrice,
+                        Length: Length,
+                        PageNo: PageNo,
+                        SearchValue: SearchValue,
+                        PriceType:PriceType,
+                        Index: Index,
+                        Value: Value,
+                        isChecked: isChecked,
+                        StoreName: StoreName,
+                        MinPrice: minPrice,
+                        MaxPrice: maxPrice
+                    },
+                      success: function(response) {
+                       console.log("success");
+                       $(".loading").css("display", "none");
+                        window.location.href = ' @Url.Action("downloadfile", "DecreasePrice")';
+                         
+                      }
+                    });
+               }
+        }
+
+     
+        function GetReadyItem() {
+            debugger
+            changevalue = false;
+            var DaysNo = $("#Days").val();
+            var isChecked = $("#IncludePriceCheckBox").prop('checked');
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var Length = $("#Pageno").val();
+            var PageNo = 1;
+            var SearchValue = $("#myInput").val();
+            var Index = "0";
+            var Value = "desc";
+            var StoreName = $('#StoreName :selected').text();
+            var minPrice = ($("#minPrice").val());
+            var maxPrice = ($("#maxPrice").val());
+            var IsValidate = ValidateForm(minPrice, maxPrice);
+            ////
+             
+            var PriceType = $('#PriceType :selected').text();
+           
+
+           ////
+            if (IsValidate) {
+                $(".loading").css("display", "block");
+                $("#UpdateAllPrice").prop("disabled", false);
+                $.ajax({
+                    type: "Get",
+                    url: '@Url.Action("DecreasePricePartialView", "DecreasePrice")',
+                    contentType: "application/json; charset = utf8",
+                    data: {
+                        DaysNo: DaysNo,
+                        Percentage: Percentage,
+                        FloorPrice: FloorPrice,
+                        Length: Length,
+                        PageNo: PageNo,
+                        SearchValue: SearchValue,
+                        PriceType:PriceType,
+                        Index: Index,
+                        Value: Value,
+                        isChecked: isChecked,
+                        StoreName: StoreName,
+                        MinPrice: minPrice,
+                        MaxPrice: maxPrice,
+                         
+                    },
+                    success: function(response) {
+                        debugger;
+                        $(".loading").css("display", "none");
+                        $("#dataTableBody").html(response);
+                        var CurrentRecords = $("#CurrentRecords").val();
+                        $("#spanEntry").text(CurrentRecords);
+                        var TotalRecord = $("#TotalRecord").val();
+                        $("#spanTotalEntry").text(TotalRecord);
+                        $(".propDisplay").css("display", "block");
+                        $("#TotalItemCount").text(TotalRecord);
+                        var Totalpages = $("#TotalPages").val();
+                        if (Totalpages == 0) {
+                            var html = '';
+                            html += '<ul class="pagination float-right custom-pagination">';
+                            html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                            html += '<li class="pageNumber active"><a id="1" href="#">1</a></li>';
+                            html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                            html += '</ul>';
+                            $("#mainDiv").html(html);
+                            $("#btnPrevious").attr("disabled", true);
+                            $("#btnNext").attr("disabled", true);
+                        }
+                        else if (TotalRecord == CurrentRecords) {
+                            var html = '';
+                            html += '<ul class="pagination float-right custom-pagination">';
+                            html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                            html += '<li class="pageNumber active"><a id="1" href="#">1</a></li>';
+                            html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                            html += '</ul>';
+                            $("#mainDiv").html(html);
+                            $("#btnPrevious").attr("disabled", true);
+                            $("#btnNext").attr("disabled", true);
+                        }
+                        else {
+                            var html = '';
+                            html += '<ul class="pagination float-right custom-pagination">';
+                            html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                            html += '<li class="pageNumber active"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+                            html += '<li class="pageNumber"><a id="2" onclick="getData(this.id)" href="#">2</a></li>';
+                            html += '<li class="pageNumber">...</li>';
+                            html += '<li class="pageNumber"><a class="lastRec" id="' + Totalpages + '" onclick="getData(this.id)" href="#">' + Totalpages + '</a></li>';
+                            html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                            html += '</ul>';
+                            $("#mainDiv").html(html);
+                        }
+                    },
+                    error: function(data) {
+                        $(".loading").css("display", "none");
+                        swal.fire({
+                            icon: "error",
+                            title: '',
+                            text: 'No Item Found',
+                            type: "error",
+                            timer: 1000,
+                        });
+                        $("#myTable").empty();
+                        $(".propDisplay").css("display", "none");
+                        $("#spanEntry").text("");
+                        $("#spanTotalEntry").text("");
+                    }
+                });
+            }
+            else {
+                swal.fire({
+                    icon: "error",
+                    title: '',
+                    text: 'Max Price Cannot be less than Min Price Range',
+                    type: "error"
+                });
+            }
+        }
+
+
+        function LoadDataAfterReListing() {
+            var DaysNo = $("#Days").val();
+            var isChecked = $("#IncludePriceCheckBox").prop('checked');
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var Length = $("#Pageno").val();
+            var PageNo = 1;
+            var SearchValue = $("#myInput").val();
+            var Index = "0";
+            var Value = "desc";
+            var StoreName = $('#StoreName :selected').text();
+            $(".loading").css("display", "block");
+            $("#UpdateAllPrice").prop("disabled", false);
+            $.ajax({
+                type: "Get",
+                url: '@Url.Action("DecreasePricePartialView", "DecreasePrice")',
+                contentType: "application/json; charset = utf8",
+                data: {
+                    DaysNo: DaysNo,
+                    Percentage: Percentage,
+                    FloorPrice: FloorPrice,
+                    Length: Length,
+                    PageNo: PageNo,
+                    SearchValue: SearchValue,
+                    Index: Index,
+                    Value: Value,
+                    isChecked: isChecked,
+                    StoreName: StoreName,
+                    MinPrice: minPrice,
+                    MaxPrice: maxPrice
+                },
+                success: function(response) {
+                    debugger;
+                    $(".loading").css("display", "none");
+                    $("#dataTableBody").html(response);
+                    var CurrentRecords = $("#CurrentRecords").val();
+                    $("#spanEntry").text(CurrentRecords);
+                    var TotalRecord = $("#TotalRecord").val();
+                    $("#spanTotalEntry").text(TotalRecord);
+                    $(".propDisplay").css("display", "block");
+                    $("#TotalItemCount").text(TotalRecord);
+                    var Totalpages = $("#TotalPages").val();
+                    if (Totalpages == 0) {
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber active"><a id="1" href="#">1</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                        $("#btnPrevious").attr("disabled", true);
+                        $("#btnNext").attr("disabled", true);
+                    }
+                    else if (TotalRecord == CurrentRecords) {
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber active"><a id="1" href="#">1</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                        $("#btnPrevious").attr("disabled", true);
+                        $("#btnNext").attr("disabled", true);
+                    }
+                    else {
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber active"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+                        html += '<li class="pageNumber"><a id="2" onclick="getData(this.id)" href="#">2</a></li>';
+                        html += '<li class="pageNumber">...</li>';
+                        html += '<li class="pageNumber"><a class="lastRec" id="' + Totalpages + '" onclick="getData(this.id)" href="#">' + Totalpages + '</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                    }
+                },
+                error: function(data) {
+                    $(".loading").css("display", "none");
+                    swal.fire({
+                        icon: "error",
+                        title: '',
+                        text: 'No Item Found',
+                        type: "error",
+                        timer: 1000,
+                    });
+                    $("#myTable").empty();
+                    $(".propDisplay").css("display", "none");
+                    $("#spanEntry").text("");
+                    $("#spanTotalEntry").text("");
+                }
+            });
+        }
+
+        function ValidateForm(minPrice, maxPrice) {
+            if (minPrice == "" || maxPrice == "") {
+                return true;
+            }
+            else if (parseFloat(minPrice) > parseFloat(maxPrice)) {
+                return false;
+            }
+            else {
+                return true;
+            }
+        }
+        $("#btnGetData").click(function() {
+            GetReadyItem();
+        });
+        function getData(SomeValue) {
+            $(".loading").css("display", "block");
+            var DaysNo = $("#Days").val();
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var Length = $("#Pageno").val();
+            var PageNo = SomeValue;
+            var SearchValue = $("#myInput").val();
+            $.ajax({
+                type: "Get",
+                url: '@Url.Action("DecreasePricePartialView", "DecreasePrice")',
+                contentType: "application/json; charset = utf8",
+                data: {
+                    DaysNo: DaysNo,
+                    Percentage: Percentage,
+                    FloorPrice: FloorPrice,
+                    Length: Length,
+                    PageNo: PageNo,
+                    SearchValue: SearchValue
+                },
+                success: function(response) {
+                    $(".loading").css("display", "none");
+                    $("#dataTableBody").html(response);
+                    var CurrentRecords = $("#CurrentRecords").val();
+                    $("#spanEntry").text(CurrentRecords);
+                    var TotalRecord = $("#TotalRecord").val();
+                    $("#spanTotalEntry").text(TotalRecord);
+                    $(".propDisplay").css("display", "block");
+                    var Totalpages = $("#TotalPages").val();
+                    var btnValue = SomeValue;
+                    var add1 = parseInt(btnValue) + 1;
+                    var add2 = parseInt(btnValue) + 2;
+                    if (btnValue == 1) {
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber active"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+                        html += '<li class="pageNumber"><a id="2" onclick="getData(this.id)" href="#">2</a></li>';
+                        html += '<li class="pageNumber">...</li>';
+                        html += '<li class="pageNumber"><a class="lastRec" id="' + Totalpages + '" onclick="getData(this.id)" href="#">' + Totalpages + '</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                    }
+                    else if (btnValue == 2) {
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber"><a id="1" onclick="getData(this.id)" href="#">' + 1 + '</a></li>';
+                        html += '<li class="pageNumber active"><a id="2" onclick="getData(this.id)" href="#">' + 2 + '</a></li>';
+                        html += '<li class="pageNumber"><a id="3" onclick="getData(this.id)" href="#">' + 3 + '</a></li>';
+                        html += '<li class="pageNumber">...</li>';
+                        html += '<li class="pageNumber"><a class="lastRec" id="' + Totalpages + '" onclick="getData(this.id)" href="#">' + Totalpages + '</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                    }
+
+                    else if (Totalpages == SomeValue) {
+
+                        var btnValue = SomeValue;
+
+                        var add1 = parseInt(btnValue) - 1;
+
+                        var add2 = parseInt(btnValue) - 2;
+
+                        var html = '';
+
+                        html += '<ul class="pagination float-right custom-pagination">';
+
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+
+                        html += '<li class="pageNumber"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+
+                        html += '<li class="pageNumber">...</li>';
+
+                        html += '<li class="pageNumber"><a id="' + add1 + '" onclick="getData(this.id)" href="#">' + add1 + '</a></li>';
+
+                        html += '<li class="pageNumber active"><a class="lastRec" id="' + parseInt(btnValue) + '" onclick="getData(this.id)" href="#">' + parseInt(btnValue) + '</a></li>';
+
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+
+                        html += '</ul>';
+
+                        $("#mainDiv").html(html);
+                    }
+                    else if (SomeValue == Totalpages - 1) {
+                        var btnValue = SomeValue;
+                        var add1 = parseInt(btnValue) - 1;
+                        var add2 = parseInt(btnValue) + 1;
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+                        html += '<li class="pageNumber">...</li>';
+                        html += '<li class="pageNumber"><a id="' + add1 + '" onclick="getData(this.id)" href="#">' + add1 + '</a></li>';
+                        html += '<li class="pageNumber active"><a class="lastRec" id="' + parseInt(btnValue) + '" onclick="getData(this.id)" href="#">' + parseInt(btnValue) + '</a></li>';
+                        html += '<li class="pageNumber"><a id="' + add2 + '" onclick="getData(this.id)" href="#">' + add2 + '</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                    }
+                    else {
+                        var html = '';
+                        html += '<ul class="pagination float-right custom-pagination">';
+                        html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                        html += '<li class="pageNumber"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+                        html += '<li class="pageNumber">...</li>';
+                        html += '<li class="pageNumber"><a id="' + parseInt(btnValue - 1) + '" onclick="getData(this.id)" href="#">' + parseInt(btnValue - 1) + '</a></li>';
+                        html += '<li class="pageNumber active"><a id="' + parseInt(btnValue) + '" onclick="getData(this.id)" href="#">' + parseInt(btnValue) + '</a></li>';
+                        html += '<li class="pageNumber"><a id="' + add1 + '" onclick="getData(this.id)" href="#">' + add1 + '</a></li>';
+                        html += '<li class="pageNumber">...</li>';
+                        html += '<li class="pageNumber"><a class="lastRec" id="' + Totalpages + '" onclick="getData(this.id)" href="#">' + Totalpages + '</a></li>';
+                        html += '<li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                        html += '</ul>';
+                        $("#mainDiv").html(html);
+                    }
+                },
+            });
+        }
+        function GetSortData(Index, Value) {
+            var StoreName = $('#StoreName :selected').text();
+            var minPrice = ($("#minPrice").val());
+            var maxPrice = ($("#maxPrice").val());
+            var DaysNo = $("#Days").val();
+            var Percentage = $("#Percentage").val();
+            var FloorPrice = $("#FloorPrice").val();
+            var Length = $("#Pageno").val();
+            var PageNo = 1;
+            var SearchValue = $("#myInput").val();
+            var isChecked = $("#IncludePriceCheckBox").prop('checked');
+            var IsValidate = ValidateForm(minPrice, maxPrice);
+            if (IsValidate) {
+                $(".loading").css("display", "block");
+                $.ajax({
+                    type: "Get",
+                    url: '@Url.Action("DecreasePricePartialView", "DecreasePrice")',
+                    contentType: "application/json; charset = utf8",
+                    data: {
+                        DaysNo: DaysNo,
+                        Percentage: Percentage,
+                        FloorPrice: FloorPrice,
+                        Length: Length,
+                        PageNo: PageNo,
+                        SearchValue: SearchValue,
+                        Index: Index,
+                        Value: Value,
+                        StoreName: StoreName,
+                        MinPrice: minPrice,
+                        MaxPrice: maxPrice,
+                        IsChecked: isChecked
+                    },
+                    success: function(response) {
+                        $("#dataTableBody").html(response);
+                        var CurrentRecords = $("#CurrentRecords").val();
+                        $("#spanEntry").text(CurrentRecords);
+                        var TotalRecord = $("#TotalRecord").val();
+                        $("#spanTotalEntry").text(TotalRecord);
+                        $(".propDisplay").css("display", "block");
+                        var Totalpages = $("#TotalPages").val();
+                        if (Totalpages == 0) {
+                            var html = '';
+                            html += '<ul class="pagination float-right custom-pagination">';
+                            html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                            html += '<li class="pageNumber active"><a id="1" href="#">1</a></li>';
+                            html += ' <li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                            html += '</ul>';
+                            $("#mainDiv").html(html);
+                            $("#btnPrevious").attr("disabled", true);
+                            $("#btnNext").attr("disabled", true);
+                        }
+                        else {
+                            var html = '';
+                            html += '<ul class="pagination float-right custom-pagination">';
+                            html += '<li><a id="btnPrevious" href="#" class="prev">&#60; Prev</a></li>';
+                            html += '<li class="pageNumber active"><a id="1" onclick="getData(this.id)" href="#">1</a></li>';
+                            html += '<li class="pageNumber"><a id="2" onclick="getData(this.id)" href="#">2</a></li>';
+                            html += '<li class="pageNumber">...</li>';
+                            html += '<li class="pageNumber"><a class="lastRec" id="' + Totalpages + '" onclick="getData(this.id)" href="#">' + Totalpages + '</a></li>';
+                            html += ' <li><a href="#" id="btnNext" class="next">Next &#62;</a></li>';
+                            html += '</ul>';
+                            $("#mainDiv").html(html);
+                        }
+                        $(".loading").css("display", "none");
+                    },
+                });
+            }
+
+        }
+
+        function ChangeDataPrice(){
+            GetReadyItem()
+        }
+    </script>
+    <script src="~/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Admin/Js/SweatAlert2.js"></script>
+    <link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+    <script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/Admin/datatables/datatables-demo.js"></script>
+</body>
+</html>

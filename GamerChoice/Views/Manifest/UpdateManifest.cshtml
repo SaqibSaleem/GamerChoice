@@ -1,0 +1,255 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+<link href="~/Admin/css/manifest-file.css" rel="stylesheet" />
+
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Manifest/ManifestIterations">Manifest Iterations</a><span> | </span>
+        <a href="/Manifest/UpdateManifest">Update Manifest</a>
+    </div>
+</div>
+<div class="container">
+
+    <section>
+        <div class="card shadow mb-4">
+            <!-- Card Header - Dropdown -->
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Update ManifestDB</h6>
+
+            </div>
+            <!-- Card Body -->
+            <div class="card-body">
+                <form method="post">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label>Select Spread Type:</label>
+                                    <select class="form-control" id="spreadMode">
+                                        <option>Select Spread Type</option>
+                                        <option value="1">Direct Liquidation</option>
+                                        <option value="3">The Recon Group (goTRG)</option>
+                                        <option value="2">XPOLogistic (XPO)</option>
+                                        <option value="4">Freight Quote (FQ)</option>
+
+
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label>Select Update type:</label>
+                                    <select class="form-control" id="UpdateType">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+
+                                <div class="form-group">
+                                    <label for="InvoiceId">Invoide Id</label>
+                                    <input type="text" class="form-control" id="InvoiceId" placeholder="InvoiceId">
+                                </div>
+
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label for="total">Total Amount</label>
+                                    <input type="number" class="form-control" id="total" placeholder="Total Amount">
+
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12" style="display:none" id="ProductInvoiceHide">
+                                <div class="form-group">
+                                    <label for="total">Product Invoice Id</label>
+                                    <input type="text" class="form-control" id="ProductInvoiceId" placeholder="product Invoice Id">
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 d-block">
+                                <button type="button" id="btn-Save" onclick="Update()"
+                                        class="btn btn-primary pull-right">
+                                    Update
+                                </button>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </section>
+    <!--                file upload cards-->
+
+
+</div>
+<!-- /.container-fluid -->
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+
+
+
+<script src="bower_components/sweetalert2/dist/sweetalert2.min.js"></script>
+<link rel="stylesheet" href="bower_components/sweetalert2/dist/sweetalert2.min.css">
+
+<!-- Include a polyfill for ES6 Promises (optional) for IE11 and Android browser -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/core-js/2.4.1/core.js"></script>
+<script>
+    $("#spreadMode").change(function () {
+        debugger
+        var SpreadValue = $("#spreadMode").val();
+        if (SpreadValue == "1" || SpreadValue == "3") {
+            $("#UpdateType").empty();
+            $("#UpdateType").append("<option value='1'>Product Invoice</option>")
+
+        }
+        else if (SpreadValue === "2" || SpreadValue === "4") {
+            $("#UpdateType").empty();
+            $("#UpdateType").append("<option value='1'>Product Invoice</option><option value='2' >Shipment Invoice</option>")
+        }
+    })
+</script>
+<script>
+    function Update() {
+        $('#btn-Save').empty();
+        $('#btn-Save').prop('disabled', true);
+        $("#btn-Save").append("Updating....");
+        debugger
+        var spreadType = $("#spreadMode").val();
+        var updateType = $("#UpdateType").val();
+        var invoiceId = $("#InvoiceId").val();
+        var totalAmount = $("#total").val();
+        var ProductInvoiceId = $("#ProductInvoiceId").val();
+        if (invoiceId == "") {
+            $('#btn-Save').empty();
+            $('#btn-Save').prop('disabled', false);
+            $("#btn-Save").append("Update")
+            Swal.fire({
+                icon: 'error',
+                title: 'Validation Error',
+                text: 'Invoice Id Required.'
+            });
+            return
+        }
+        if (totalAmount == "") {
+            $('#btn-Save').empty();
+            $('#btn-Save').prop('disabled', false);
+            $("#btn-Save").append("Update")
+            Swal.fire({
+                icon: 'error',
+                title: 'Validation Error',
+                text: 'Total Amount Required.'
+            });
+            return
+        }
+        if (spreadType == "1") {
+            if (updateType == "2") {
+                $('#btn-Save').empty();
+                $('#btn-Save').prop('disabled', false);
+                $("#btn-Save").append("Update")
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    text: 'Update Type is not valide in Direct Liquadation.',
+                });
+                return
+            }
+        }
+        if (ProductInvoiceId == "" && spreadType == "2" && updateType == "2") {
+
+            swal.fire({
+                title: 'Are you sure?',
+                text: "Click on Cancle button if You want to Update the XPOLogistic and Add New button to Add New XPOLogistic to Current Spread Data.",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#4e73df',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, Add New!'
+            }).then(function (isConfirm) {
+                if (isConfirm.isConfirmed == true) {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Update")
+                    $("#ProductInvoiceHide").css("display", "block");
+                    return
+                }
+                else {
+                    UpdateManifestDbOnConditionBase(spreadType, updateType, invoiceId, totalAmount, ProductInvoiceId);
+                }
+            });
+        }
+        else {
+            UpdateManifestDbOnConditionBase(spreadType, updateType, invoiceId, totalAmount, ProductInvoiceId);
+        }
+
+    }
+
+    function UpdateManifestDbOnConditionBase(spreadType, updateType, invoiceId, totalAmount, ProductInvoiceId) {
+        $.ajax({
+            url: "/Manifest/UpdateManifestDBData",
+            type: "POST",
+            data: { SpreadType: spreadType, UpdateType: updateType, InvoiceId: invoiceId, TotalAmount: totalAmount, ProductInvoice: ProductInvoiceId },
+            success: function (response) {
+                if (response.status === "success") {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Update")
+                    swal.fire({
+                        title: 'Successfully Update',
+                        text: 'ManifestDb Update Successfully.',
+                        type: "success",
+                        timer: 5000,
+                        onOpen: function () {
+                            swal.showLoading()
+                        }
+                    }).then(
+                        window.location = "/Manifest/ManifestIterations"
+                    )
+                }
+
+                if (response.status === "NotFount") {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Update");
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Successfully Update',
+                        text: response.message,
+                        timer: 150000,
+                    })
+                    return
+                }
+            },
+            error: function (response) {
+                $('#btn-Save').empty();
+                $('#btn-Save').prop('disabled', false);
+                $("#btn-Save").append("Update")
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Error Occurr in background please contact with development team.'
+                });
+                return
+            }
+        })
+    }
+</script>

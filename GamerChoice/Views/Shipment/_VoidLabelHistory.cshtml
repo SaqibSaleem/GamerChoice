@@ -1,0 +1,45 @@
+﻿@model List<Sku_scanning_app.Models.SalesDataForLabelPrintingVoid>
+@{
+    var Counter = Model.Count();
+}
+<table class="table table-bordered ManifestTable" id="dataTable" width="100%" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Sr#</th>
+            <th>Shipping Service</th>
+            <th>Date(dd-mm-yy)</th>
+            <th>Buyer Name</th>
+            <th>SKU</th>
+            <th>Item Name</th>
+            <th style="width=150px">Address</th>
+            @*<th>Tracking Id</th>*@
+            <th>Label</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Counter</td>
+                <td>@item.ShippingService</td>
+                <td>@Convert.ToDateTime(item.VoidLabelDate).ToShortDateString()</td>
+                <td>@item.BuyerFullName</td>
+                <td>@foreach(var a in item.ItemDataList)
+                    {
+                        <p>@a.SKU</p><br />
+                    }
+                </td>
+                <td>@foreach(var a in item.ItemDataList)
+                    {
+                        <p>@a.ProductTitle</p><br />
+                    }
+                </td>
+                <td style="width: 150px!important;">@item.AddressLine1<br />@item.StateOrProvince<br />@item.City<br />@item.postalCode<br />@item.CountryCode</td>
+                @*<td>@item.TrackingId</td>*@
+                <td><a href="@item.LabelURL" download><i style="color:#4e73df" class="fa fa-download"></i></a></td>
+            </tr>
+            Counter--;
+        }
+    </tbody>
+</table>

@@ -1,0 +1,710 @@
+﻿@{
+	ViewData["Title"] = "AllBuyingToolResults";
+	Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@*ViewBag.datalist*@
+
+<div class="container-fluid">
+	<div class="mt-5">
+		<div class="breadCrumbs">
+			<a href="/Admin/Index">Home</a> <span> | </span>
+			<a href="/BuyingTool/AllBuyingToolResults">Downlaod Files</a>
+		</div>
+	</div>
+	@*<div class="row" style="width: 90%;margin-left: 4rem;">
+	<div class="col-md-6"></div>
+	<div class="col-md-6 mb-4">
+	<input type="text" class="form-control serchresult" onkeyup="filterRecords()" placeholder="Filter Results" style="border-radius:30px;"/>
+	</div>
+	</div>*@
+
+
+
+	@*////rest in cards*@
+
+	@*<div style="width:90%;margin-left: 4rem;">
+	@foreach (var item in ViewBag.datalist)
+	{
+	<div class="card shadow mb-4">
+	<div class="card-header py-3">
+	<h5 class="m-0 font-weight-bold text-primary">File Name: @item.FileName | Uploaded Date: @item.InsertedDate</h5>
+	</div>
+	<div class="card-body">
+	<div class="row">
+	<div class="col-md-12">
+
+	<div class="row">
+
+	<div class="col-md-3">
+	<label>Total Cost</label>
+	<input class="form-control" id="totalcoast-@item.Id" value="@item.TotalCost" />
+	</div>
+	<div class="col-md-3">
+	<label>Msrp</label>
+	<input class="form-control" id="Msrp-@item.Id" value="@item.Msrp" />
+	</div>
+	<div class="col-md-3">
+	<label>ShippingFee</label>
+	<input class="form-control" id="ShippingFeePer-@item.Id" value="@item.ShippingFeePer" />
+	</div>
+	<div class="col-md-3">
+	<label>Ebay Fee %</label>
+	<input class="form-control" id="eabyfee-@item.Id" value="@item.ebayFee" />
+	</div>
+	</div>
+
+	<br />
+	<div class="row">
+
+	<div class="col-md-8"></div>
+	<div class="col-md-2">
+	@if (item.execuationStatus == 1)
+	{
+	<button class="btn btn-dark" style=" float: right;width: 100%;" onclick="updateMsrp(@item.Id)">Update</button>
+	}
+	else
+	{
+	<button class="btn btn-dark exceldownload-@item.Id" style="float:right;width: 100%;" onclick="updateMsrp(@item.Id)" disabled>Update</button>
+	}
+	</div>
+	<div class="col-md-2">
+	@if (item.execuationStatus == 1)
+	{
+	<button class="btn btn-primary" style="float:right;width: 100%;" onclick="downloadexcel(@item.Id)">Download Excel</button>
+	}
+	else
+	{
+	<button class="btn btn-primary exceldownload-@item.Id" style="float:right;width: 100%;" onclick="downloadexcel(@item.Id)" disabled>Download Excel</button>
+
+	}
+	</div>
+
+	</div>
+	<hr />
+	@if (item.execuationStatus == 1)
+	{
+	<h4 class="small font-weight-bold">
+	File Processing <span class="float-right">Completed</span>
+	</h4>
+	<div class="progress">
+	<div class="progress-bar bg-success" role="progressbar" style="width: 100%"
+	aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+	</div>
+	/////
+	///
+
+	}
+	else
+	{
+	<div id="hidenotstar-@item.Id">
+	<h4 class="small font-weight-bold">
+	In Progress <span class="float-right">0%</span>
+	</h4>
+	<div class="progress mb-4">
+	<div class="progress-bar bg-danger" role="progressbar" style="width: 0%"
+	aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+	</div>
+	</div>
+
+	////
+	///
+	<div id="BuyingToolExcelFileProgressHandler-@item.Id" style="display:none">
+	<h6 class='dropdown-header'>File Processing Status</h6>
+	<div class="buyexcelreportdownloadprogresscard-@item.Id px-4" style="display:none; ">
+
+	<div id="result" style="font-size: 1.1em; ">
+	<p id="SaleOrderDetailsdownloadprogressBarParagraph" style="text-align:center"></p>
+
+	</div>
+	<div class="progressSaleOrderDetails-@item.Id">
+	<div class="progress-bar progress-bar-striped progress-bar-animated" id="buyexcelreportdownloadprogressbarResult-@item.Id" style="width:0%; text-align:center; ">0%</div>
+	</div>
+	<br />
+	</div>
+	<div class="text-center py-4 px-4 buyexcelreportDetailsdownloadProgessCardLoadCompleted-@item.Id" style="display:none;">
+	<h6><strong>Prcess Completed</strong></h6>
+	</div>
+	</div>
+
+	}
+	</div>
+
+	</div>
+
+	</div>
+	</div>
+	<hr />
+	}
+	</div>*@
+
+
+	@*/////////////.//////////////////////////////////////////*@
+	@*/////////////*@
+	@*/////////////*@
+	@*/////////////*@
+	@*///table*@
+	@*//////////////////////////////////////////// ateebtool*@
+
+	<div class="row">
+		<div class="col-md-1">
+
+
+			<span> Show</span><select class=" mx-2 custom-table-select form-control" name="Pageno" id="Pageno">
+				<option value="10">10</option>
+				<option value="20">20 </option>
+				<option value="50">50 </option>
+				<option value="75">75 </option>
+				<option value="100">100 </option>
+				<option value="200">200 </option>
+			</select><span>entries</span>
+		</div>
+		<div class="col-md-8"></div>
+
+	</div>
+	<div id="partialView">
+		@{
+			Html.RenderPartial("AllBuyingToolResultsPartialView");
+		}
+	</div>
+	@*///////////////////////////////////////////////////////////////////////////////////////////////////////////////////*@
+	<div>
+		@*  @using (Html.BeginForm("DeleteRecords", "BuyingTool", FormMethod.Post))
+		{
+		if (ViewBag.datalist.Count > 0)
+		{
+		<button type="submit" value="Delete" class="btn btn-danger rounded-0" onclick="return confirm('Are you sure?')"><i class="fa fa-trash-o"></i> Delete</button>
+		}
+		<br />
+		<br />
+		<table class="table table-striped allbuyingresults" style=" display: block; overflow-x: auto; white-space: nowrap;">
+		<thead>
+		<tr class="table-primary">
+		<th><input type="checkbox" id="checkBoxAll" class="custom-checkbox" /></th>
+		<th>File Name</th>
+		<th>Uploaded Time</th>
+		<th>Cost</th>
+		<th>Freight</th>
+		<th>Total Cost</th>
+		<th>Msrp</th>
+		<th>Ebay Fee</th>
+		<th>ROI Average</th>
+		<th>Cost Average</th>
+		<th>Ext Cost Sum</th>
+
+		<th>Net Average</th>
+
+		<th>Sum Ext Net Show</th>
+		<th></th>
+		<th></th>
+		<th></th>
+
+		</tr>
+		</thead>
+		<tbody>
+		@foreach (var item in ViewBag.datalist)
+		{
+		var totalcost = Convert.ToDouble(item.TotalCost) + Convert.ToDouble(item.ShippingFeePer);
+		double value = 0.00;
+
+		value = Convert.ToDouble(item.avgRoi);
+
+		var avgroi = Math.Round(value, 2);
+
+		///
+		decimal value1 = 0.00M;
+		value1 = Convert.ToDecimal(item.costAvg);
+		var avgcost = value1.ToString("C");
+		///
+		decimal value2 = 0.00M;
+		//var avgroihunder = Convert.ToDouble(item.netAvg) * 100.00;
+		value2 = Convert.ToDecimal(item.netAvg);
+		var netavg = value2.ToString("C");
+		///
+		decimal value3 = 0.00M;
+		value3 = Convert.ToDecimal(item.extCostSum);
+		var extcostsum = value3.ToString("C");
+		///
+		decimal value4 = 0.00M;
+		value4 = Convert.ToDecimal(item.sumExtNetShow);
+		var sumextnetshow = value4.ToString("C");
+		///
+		decimal value5 = 0.00M;
+		value5 = Convert.ToDecimal(item.TotalCost);
+		var cost = value5.ToString("C");
+		///
+		decimal value6 = 0.00M;
+		value6 = Convert.ToDecimal(item.ShippingFeePer);
+		var ShippingFeePer = value6.ToString("C");
+		///
+		decimal value7 = 0.00M;
+		value7 = Convert.ToDecimal(totalcost);
+		totalcost = value7.ToString("C");
+		///
+		decimal value8 = 0.00M;
+		value8 = Convert.ToDecimal(item.Msrp);
+		var msrp = value8.ToString("C");
+		///
+
+
+		<tr>
+		<td><input type="checkbox" name="ID" value="@item.Id" class="custom-checkbox chkCheckBoxId" /></td>
+		<td style="display:none" id="idtoupdate-@item.Id">@item.Id</td>
+		<td>@item.FileName</td>
+		<td>@item.InsertedDate</td>
+		<td id="totalcoast-@item.Id">@cost</td>
+		<td id="ShippingFeePer-@item.Id">@ShippingFeePer</td>
+
+		<td> @totalcost </td>
+		<td id="Msrp-@item.Id">@msrp</td>
+		<td id="eabyfee-@item.Id">@item.ebayFee%</td>
+		<td>@avgroi% </td>
+		<td>@avgcost</td>
+		<td>@extcostsum</td>
+		<td>@netavg</td>
+
+
+		<td>@sumextnetshow</td>
+
+		<td>
+		@if (item.calculationStatus == 1)
+		{
+		<div class="" style=" width: 23%; margin-left: 0.7rem;display: inline;" onclick="showMsrpModal(@item.Id)"><i class="fas fa-edit"></i></div>
+		}
+		else
+		{
+		<div class=" exceldownload-@item.Id" style=" width: 23%; margin-left: 0.7rem;display: inline;" onclick="showMsrpModal(@item.Id)" disabled><i class="fas fa-edit"></i></div>
+		}
+
+		@if (item.calculationStatus == 1)
+		{
+		<div class="" style=" width: 62%; margin-left: 0.7rem;display: inline;" onclick="downloadexcel(@item.Id)"><i class="fas fa-download fa-fw"></i></div>
+		}
+		else
+		{
+		<div class=" exceldownload-@item.Id" style=" width: 62%; margin-left: 0.7rem;display: inline;" onclick="downloadexcel(@item.Id)" disabled><i class="fas fa-download fa-fw"></i></div>
+
+		}
+		</td>
+		<td>
+		@if (item.execuationStatus == 1)
+		{
+
+
+		}
+		else
+		{
+		<div id="hidenotstar-@item.Id">
+		<h4 class="small font-weight-bold">
+		In Progress <span class="float-right">0%</span>
+		</h4>
+		<div class="progress mb-4">
+		<div class="progress-bar bg-danger" role="progressbar" style="width: 0%"
+		aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+		</div>
+		</div>
+
+		////
+		///
+		<div id="BuyingToolExcelFileProgressHandler-@item.Id" style="display:none">
+		<h6 class='dropdown-header'>File Processing Status</h6>
+		<div class="buyexcelreportdownloadprogresscard-@item.Id px-4" style="display:none; ">
+
+		<div id="result" style="font-size: 1.1em; ">
+		<p id="SaleOrderDetailsdownloadprogressBarParagraph" style="text-align:center"></p>
+
+		</div>
+		<div class="progressSaleOrderDetails-@item.Id">
+		<div class="progress-bar progress-bar-striped progress-bar-animated" id="buyexcelreportdownloadprogressbarResult-@item.Id" style="width:0%; text-align:center; ">0%</div>
+		</div>
+		<br />
+		</div>
+		<div class="text-center py-4 px-4 buyexcelreportDetailsdownloadProgessCardLoadCompleted-@item.Id" style="display:none;">
+		<h6><strong>Prcess Completed</strong></h6>
+		</div>
+		</div>
+
+		}
+		</td>
+		</tr>
+
+		}
+		</tbody>
+		</table>
+		}*@
+	</div>
+	@*////////////////////////////////////*@
+
+
+
+</div>
+
+
+@*///modal*@
+<div id="BuyingToolMsrp" class="modal fade" role="dialog">
+	<div class="modal-dialog">
+
+		<!-- Modal content-->
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title">Update Values</h4>
+				<button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+			</div>
+			<div class="card-body">
+				<div class="container">
+					<div class="row">
+
+						<div class="col-md-6">
+							<label>Total Cost</label>
+							<input class="form-control" id="ptotalcoast" value="" />
+						</div>
+						<div class="col-md-6">
+							<label>Msrp</label>
+							<input class="form-control" id="pMsrp" value="" />
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6">
+							<label>ShippingFee</label>
+							<input class="form-control" id="pShippingFeePer" value="" />
+						</div>
+						<div class="col-md-6">
+							<label>Ebay Fee %</label>
+							<input class="form-control" id="peabyfee" value="" />
+						</div>
+					</div>
+					<div style="display:none"><input type="text" id="idforupdatemsrp" value="0" /></div>
+					<br />
+					<div class="row" style="float: right;">
+						<button class="btn btn-primary" onclick="updatemsrppopup()">Update</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+
+
+
+@section scripts{
+	<script>
+
+		// A $( document ).ready() block.
+		$(document).ready(function () {
+			$(".allbuyingresults").dataTable(
+				{
+
+					// "order": [[1, "asc"]],
+					searching: false, paging: false, info: false, "ordering": false
+				});
+
+			//to set data display limit per page
+			$("#Pageno").val($("#maxPageCount").val());
+			var pagenumber = $("#pageNumberIndex").val();
+			//for next and previous button
+			if (pagenumber => 1) {
+				$('#btnPrev').hide();
+			} else {
+				$("#btnPrev").show();
+			}
+			var totalPages = $("#pageCount").val();
+			if (pagenumber == totalPages) {
+				$("#btnNext").hide();
+			} else {
+				$("#btnNext").show();
+
+			}
+
+
+			$('#checkBoxAll').click(function () {
+				if ($(this).is(":checked")) {
+					$(".chkCheckBoxId").prop("checked", true)
+				}
+				else {
+					$(".chkCheckBoxId").prop("checked", false)
+				}
+			});
+		});
+
+
+
+
+
+		//});
+		///
+		function downloadexcel(id) {
+
+			swal.fire({
+				icon: "info",
+				title: '',
+				text: 'Download Started',
+				type: "info",
+				timer: 1000,
+			});
+
+			var costtt = "totalcoast-" + id
+
+			var cost = $("#" + costtt).val()
+			var msrp = $("#" + "Msrp-" + id).val()
+			var shipper = $("#" + "ShippingFeePer-" + id).val()
+
+			debugger
+			$.ajax({
+				url: "CalculateAndDownlaodExcel",
+				type: "GET",
+				data: {
+
+					fileid: id
+				},
+				success: function (result) {
+
+
+				}
+			});
+		}
+
+		////
+		//function updateMsrp(id) {
+		//    var costtt = "totalcoast-" + id
+
+		//    //var cost = $("#" + costtt).val()
+		//    //var msrp = $("#" + "Msrp-" + id).val()
+		//    //var shipper = $("#" + "ShippingFeePer-" + id).val()
+		//    //var eabyfee = $("#" + "eabyfee-" + id).val()
+
+
+
+
+		//    $.ajax({
+		//        url: "UpdateMsrpValue",
+		//        type: "GET",
+		//        data: {
+		//            fileid: id,
+		//            cost: cost,
+		//            msrp: msrp,
+		//            shipper: shipper,
+		//            eabyfee: eabyfee,
+		//        },
+		//        success: function (result) {
+
+		//            swal.fire({
+		//                icon: "success",
+		//                title: '',
+		//                text: 'Data Updated',
+		//                type: "success",
+		//                timer: 1000,
+		//            });
+		//        }
+		//    });
+		//}
+
+		function updatemsrppopup() {
+			debugger
+			var cost = $("#ptotalcoast").val()
+			var msrp = $("#pMsrp").val()
+			var shipper = $("#pShippingFeePer").val()
+			var eabyfee = $("#peabyfee").val()
+			var id = $("#idforupdatemsrp").val();
+
+			$.ajax({
+				url: "UpdateMsrpValue",
+				type: "GET",
+				data: {
+					fileid: id,
+					cost: cost,
+					msrp: msrp,
+					shipper: shipper,
+					eabyfee: eabyfee,
+				},
+				success: function (result) {
+
+					var costtt = "totalcoast-" + id
+
+					$("#" + costtt).text(cost)
+					$("#" + "Msrp-" + id).text(msrp)
+					$("#" + "ShippingFeePer-" + id).text(shipper)
+					$("#" + "eabyfee-" + id).text(eabyfee)
+
+					$("#BuyingToolMsrp").modal("hide");
+					swal.fire({
+						icon: "success",
+						title: '',
+						text: 'Data Updated',
+						type: "success",
+						timer: 1000,
+					});
+					location.reload();
+				}
+			});
+		}
+		////
+
+
+		function showMsrpModal(id) {
+			debugger
+
+			$.ajax({
+				url: "GetMsrpDbVAlue",
+				type: "GET",
+				data: {
+					fileid: id,
+
+				},
+				success: function (result) {
+
+					console.log(result)
+					debugger
+					$("#ptotalcoast").val(result.totalCost);
+					$("#pMsrp").val(result.msrp);
+					$("#pShippingFeePer").val(result.shippingFeePer);
+					$("#peabyfee").val(result.ebayFee);
+					$("#idforupdatemsrp").val(id);
+
+
+					$("#BuyingToolMsrp").modal("show");
+				}
+			});
+			//////
+			//var costtt = "totalcoast-" + id
+
+			//var cost = $("#" + costtt).text()
+			//var msrp = $("#" + "Msrp-" + id).text()
+			//var shipper = $("#" + "ShippingFeePer-" + id).text()
+			//var eabyfee = $("#" + "eabyfee-" + id).text()
+			//var id = $("#" + "idtoupdate-" + id).text();
+
+			//$("#ptotalcoast").val(cost);
+			//$("#pMsrp").val(msrp);
+			//$("#pShippingFeePer").val(shipper);
+			//$("#peabyfee").val(eabyfee);
+			//$("#idforupdatemsrp").val(id);
+
+
+			//$("#BuyingToolMsrp").modal("show");
+		}
+
+		function filterRecords() {
+			var serchresult = $(".serchresult").val();
+			debugger
+			$.ajax({
+				url: "FilterResultsValues",
+				type: "GET",
+				data: {
+
+					serchresult: serchresult
+				},
+				success: function (result) {
+
+
+				}
+			});
+		}
+
+		//this function will be called when pagenumber changes
+		function ChangeValue(index) {
+			var maxRows = $("#Pageno option:selected").val();
+			$("#pageNumberIndex").value = index;
+			PagerClick(index, maxRows);
+		}
+		//this function will be called when record per page option changes
+		$(function () {
+			$("#Pageno").change(function () {
+				var maxRows = this.value;
+				var pagenumber = $("#pageNumberIndex").val();
+				console.log(pagenumber);
+				PagerClick(pagenumber, maxRows);
+			});
+		});
+
+		//action on next button click
+		function nxtBtnClick(index) {
+			var maxRows = $("#Pageno option:selected").val();
+			$("#pageNumberIndex").value = index;
+			PagerClick(index, maxRows);
+		}
+		//action on previous button click
+		function prevBtnClick(index) {
+			var maxRows = $("#Pageno option:selected").val();
+			$("#pageNumberIndex").value = index;
+			PagerClick(index, maxRows);
+		}
+
+
+		//ajex call
+		function PagerClick(pageNumber, maxRows) {
+
+			$.ajax({
+				type: 'POST',
+				url: '/BuyingTool/AllBuyingToolResults',
+				contentType: 'application/x-www-form-urlencoded; charset=UTF-8', // when we use .serialize() this generates the data in query string format. this needs the default contentType (default content type is: contentType: 'application/x-www-form-urlencoded; charset=UTF-8') so it is optional, you can remove it
+				data: { currentPageIndex: pageNumber, maxRows: maxRows },
+				success: function (result) {
+					console.log("Success");
+					$("#partialView").html(result);
+				},
+				error: function () {
+					console.log('Failed ');
+				}
+			})
+		}
+
+	</script>
+	@*<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+	<script>
+
+		$('#submitButton').click(function () {
+
+			swal({
+				title: "Are you sure?",
+				text: "Once deleted, you will not be able to recover this imaginary file!",
+				icon: "warning",
+				buttons: true,
+				dangerMode: true,
+			})
+				.then((willDelete) => {
+					if (willDelete) {
+
+						$('#submitButton').click(function () {
+							$.ajax({
+								url: '/BuyingTool/DeleteRecords',
+								type: 'post',
+								dataType: 'json',
+								data: $('form').serialize(),
+								success: function (data) {
+									// ... do something with the data...
+								}
+							});
+						});
+						 
+					} else {
+						swal("Your imaginary file is safe!");
+					}
+				});
+
+		
+		});
+		function ConfirmDelete() {
+
+			debugger
+			swal({
+				title: "Are you sure?",
+				text: "Once deleted, you will not be able to recover this imaginary file!",
+				icon: "warning",
+				buttons: true,
+				dangerMode: true,
+			})
+				.then((willDelete) => {
+					if (willDelete) {
+						swal("Poof! Your imaginary file has been deleted!", {
+							icon: "success",
+						});
+					} else {
+						swal("Your imaginary file is safe!");
+					}
+				});
+		}
+	</script>*@
+
+}

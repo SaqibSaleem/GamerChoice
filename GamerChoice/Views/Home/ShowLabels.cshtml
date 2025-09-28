@@ -1,0 +1,51 @@
+﻿
+@model List<Sku_scanning_app.Models.ScannedProductsLabels>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Show Labels</title>
+    <style type="text/css">
+        media print {
+            p .pageBreak
+
+        {
+            page-break-after: always;
+        }
+        }
+    </style>
+
+    <script>
+        function ImagetoPrint(source) {
+            return "<html><head><scri" + "pt>function step1(){\n" +
+                "setTimeout('step2()', 10);}\n" +
+                "function step2(){window.print();window.close()}\n" +
+                "</scri" + "pt></head><body onload='step1()'>\n" +
+                "<img src='" + source + "' /></body></html>";
+        }
+
+        function PrintImage(source) {
+            var Pagelink = "about:blank";
+            var pwa = window.open(Pagelink, "_new");
+            pwa.document.open();
+            pwa.document.write(ImagetoPrint(source));
+            pwa.document.close();
+        }
+    </script>
+
+</head>
+<body>
+    <ul>
+        @foreach (var Productlabel in Model)
+        {
+            <li><img src="@Url.Content(Productlabel.ImagePath)" style="height:150px;width:20%" onclick="PrintImage(@Productlabel.ImagePath)"></li>
+        }
+    </ul>
+</body>
+</html>

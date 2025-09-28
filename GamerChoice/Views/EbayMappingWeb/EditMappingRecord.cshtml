@@ -1,0 +1,515 @@
+﻿@model Sku_scanning_app.Models.Helpers.EbayMappingHelper.EditMappingHelper
+@{
+    ViewData["Title"] = "EditMappingRecord";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@{ 
+    var Id = 0;
+    var Category = "";
+    var Condition = "";
+    var EbayCondition = "";
+    double EbayConditionId = 0;
+    double EbayConditionPrice = 0;
+    var ConditionDescription = "";
+    var Description1 = "";
+    var Description2 = "";
+    var Description3 = "";
+
+    Condition = Model.mapping.Condition;
+    EbayCondition = Model.mapping.eBayCondition;
+    if (Model.mapping.ConditionIdListing != null)
+    {
+        EbayConditionId = (double)Model.mapping.ConditionIdListing;
+    }
+    if (Model.mapping.ConditionIdPricing != null)
+    {
+        EbayConditionPrice = (double)Model.mapping.ConditionIdPricing;
+    }
+
+    ConditionDescription = Model.mapping.ConditionDescription;
+    Description1 = Model.mapping.Description1;
+    Description2 = Model.mapping.Description2;
+    Description3 = Model.mapping.Description3;
+    Id = Model.mapping.Id;
+    Category = Model.mapping.Category;
+
+
+
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<style>
+    .paging-bar {
+        float: right;
+        margin: 0px;
+    }
+
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+</style>
+
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/EbayMappingWeb">E-Bay Mapping</a> <span> | </span>
+        <a href="~/EbayMappingWeb/EditMappingRecord/@Id">Edit E-Bay Mapping</a>
+    </div>
+    @*Page Heading*@
+    <h1 class="h3 mb-2 text-gray-800">Edit</h1>
+
+    <div class="row" style="margin-bottom:5px">
+        <div class="col-md-8">
+
+        </div>
+
+
+    </div>
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+
+        <div class="card-body">
+            <form method="post" role="form" action="~/EbayMappingWeb/UpdateEbayMapping">
+                <div class="container" style="padding:40px 0 !important">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select class="form-control" id="Category" name="Category">
+
+                                    @foreach (var item in Model.Specifics)
+                                    {
+
+                                        if (item.InternalCategory == Category)
+                                        {
+                                            <option selected value="@Category">@Category</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.InternalCategory">@item.InternalCategory</option>
+                                        }
+
+                                    }
+                                    @if (Category == "Default")
+                                    {
+                                        <option selected value="Default">Default</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="Default">Default</option>
+                                    }
+
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-sm-12">
+                            <div class="form-group">
+                                <label>Condition</label>
+                                <select class="form-control" id="Condition" name="Condition">
+                                    <option selected value="@Condition">@Condition</option>
+                                   
+                                    <option value="New">New</option>
+                                    <option value="New Other">New Other</option>
+                                    <option value="Refurbished Complete">Refurbished Complete</option>
+                                    <option value="Refurbished Incomplete">Refurbished Incomplete</option>
+                                    <option value="Grade A">Grade A</option>
+                                    <option value="Grade B">Grade B</option>
+                                    <option value="Grade C">Grade C</option>
+
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12">
+                            <div class="form-group">
+                                <label>Ebay Condition</label>
+                                <select class="form-control" id="eBayCondition" name="eBayCondition">
+                                    @for (int i = 0; i < Model.eBayCondition.Count; i++)
+                                    {
+                                        if (Convert.ToString(Model.eBayCondition[i]) == EbayCondition)
+                                        {
+                                            <option selected value="@Model.eBayCondition[i]">@Model.eBayCondition[i]</option>
+                                        }
+                                        <option>
+                                            @Model.eBayCondition[i]
+                                        </option>
+                                    }
+
+                                    @*@foreach (var item in Model.Specifics)
+                    {
+
+                        if (item.InternalCategory == Category)
+                        {
+                            <option selected value="@Category">@Category</option>
+                        }
+                        <option value="@item.InternalCategory">@item.InternalCategory</option>
+                    }*@
+                                </select>
+                            </div>
+                        </div>
+                       
+                        <div class="col-md-6 col-sm-12">
+                            <div class="form-group">
+                                <label>Condition Listing Id</label>
+                                <select class="form-control" id="ConditionIdListing" name="ConditionIdListing">
+                                    @for (int i = 0; i < Model.ConditionIdListing.Count; i++)
+                                    {
+                                        if (Model.ConditionIdListing[i] == (double)EbayConditionId)
+                                        {
+                                            <option selected value="@Model.ConditionIdListing[i]">@Model.ConditionIdListing[i]</option>
+                                        }
+                                        <option>
+                                            @Model.ConditionIdListing[i]
+                                        </option>
+                                    }
+                                </select>
+                                <input type="hidden" name="Id" id="Id" value="@Id" />
+                            </div>
+                        </div>
+                        </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12">
+                            <div class="form-group">
+                                <label>Condition Id Pricing</label>
+                                <select class="form-control" id="ConditionIdPricing" name="ConditionIdPricing">
+                                    @for (int i = 0; i < Model.ConditionIdPricing.Count; i++)
+                                    {
+                                        if (Model.ConditionIdPricing[i] == (double)EbayConditionPrice)
+                                        {
+                                            <option selected value="@Model.ConditionIdPricing[i]">@Model.ConditionIdPricing[i]</option>
+                                        }
+                                        <option>
+                                            @Model.ConditionIdPricing[i]
+                                        </option>
+                                    }
+                                </select>
+                               
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 col-sm-12">
+
+                            <div class="form-group">
+                                <label for="ConditionDescription">Condition Description</label>
+                                <textarea type="text" rows="3" class="form-control" id="ConditionDescription" name="ConditionDescription" placeholder="Enter ConditionDescription">@ConditionDescription</textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-6 col-sm-12">
+
+                            <div class="form-group">
+                                <label for="Description1">Description 1</label>
+                                <textarea type="text" rows="3" class="form-control" id="Description1" name="Description1" placeholder="Enter Description 1">@Description1</textarea>
+                                
+                            </div>
+
+                        </div>
+                        <div class="col-md-6 col-sm-12">
+
+                            <div class="form-group">
+                                <label for="Description2">Description 2</label>
+                                <textarea type="text" rows="3" class="form-control" id="Description2" name="Description2" placeholder="Enter Description 2">@Description2</textarea>
+                                
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-6 col-sm-12">
+
+                            <div class="form-group">
+                                <label for="Description3">Description 3</label>
+                                <textarea type="text" rows="3" class="form-control" id="Description3" name="Description3" placeholder="Enter Description 3">@Description3</textarea>
+                                
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 d-block">
+                            <button type="submit" id="btn-Save"
+                                    class="btn btn-primary pull-right">
+                                Update
+                            </button>
+                            <a href="~/EbayMappingWeb"
+                               class="btn btn-dark pull-right">
+                                Cancel
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+
+    </div>
+
+
+
+    <style>
+        /* Absolute Center Spinner */
+        .loading {
+            position: fixed;
+            z-index: 999;
+            height: 2em;
+            width: 2em;
+            overflow: show;
+            margin: auto;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+
+            /* Transparent Overlay */
+            .loading:before {
+                content: '';
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, .3);
+            }
+
+            /* :not(:required) hides these rules from IE9 and below */
+            .loading:not(:required) {
+                /* hide "loading..." text */
+                font: 0/0 a;
+                color: transparent;
+                text-shadow: none;
+                background-color: transparent;
+                border: 0;
+            }
+
+                .loading:not(:required):after {
+                    content: '';
+                    display: block;
+                    font-size: 15px;
+                    width: 1em;
+                    height: 1em;
+                    margin-top: -0.5em;
+                    -webkit-animation: spinner 150ms infinite linear;
+                    -moz-animation: spinner 150ms infinite linear;
+                    -ms-animation: spinner 150ms infinite linear;
+                    -o-animation: spinner 150ms infinite linear;
+                    animation: spinner 150ms infinite linear;
+                    border-radius: 0.5em;
+                    -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                    box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                }
+
+        /* Animation */
+
+        @@-webkit-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@-moz-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@-o-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</div>
+<div class="loading" style="display:none">Loading</div>
+
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+
+
+<script>
+
+    $(document).ready(function () {
+
+
+
+
+
+    });
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.css" rel="stylesheet">
+<script>
+    
+    $("#Condition").change(function () {
+
+        // Var Check Empty
+        var Category = $("#Category").val();
+        var Condition = $("#Condition").val();
+        if (Category != "" && Condition != null) {
+            // Append DropDown
+            var EbayCondition = $('#eBayCondition');
+            var ConditionListingId = $('#ConditionIdListing');
+            var ConditionIdPricing = $('#ConditionIdPricing');
+            //$('#eBayCondition').empty();
+
+            //$('#ConditionIdPricing').empty();
+            $.ajax({
+                type: "GET",
+                url: '/EbayMappingWeb/DefaultValue',
+                data: { Category: Category, Condition: Condition },
+                success: function (response) {
+                    debugger
+                    EbayCondition.append(
+                        $('<option selected></option>').val(response.eBayCondition).html(response.eBayCondition));
+                    ConditionListingId.append(
+                        $('<option selected></option>').val(response.conditionIdListing).html(response.conditionIdListing));
+                    ConditionIdPricing.append(
+                        $('<option selected></option>').val(response.conditionIdPricing).html(response.conditionIdPricing));
+                    $("#ConditionDescription").val(response.conditionDescription);
+                    $("#Description1").val(response.description1);
+                    $("#Description2").val(response.description2);
+                    $("#Description3").val(response.description3);
+                    //$.each(response, function (key, item) {Description1
+                    //    debugger
+                    //    EbayCondition.append(
+                    //        $('<option></option>').val(item.eBayCondition).html(item.eBayCondition));
+                    //});
+
+                    ;
+                }
+            });
+        }
+
+
+
+    });
+</script>

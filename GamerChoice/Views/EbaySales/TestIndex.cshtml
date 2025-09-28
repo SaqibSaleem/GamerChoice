@@ -1,0 +1,857 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    Layout = "/Views/Shared/_EbaySalesTableLayout.cshtml";
+
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<style>
+    #ManifesIterationDateRang .dropdown-menu {
+        min-width: 378px;
+        border: none;
+        box-shadow: 0px 5px 11px -1px rgba(143,134,134,0.75);
+        -webkit-box-shadow: 0px 5px 11px -1px rgba(143,134,134,0.75);
+        -moz-box-shadow: 0px 5px 11px -1px rgba(143,134,134,0.75);
+    }
+
+        #ManifesIterationDateRang .dropdown-menu p {
+            font-size: 15px;
+        }
+
+        #ManifesIterationDateRang .dropdown-menu button {
+            color: white
+        }
+
+    /*#ManifesIterationDateRang .dropdown .dropdown-toggle::after {
+        margin-left: 15.255em !important;
+    }*/
+    #ManifesIterationDateRang .dropdown .dropdown-toggle::after {
+        float: right;
+        margin-top: 10px;
+    }
+
+    #tbtDataTable_filter input {
+        width: 432px !important;
+        height: 35px !important;
+        font-size: 17px !important;
+    }
+
+    .btn-setting {
+        margin-top: 12px;
+        padding-right: 0px;
+        position: relative;
+        left: 40px;
+    }
+
+    .paging-bar {
+        float: right;
+        margin: 0px;
+    }
+
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+</style>
+<style>
+
+    table.dataTable > thead .sorting:before, table.dataTable > thead .sorting:after, table.dataTable > thead .sorting_asc:before, table.dataTable > thead .sorting_asc:after, table.dataTable > thead .sorting_desc:before, table.dataTable > thead .sorting_desc:after, table.dataTable > thead .sorting_asc_disabled:before, table.dataTable > thead .sorting_asc_disabled:after, table.dataTable > thead .sorting_desc_disabled:before, table.dataTable > thead .sorting_desc_disabled:after {
+        position: absolute !important;
+        bottom: 0.9em !important;
+        display: block !important;
+        opacity: 1 !important;
+    }
+    ul {
+        
+        box-shadow: none !important;
+    }
+    .page-link {
+        background: none;
+        border: none !important;
+        color: #383838 !important;
+       
+    }
+    .page-item.active .page-link {
+       
+        padding-top: 15px !important;
+        padding-bottom: 15px !important;
+        padding-left: 22px !important;
+        padding-right: 22px !important;
+    }
+    .page-item.active .page-link {
+        background: #383838 !important;
+        color: #fff !important;
+        
+    }
+    .page-item .page-link {
+        padding-top: 15px !important;
+        padding-bottom: 15px !important;
+        padding-left: 22px !important;
+        padding-right: 22px !important;
+    }
+    .searchbar {
+        width: 500px;
+        border-radius: 40px;
+        border-color: rgb(150, 148, 148);
+    }
+    #tbtDataTable_length {
+        display: none;
+    }
+    #tbtDataTable_filter {
+        display:none;
+    }
+    #tbtDataTable_info {
+        display: none;
+    }
+</style>
+
+<style>
+    #ManifesIterationDateRang {
+        box-sizing: border-box;
+    }
+
+        #ManifesIterationDateRang .predefineOption a {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #ManifesIterationDateRang .predefineOption {
+            padding: 5px 10px;
+        }
+
+            #ManifesIterationDateRang .predefineOption:hover {
+                background: #4e73df;
+                color: white;
+            }
+</style>
+<!-- Begin Page Content -->
+<div class="container-fluid">
+
+    <div class="sort-header">
+        <div class="sctn-rgh">
+            <input class="form-control ml-3 searchbar" id="SearchValue" type="text" placeholder="Search in table...">
+        </div>
+        <div class="sctn-lft mr-3 d-flex align-items-center">
+            <div class="dropdown mx-3 drpdwn-filter">
+                <button class="btn drpdwn-btn-custom-header btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-expanded="false">
+                    <span class="text-muted"><i class="fas fa-filter"></i></span> Filters
+                </button>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item" href="#">Ascending order</a>
+                    <a class="dropdown-item" href="#">Descending order</a>
+                    <a class="dropdown-item" href="#">Price A-Z</a>
+                    <a class="dropdown-item" href="#">Price a-z</a>
+                    <a class="dropdown-item" href="#">Price $100-$500</a>
+                    <a class="dropdown-item" href="#">Price z-a</a>
+                    <a class="dropdown-item" href="#">Price Z-A</a>
+
+                </div>
+            </div>
+            Show<select class=" mx-2 custom-table-select" name="cars" id="PageNo">
+    @if (ViewBag.PerPageLength == "10")
+    {
+        <option value="10" selected disabled>@ViewBag.PerPageLength </option>
+        <option value="25">25 </option>
+        <option value="50">50 </option>
+        <option value="100">100 </option>
+    }
+    @if (ViewBag.PerPageLength == "25")
+    {
+        <option value="10">10 </option>
+        <option value="25" selected disabled>@ViewBag.PerPageLength </option>
+        <option value="50">50 </option>
+        <option value="100">100 </option>
+    }
+    @if (ViewBag.PerPageLength == "50")
+    {
+        <option value="10">10 </option>
+        <option value="25">25 </option>
+        <option selected disabled value="50">@ViewBag.PerPageLength </option>
+        <option value="100">100 </option>
+    }
+    @if (ViewBag.PerPageLength == "100")
+    {
+        <option value="10">10 </option>
+        <option value="25">25 </option>
+        <option  value="50">50 </option>
+        <option selected disabled value="100">@ViewBag.PerPageLength </option>
+    }
+    
+</select> entries
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <label for="" class="ml-3 font-weight-bolder">Order Status :</label><br>
+        </div>
+        <div class="col-md-4">
+            <label for="" class="ml-3 font-weight-bolder">From :</label><br>
+        </div>
+        <div class="col-md-4">
+            <label for="" class="ml-3 font-weight-bolder">To :</label><br>
+        </div>
+
+
+    </div>
+    <div class="order-status-main row">
+        <div class="col-md-4">
+            <select class=" mx-2 order-status-one" name="cars" id="SelectStatus">
+                <option selected disabled>All </option>
+                <option>Fulfilled </option>
+                <option>Not Started </option>
+
+            </select>
+        </div>
+        <div class="col-md-4">
+
+            <input type="date" name="EndDate" id="EndDate" class="mx-2 order-status-one" value="" />
+        </div>
+        <div class="col-md-4">
+
+            <input type="date" name="StartDate" id="StartDate" class="mx-2 order-status-one" value="" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-9">
+
+        </div>
+        <div class="col-3">
+            <div class="sorting-btns float-left py-3">
+                <button id="btnRefreshSales" type="button" class="sort-btn"><i class="fas fa-upload"></i> Import Entries</button>
+                <button type="submit" onclick="ExportData()" class="sort-btn"><i class="fas fa-file-export"></i> Export Entries</button>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-12">
+
+        <div class="card-header">
+            @*<div class="d-sm-flex align-items-center justify-content-between">
+                <div class="col-md-1">
+                    <h6 class="m-0 font-weight-bold text-primary">Orders</h6>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <label for="SelectStatus">Order Status :</label>
+                        <select class="form-control" id="SelectStatus">
+                            <option value="">All</option>
+                            <option value="1">Fulfilled</option>
+                            <option value="0">Not Started</option>
+                        </select>
+
+                    </div>
+                </div>
+                <div class="col-md-4" id="ManifesIterationDateRang" style="margin-top:12px">
+                    <div class="dropdown show">
+                        <a class="btn dropdown-toggle" href="#" role="button" style="width: 100%; text-align: left; border: 1px solid #d1d3e2; background:white" id="DateRangMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Date Range
+                        </a>
+
+                        <div class="dropdown-menu px-4 py-4" aria-labelledby="DateRangMenuLink">
+                            <p class="predefineOption" for="Today"><a id="Today">Today</a></p>
+                            <p class="predefineOption" for="Last7Days"><a id="Last7Days">Last 7 days</a></p>
+                            <p class="predefineOption" for="LastMoth"><a id="LastMoth">Last Month</a></p>
+                            <p class="predefineOption" for="Last3Months"><a id="Last3Months">Last 3 Months</a></p>
+
+                            <div class="row">
+                                <div class="col-lg-3 pt-2"><p style="font-weight:bold">From:</p></div>
+                                <div class="col-lg-9">
+                                    <div class="form-group">
+                                        <input type="date" name="EndDate" id="EndDate" class="form-control" value="" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row ">
+                                <div class="col-lg-3 pt-2"><p style="font-weight:bold">To:</p></div>
+                                <div class="col-lg-9">
+                                    <div class="form-group">
+                                        <input type="date" name="StartDate" id="StartDate" class="form-control" value="" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row  d-flex align-items-center justify-content-end">
+                                <button class="btn btn bg-primary" id="DateRangBtn"> Apply</button>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-3 float-lg-right float-sm-right btn-setting" style="margin-top:12px">
+                    <div class="float-lg-right">
+                        <button type="button" class="btn btn-primary" id="btnRefreshSales" onclick="BulkDeleteConfirm()">Refresh EbaySales</button>
+                    </div>
+                </div>
+                <div class="col-md-2 float-lg-right" style="margin-top:12px">
+                    <div class="float-lg-right">
+
+                        <form method="post" action="~/EbaySales/LoadExportData">
+                        <input type="hidden" id="OrderStatus" name="OrderStatus" value="" />
+                        <button type="submit" onclick="ExportData()" class="btn btn-primary">Export Data</button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>*@
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped" id="tbtDataTable">
+                    <thead>
+                        <tr>
+                            <th width="3%"><input class="checkbox-custom-size" type="checkbox" /></th>
+                            <th width="7%"> Sales Record </th>
+                            <th width="30%"> Order No </th>
+                            <th width="7%"> SKU </th>
+                            <th> UPC </th>
+                            <th>User Name </th>
+                            <th>Buyer Name </th>
+                            <th>Item No </th>
+                            <th>Item Title </th>
+                            <th>QTY </th>
+                            <th>Sale Date </th>
+                            <th>Sale Price </th>
+                            <th>Tax </th>
+                            <th>MSRP Price </th>
+                            <th>Percentage </th>
+                            @*<th>
+                                    <div class="dropdown">
+                                        <button class="btn drpdwn-btn-custom-header btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-expanded="false">
+                                             Date Sold
+                                        </button>
+                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                            <a class="dropdown-item" href="#">Action</a>
+                                            <a class="dropdown-item" href="#">Another action</a>
+                                            <a class="dropdown-item" href="#">Something else here</a>
+                                        </div>
+                                    </div>
+                                </th>
+                                <th> Date Purchase </th>
+                                <th> Sold in </th>
+                                <th> Username </th>
+                                <th> Commission </th>
+                                <th> Bestst opportunity </th>*@
+                        </tr>
+                    </thead>
+                    <tbody id="myTable">
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+    </div>
+</div>
+    @*BootStrap Notification*@
+    <!--<div class="m-4">-->
+    <!-- Success Alert -->
+    <!--<div class="alert alert-success alert-dismissible fade show">
+            <strong>Success!</strong> Your message has been sent successfully.
+            <a href="#" data-bs-dismiss="alert">x</a>
+        </div>
+
+
+    </div>
+
+    </div>-->
+    <!-- /.container-fluid -->
+
+    <style>
+        /* Absolute Center Spinner */
+
+        .loading {
+            position: fixed;
+            z-index: 999;
+            height: 2em;
+            width: 2em;
+            overflow: show;
+            margin: auto;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+        }
+
+            /* Transparent Overlay */
+            .loading:before {
+                content: '';
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, .3);
+            }
+
+            /* :not(:required) hides these rules from IE9 and below */
+            .loading:not(:required) {
+                /* hide "loading..." text */
+                font: 0/0 a;
+                color: transparent;
+                text-shadow: none;
+                background-color: transparent;
+                border: 0;
+            }
+
+                .loading:not(:required):after {
+                    content: '';
+                    display: block;
+                    font-size: 15px;
+                    width: 1em;
+                    height: 1em;
+                    margin-top: -0.5em;
+                    -webkit-animation: spinner 150ms infinite linear;
+                    -moz-animation: spinner 150ms infinite linear;
+                    -ms-animation: spinner 150ms infinite linear;
+                    -o-animation: spinner 150ms infinite linear;
+                    animation: spinner 150ms infinite linear;
+                    border-radius: 0.5em;
+                    -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                    box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                }
+
+        /* Animation */
+
+        @@-webkit-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@-moz-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@-o-keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+
+        @@keyframes spinner {
+            0% {
+                -webkit-transform: rotate(0deg);
+                -moz-transform: rotate(0deg);
+                -ms-transform: rotate(0deg);
+                -o-transform: rotate(0deg);
+                transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+                -moz-transform: rotate(360deg);
+                -ms-transform: rotate(360deg);
+                -o-transform: rotate(360deg);
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+    <div class="loading" style="display:none">Loading</div>
+
+
+
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+    <script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="~/Admin/Js/sb-admin-2.min.js"></script>
+    <!-- Page level plugins -->
+    <link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+    <script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/Admin/datatables/datatables-demo.js"></script>
+    <script src="~/Admin/Js/SweatAlert2.js"></script>
+
+    <script>
+        $("#btnRefreshSales").click(function () {
+
+            $.ajax({
+                url: "/EbaySales/LoadFunction",
+
+                type: "GET",
+                dataType: "Json",
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+
+                },
+
+
+            });
+
+        });
+        //Export Data
+        function ExportData() {
+            var OrderStatus = $("#SelectStatus").val();
+            var StartDate = $("#EndDate").val();
+            var EndDate = $("#StartDate").val();
+            var SearchValue = $("SearchValue").val();
+
+            $.ajax({
+                type: "POST",
+                url: '/EbaySales/ExportDatas',
+                //contentType: false,
+                //processData: false,
+                //async: false,
+                data: { OrderStatus: OrderStatus, EndDate: EndDate, StartDate: StartDate, SearchValue: SearchValue },
+                success: function (data) {
+
+                }
+            });
+        }
+        //$("#btnExport").submit(function () {
+        //    var OrderStatus = $("#SelectStatus").val();
+        //    alert(OrderStatus);
+        //    alert();
+
+
+
+        //});
+        $("#SelectStatus").change(function () {
+            var s = $("#SelectStatus").val();
+
+            $('#OrderStatus').val(s);
+
+        });
+    </script>
+
+    <script>
+
+        $(document).ready(function () {
+            
+            
+        //$("#tbtDataTable_filter").hide();
+        //LoadData();
+        let searchParams = new URLSearchParams(window.location.search);
+        var table = $("#tbtDataTable").DataTable({
+            "processing": true,
+            "serverSide": true,
+            
+            "scrollY": 500,
+            order: [0, 'desc'],
+            "pageLength": @ViewBag.PerPageLength,
+            "deferRender": true,
+            
+            "fixedHeader": {
+                header: true,
+                footer: true
+            },
+            columnDefs: [
+                {
+                    targets: ["SalesRecordNumber", "OrderId", "sku", "UPC", "UserId", "BuyerFullName", "ItemNumber", "ItemTitle", "SaleDate", "Quantity", "SalePrice", "US_TaX", "MSRPPrice", "percentege","searchValue",],
+                    orderable: true
+                },
+
+            ],
+            "scrollX": true,
+
+            "filter": true,
+            "searchDelay": 2000,
+            initComplete: function () {
+                this.api().columns([1]).every(function () {
+                    var column = this;
+                    var select = $('#SelectStatus')
+                        .on('change', function () {
+
+                            var val = $(this).val();
+                            column.search(val).draw();
+                        });
+                   
+                });
+                this.api().columns([2]).every(function () {
+                    var column = this;
+                    var select = $('#SearchValue')
+                        .on('keyup', function () {
+
+                            var val = $(this).val();
+                            column.search(val).draw();
+                        });
+
+                });
+                this.api().columns([3]).every(function () {
+                    var column = this;
+                    var select = $('#StartDate')
+                        .on('change', function () {
+
+                            var val = $(this).val();
+                            column.search(val).draw();
+                        });
+
+                });
+                this.api().columns([4]).every(function () {
+                    var column = this;
+                    var select = $('#EndDate')
+                        .on('change', function () {
+
+                            var val = $(this).val();
+                            column.search(val).draw();
+                        });
+
+                });
+                this.api().columns([5]).every(function () {
+                    var column = this;
+                    var select = $('#PageNo')
+                        .on('change', function () {
+
+                            var val = $(this).val();
+                            column.search(val).draw();
+                        });
+
+                });
+                this.api().columns([9]).every(function () {
+                    var column = this;
+                    var select = $('#DateRangBtn')
+                        .on("click", function () {
+
+                            var StartDate = $("#StartDate").val();
+
+                            var EndDate = $("#EndDate").val();
+                            debugger
+                           // var val = $(this).val();
+                            var val = StartDate +"|"+ EndDate;
+                            column.search(val).draw();
+
+                        });
+                    var select = $('#Today')
+                        .on("click", function () {
+
+                            var date = new Date();
+                            var dateMonth = parseInt(date.getMonth()) + 1;
+                            //JSON.stringify(Date()).slice(1, 16)
+                            //date.setDate(date.getDate() - 7)
+                            // var val = $(this).val();
+                            var val = date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + "|" + date.getFullYear() + "-" + dateMonth + "-" + date.getDate();
+                            $("#DateRangMenuLink").text("From: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                            column.search(val).draw();
+
+                        });
+                    var select = $('#Last7Days')
+                        .on("click", function () {
+                            debugger
+                            var date = new Date();
+                            var dateMonth = parseInt(date.getMonth()) + 1;
+                            //JSON.stringify(Date()).slice(1, 16);
+
+                            var Date7Days = new Date();
+                            Date7Days.setDate(Date7Days.getDate() - 7).toString();
+
+                            var month = parseInt(Date7Days.getMonth()) + 1;
+
+                            var val = date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + "|" + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate();
+                            $("#DateRangMenuLink").text("From: " + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                            column.search(val).draw();
+
+                        });
+                    var select = $('#LastMoth')
+                        .on("click", function () {
+                            debugger
+                            var date = new Date();
+                            var dateMonth = parseInt(date.getMonth()) + 1;
+                            //JSON.stringify(Date()).slice(1, 16);
+                            var Date7Days = new Date();
+                            Date7Days.setMonth(Date7Days.getMonth() - 1).toString();
+                            //Date7Days = JSON.stringify(Date7Days.slice(1, 16));
+                            // var val = $(this).val();
+                            var month = parseInt(Date7Days.getMonth()) + 1;
+
+                            var val = date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + "|" + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate();
+
+                            $("#DateRangMenuLink").text("From: " + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                            column.search(val).draw();
+
+                        });
+
+                    var select = $('#Last3Months')
+                        .on("click", function () {
+                            debugger
+                            var date = new Date();
+                            var dateMonth = parseInt(date.getMonth()) + 1;
+                            //JSON.stringify(Date()).slice(1, 16);
+                            var Date7Days = new Date();
+                            Date7Days.setMonth(Date7Days.getMonth() - 3).toString();
+                            //Date7Days = JSON.stringify(Date7Days.slice(1, 16));
+                            // var val = $(this).val();
+                            var month = parseInt(Date7Days.getMonth()) + 1;
+
+                            var val = date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + "|" + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate();
+
+                            $("#DateRangMenuLink").text("From: " + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                            column.search(val).draw();
+
+                        });
+
+                });
+
+                //this.api().columns([8]).every(function () {
+                //    var column = this;
+                //
+                //    $("#DateRangBtn").on("click",function () {
+                //        var StartDate = $("#StartDate").val();
+                //        column.search(StartDate).draw();
+                //    });
+
+                //});
+                //this.api().columns([9]).every(function () {
+                //    var column = this;
+
+                //    $("#DateRangBtn").on("click", function () {
+                //        var EndDate = $("#EndDate").val();
+                //        column.search(EndDate).draw();
+                //    });
+
+                //});
+                //this.api().columns([9]).every(function () {
+                //    var column = this;
+                //    var selectStart = $("#StartDate").val();
+                //    var selectEnd = $("#EndDate").val();
+
+                //    var DateRange = selectStart + '|' + selectEnd;
+                //    $("#DateRangBtn").click(function () {
+                //        alert(selectStart);
+                //        alert(selectEnd);
+                //        column.search(DateRange).draw();
+                //    });
+
+                //});
+            },
+
+            "ajax": {
+                "url": "/EbaySales/EbaySalesOrders",
+                "type": "POST",
+                //"data": { limit: 50, offset: 0 },
+                "datatype": "json",
+                beforeSend: function () {
+                    if (table && table.hasOwnProperty('settings')) {
+                        table.settings()[0].jqXHR.abort();
+                    }
+                },
+
+
+            },
+        });
+
+
+
+
+    });
+    </script>
+    <script>
+        $("#StartDate").on("change", function () {
+            var sdate = $("#StartDate").val();
+            var eDate = $("#EndDate").val();
+            $("#DateRangMenuLink").text("From: " + eDate + " To: " + sdate);
+        });
+        $("#EndDate").on("change", function () {
+            var sdate = $("#StartDate").val();
+            var eDate = $("#EndDate").val();
+            $("#DateRangMenuLink").text("From: " + eDate);
+        });
+    </script>
+
+
+
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.js"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.css" rel="stylesheet">

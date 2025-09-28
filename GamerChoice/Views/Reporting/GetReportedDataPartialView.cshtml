@@ -1,0 +1,889 @@
+﻿@model ReportingData
+
+@{
+    ViewData["Title"] = "GetReportedDataPartialView";
+}
+
+
+<div class="row">
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Quantity
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="TotalItem">@Model.ReportItem.ToString("###,###,###")</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Total Amount
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="NetWorth">@Model.NetWorth.ToString("###,###,###.##")</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Location
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="TotalLocation">@Model.LocationCount.ToString("###,###,###")</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div style="display:none;" id="TotalRecord">@Model.RecordCount</div>
+
+<table class="table table-striped" id="projectSpreadsheet" style=" width: 115% !important;">
+    <thead>
+        <tr>
+            <th width="100%"><span class="text-muted"></span> Details</th>
+            <th width="25%" class="SortData" id="ASC"><span class="text-muted"><a href="#"><i class="fas fa-long-arrow-alt-down"></i></a><a href="#"><i class="fas fa-long-arrow-alt-up"></i></a></span> Listed Quantity </th>
+            <th width="10%" class="SortData" id="ASC"><span class="text-muted"><a href="#"><i class="fas fa-long-arrow-alt-down"></i></a><a href="#"><i class="fas fa-long-arrow-alt-up"></i></a></span> <span id="StorePrice"> Price </span></th>
+            <th width="5%"><span class="text-muted"></span> MSRPPrice </th>
+            <th width="5%"><span class="text-muted"></span> Percentege </th>
+            <th width="3%"><span class="text-muted"></span> Category </th>
+            <th width="4%"><span class="text-muted"></span> Condition </th>
+            <th width="20%" class="SortData" id="ASC"><span class="text-muted"><a href="#"><i class="fas fa-long-arrow-alt-down"></i></a><a href="#"><i class="fas fa-long-arrow-alt-up"></i></a></span> Warehouse Quantity </th>
+            <th width="20%" class="SortData" id="ASC"><span class="text-muted"><a href="#"><i class="fas fa-long-arrow-alt-down"></i></a><a href="#"><i class="fas fa-long-arrow-alt-up"></i></a></span> Warehouse Price </th>
+            <th width="4%"><span class="text-muted"></span> Unique ID </th>
+        </tr>
+    </thead>
+    <tbody id="myTable">
+        @if (Model != null && Model.GetListedUnlistedItemsByStoreList != null && Model.GetListedUnlistedItemsByStoreList.Count > 0)
+        {
+            var i = 1;
+            foreach (var data in Model.GetListedUnlistedItemsByStoreList)
+            {
+                <tr>
+                    <td style="display:none">@i</td>
+                    <td width="48%">
+                        <div class="row mt-0">
+                            <div class="col-lg-3 col-md-4 col-sm-12">
+                                <img class="ItemImage" width="100%" src="@data.Images" alt="">
+                            </div>
+                            <div class="col-lg-9 col-md-8 col-sm-12">
+                                @if (data.Type == "Listed")
+                                {
+                                    <div>
+                                        <img style="vertical-align:middle" class="fa-square" width="30" height="30" src="~/Admin/Images/GreenIcon.png">
+                                        <span class="m-0 text-primary NewPName" style="vertical-align:middle">@data.Title</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div>
+                                        <img style="vertical-align:middle" class="fa-square" width="30" height="30" src="~/Admin/Images/RedIcon.jpg">
+                                        <span class="m-0 text-primary NewPName" style="vertical-align:middle;">@data.Title</span>
+                                    </div>
+                                }
+                                <p class="m-0">(@data.UPC)</p>
+                                <p class="m-0">Custom Label (SKU): @data.SKU</p>
+                                <div class="row col-lg-12">
+                                    <div class="col-xl-4 col-lg-4 col-md-4">
+                                        <input class="item-specifics-btn btn-listing-item cursor-pointer" style="border-radius: 25px; color: white;border: 0px;" type="button" data-toggle="modal" data-target="#ItemSpecificsModal" value="Item Specifics" />
+                                    </div>
+                                    <div class="col-xl-4 col-lg-4 col-md-4">
+                                        <a href="#" class="btn-listing-item btneBaySales" type="button" style="">eBay Sales</a>
+
+                                    </div>
+                                    <div class="col-xl-4 col-lg-4 col-md-4">
+                                        <a href="#" class="btn-listing-item btneBayMarket" type="button" style="">eBay Market</a>
+                                    </div>
+                                    @*////*@
+                                    <div class="col-lg-4">
+                                        <button class="btn-listing-item btn btn-primary locationbutton" data-toggle="modal" data-target="#locationModal" style="border-radius:20px;font-size: 11px;font-weight: 600;height: 40px;height: 25px;margin-top: 14px;" type="button">Locations</button>
+                                    </div>
+                                    @*///*@
+                                    <div class="col-lg-4"><button class="btn-listing-item btn btn-primary salehistorybutton" data-toggle="modal" data-target="#salehistorymodal" style="border-radius:20px;font-size: 11px;font-weight: 600;height: 25px;margin-top: 14px;" type="button">Sold History</button></div>
+                                    @*///*@
+                                    <div class="col-lg-4"><a target="_blank" href="https://www.@data.eBayUrl" class="btn-listing-item btn btn-primary" style="border-radius: 20px;height: 25px;font-size: 11px;font-weight: 600;margin-top: 12px;padding: 5px" type="button">ebay Listing</a></div>
+                                    @*///*@
+                                    <div class="col-lg-4"><button class="btn-listing-item btn btn-primary shipping-profile-edit" style="border-radius:20px;font-size: 11px;font-weight: 600;height: 25px;margin-top: 14px;" type="button">Packing Info</button></div>
+                                    @*////*@
+                                    <div class="col-lg-4"><a target="_blank" href="/WebScrapping/view_ScrappeProducts?upc=@data.UPC" class="btn-listing-item btn btn-primary" style="border-radius: 20px;height: 25px;font-size: 11px;font-weight: 600;margin-top: 12px;padding: 5px" type="button">scrape Sold Data</a></div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </td>
+                    <td class="WareHouseQuantity" width="2%">@data.ListedQuantity</td>
+                    <td class="FinalPrice" width="5%">$<span class="PriceCounter" id="">@string.Format("{0:.##}", data.Price)</span></td>
+                    <td class="MSRPPrice" width="5%">$@data.MSRPPrice.ToString("###,###,###.##")</td>
+                    <td class="Percentage" width="5%">@string.Format("{0:.##}", data.Percentage) %</td>
+                    <td class="Category" width="5%">@data.Category</td>
+                    <td class="Condition" width="5%">@data.Condition</td>
+                    <td class="ActualWareHouseQuantity" width="5%">@data.WareHouseQuantity</td>
+                    <td class="ActualWareHouseQuantity" width="10%">@string.Format("{0:.##}", @data.WareHousePrice)</td>
+                    <td class="UniqueID" width="10%">@data.UniqueID</td>
+                    <td style="display:none" class="SKU">@data.SKU</td>
+                    <td style="display:none" class="UPC">@data.UPC</td>
+                    <td style="display:none" class="prodName">@data.Title</td>
+                    <td style="display:none" class="prodImage">@data.Images</td>
+                </tr>
+                i++;
+            }
+        }
+    </tbody>
+</table>
+
+
+<script>
+
+    $(".btneBaySales").click(function () {
+        var $row = $(this).closest("tr");    // Find the row
+        var UpcNo = $row.find(".UPC").text();
+        var Condition = $row.find(".Condition").text();
+        var UPC = UpcNo;
+
+        $.ajax({
+            url: "/ReadyItemsListing/GetEbaySalesURL",
+            type: "POST",
+            data: { UPC: UPC, Condition: Condition, NegativeWords: false },
+            success: function (response) {
+                debugger
+                window.open(response);
+            }
+
+        });
+    });
+
+    $(".btneBayMarket").click(function () {
+        debugger
+        var $row = $(this).closest("tr");    // Find the row
+        var UpcNo = $row.find(".UPC").text();
+        var Condition = $row.find(".Condition").text();
+        var UPC = UpcNo;
+        $.ajax({
+            url: "/ReadyItemsListing/GetEbayMarketURL",
+            type: "POST",
+            data: { UPC: UPC, Condition: Condition, NegativeWords: false },
+            success: function (response) {
+                debugger
+                window.open(response);
+            }
+
+        });
+    });
+
+    $(".ItemImage").click(function () {
+        debugger
+        var $row = $(this).closest("tr");    // Find the row
+        var SKU = $row.find(".SKU").text();
+        $("#ItemImagesModal").modal("show");
+        $.ajax({
+            url: "/ReadyItemsListing/GetImagesBySKU",
+            type: "POST",
+            data: { SKU: SKU },
+            success: function (response) {
+
+                $("#AppendImages").empty();
+                var html = '';
+                $.each(response, function (key, item) {
+
+                    html += '<img class="mySlides" src="' + item.images + '" style="width:100%">'
+                });
+                debugger
+                $("#AppendImages").append(html);
+                $("#ItemImagesModal").modal("show");
+                plusDivs(0);
+            }
+
+        });
+    });
+
+    var slideIndex = 1;
+    //showDivs(slideIndex);
+
+    function plusDivs(n) {
+        debugger
+        showDivs(slideIndex += n);
+    }
+
+    function showDivs(n) {
+        var i;
+        var x = document.getElementsByClassName("mySlides");
+        if (n > x.length) { slideIndex = 1 }
+        if (n < 1) { slideIndex = x.length }
+        for (i = 0; i < x.length; i++) {
+            x[i].style.display = "none";
+        }
+        x[slideIndex - 1].style.display = "block";
+    }
+
+
+    var RowId;
+    $("#updateItemSpecific").click(function () {
+        var UPC = $("#UPCData").val();
+        var CategoryId = $("#CategoryId").val();
+        var ItemsSpecificJson = new Array();
+        var $ItemSpecificName;
+        var $ItemSpecificValue;
+        var PName = $("#ProductName").val();
+        $("#ItemSpecificTable > #ModalTableBody > tr").each(function () {
+            var dataObj = {};
+
+            $ItemSpecificName = $(this).children('.ItemSpeName').text();
+            dataObj.Name = $ItemSpecificName;
+
+            $ItemSpecificValue = $(this).find("td:eq(1) input[type='text']").val();
+            dataObj.Value = $ItemSpecificValue;
+            ItemsSpecificJson.push(dataObj);
+        });
+        var json_text = JSON.stringify(ItemsSpecificJson);
+
+        $.ajax({
+            url: "/ReadyItemsListing/UpdateItemSpecific",
+            type: "POST",
+            data: { json_text: json_text, UPC: UPC, PName: PName, CategoryId: CategoryId },
+            success: function (response) {
+                debugger
+                RowId.find(".NewPName").text(response.productName);
+                RowId.find(".prodName").text(response.productName);
+                $("#ItemSpecificsModal").modal("hide");
+
+                swal.fire({
+                    icon: "success",
+                    title: '',
+                    text: 'Item Specifics Updated.',
+                    type: "success",
+                    timer: 3000,
+                });
+
+            }
+
+        });
+
+    });
+    $(".item-specifics-btn").click(function () {
+        $("#ModalTableBody").empty();
+        var $row = $(this).closest("tr");    // Find the row
+        var UpcNo = $row.find(".UPC").text();
+        var ProductName = $row.find(".prodName").text();
+        var ProductImage = $row.find(".prodImage").text();
+        var ProductCategory = $row.find(".Category").text();
+        var CategoryId = $row.find(".CategoryId").text();
+        var UPC = UpcNo;
+        $("#GetRowId").val($row);
+        $("#UPCData").val(UpcNo);
+        $("#CategoryId").val(CategoryId);
+        RowId = $row;
+        $.ajax({
+            url: "/ReadyItemsListing/GetItemSpecificFieldValueForReporting",
+            type: "POST",
+            data: { UPC: UPC },
+            success: function (response) {
+                var rowsHtml = "";
+                var NameValuesList = JSON.parse(response)
+                for (var i = 0; i < NameValuesList.length; i++) {
+                    var CountChar = NameValuesList[i].Value.length;
+                    rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValuesList[i].Name + "</td><td class='ItemSpeVal'><input onkeyup='InputFieldsChangeCount(this)' type='text' class='form-control GetValueKeyUp GetData'  name='hoge' value='" + NameValuesList[i].Value + "'/><span class='CountChar' style='color:#495057;float:right'>" + CountChar + "</span></td></tr>";
+                }
+
+                $("#ModalTableBody").append(rowsHtml);
+                $("#ProductImage").attr("src", ProductImage);
+                $("#ProductName").val(ProductName);
+                $("#ProductCategory").text(ProductCategory);
+                $("#ItemSpecificsModal").modal("show");
+                var ProductNameCo = ProductName.length;
+                $("#ProductNameCount").text(ProductNameCo);
+            }
+        });
+    });
+
+</script>
+
+<script>
+    $("#PartialScraping").click(function () {
+
+        var UPC = $("#UPCData").val();
+
+        var Obj = {};
+        Obj.UPC = UPC;
+        Obj.ProductName = null;
+        Obj.Category = null;
+        Obj.isForScrap = false;
+        Obj.ScrapPartialData = true;
+        Obj.Condition = null;
+        //ScrappingObj = { Obj: ScrappingObj };
+        $("#ItemSpecificsModal").modal("hide");
+        $("#ModalTableBody").empty();
+        $(".loading").css("display", "block");
+        $.ajax({
+            type: "POST",
+            contentType: 'application/json; charset=utf-8',
+            url: "/api/UPCScrapedData/GetScrapedDataForScanningProduct",
+
+            data: JSON.stringify(Obj),
+
+            dataType: "json",
+            success: function (response) {
+                debugger
+                var rowsHtml = "";
+                var NameValuesList = JSON.parse(response.uPCFieldsData.fieldValues)
+                for (var i = 0; i < NameValuesList.length; i++) {
+                    console.log(NameValuesList[i]);
+                    rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValuesList[i].Name + "</td><td class='ItemSpeVal'><input type='text' class='form-control GetData' name='hoge' value='" + NameValuesList[i].Value + "'/></td></tr>";
+                }
+                //rowsHtml += "<tr><td><button type='button' id='btn-Save class='btn btn-primary pull-right'>Save</button ></td></tr>";
+
+
+
+                $("#ModalTableBody").append(rowsHtml);
+                $("#ItemSpecificsModal").modal("show");
+                $(".loading").css("display", "none");
+            }
+
+        });
+    });
+
+    $("#FullScraping").click(function () {
+
+        var UPC = $("#UPCData").val();
+
+        var Obj = {};
+        Obj.UPC = UPC;
+        Obj.ProductName = null;
+        Obj.Category = null;
+        Obj.isForScrap = true;
+        Obj.ScrapPartialData = false;
+        Obj.Condition = null;
+        //ScrappingObj = { Obj: ScrappingObj };
+        $("#ItemSpecificsModal").modal("hide");
+        $("#ModalTableBody").empty();
+        $(".loading").css("display", "block");
+        $.ajax({
+            type: "POST",
+            contentType: 'application/json; charset=utf-8',
+            url: "/api/UPCScrapedData/GetScrapedDataForScanningProduct",
+
+            data: JSON.stringify(Obj),
+
+            dataType: "json",
+            success: function (response) {
+                debugger
+                $("#ProductName").val(response.productName);
+                var rowsHtml = "";
+                var NameValuesList = JSON.parse(response.uPCFieldsData.fieldValues)
+                for (var i = 0; i < NameValuesList.length; i++) {
+                    console.log(NameValuesList[i]);
+                    rowsHtml += "<tr class='ItemS' style='height: 10px!important;'><td class='ItemSpeName'>" + NameValuesList[i].Name + "</td><td class='ItemSpeVal'><input type='text' class='form-control GetData' name='hoge' value='" + NameValuesList[i].Value + "'/></td></tr>";
+                }
+                //rowsHtml += "<tr><td><button type='button' id='btn-Save class='btn btn-primary pull-right'>Save</button ></td></tr>";
+
+
+
+                $("#ModalTableBody").append(rowsHtml);
+                $("#ItemSpecificsModal").modal("show");
+                $(".loading").css("display", "none");
+            }
+
+        });
+    });
+
+    ///////////////////
+    function exportTableToCSV($table, filename) {
+
+        var $rows = $table.find('tr:has(td),tr:has(th)'),
+
+            // Temporary delimiter characters unlikely to be typed by keyboard
+            // This is to avoid accidentally splitting the actual contents
+            tmpColDelim = String.fromCharCode(11), // vertical tab character
+            tmpRowDelim = String.fromCharCode(0), // null character
+
+            // actual delimiter characters for CSV format
+            colDelim = '","',
+            rowDelim = '"\r\n"',
+
+            // Grab text from table into CSV formatted string
+            csv = '"' + $rows.map(function (i, row) {
+                var $row = $(row), $cols = $row.find('td,th');
+
+                return $cols.map(function (j, col) {
+                    var $col = $(col), text = $col.text();
+
+                    return text.replace(/"/g, '""'); // escape double quotes
+
+                }).get().join(tmpColDelim);
+
+            }).get().join(tmpRowDelim)
+                .split(tmpRowDelim).join(rowDelim)
+                .split(tmpColDelim).join(colDelim) + '"',
+
+
+
+            // Data URI
+            csvData = 'data:application/csv;charset=utf-8,' + encodeURIComponent(csv);
+
+        console.log(csv);
+
+        if (window.navigator.msSaveBlob) { // IE 10+
+            //alert('IE' + csv);
+            window.navigator.msSaveOrOpenBlob(new Blob([csv], { type: "text/plain;charset=utf-8;" }), "csvname.csv")
+        }
+        else {
+            $(this).attr({ 'download': filename, 'href': csvData, 'target': '_blank' });
+        }
+    }
+
+    //////////
+    // This must be a hyperlink
+    $("#xx").on('click', function (event) {
+
+        exportTableToCSV.apply(this, [$('#projectSpreadsheet'), 'export.csv']);
+
+        // IF CSV, don't do event.preventDefault() or return false
+        // We actually need this to be a typical hyperlink
+    });
+
+</script>
+
+@*///baker*@
+<script>
+    jQuery(document).on('click', '.FinalPrice', function () {
+        jQuery("#ItemPriceModal").modal("show");
+        var $row = $(this).closest("tr");    // Find the row
+        roww = $row;
+        var $Sku = $row.find(".SKU").text();
+        var StoreName = "GamerChoice";
+        var $Price = $row.find(".FinalPrice").text();
+        var UPC = $row.find(".UPC").text();
+        var Condition = $row.find(".Condition").text();
+        $("#OldPrice").val($Price);
+        $("#OldSku").val($Sku);
+        $("#Price").val("");
+        $.ajax({
+            url: "/api/pricing_db/GetOtherConditionPricesByUPC1/",
+            type: "GET",
+            data: {
+                UPC: UPC,
+                StoreName: StoreName
+            },
+            success: function (response) {
+                $("#OtherSkuPricingTableBody").empty();
+                var html = '';
+                $("#Price").focus();
+                $.each(response, function (key, item) {
+                    if (item.condition == Condition) {
+                        html += '<tr style="background:bisque;height:0px !important">';
+
+                        html += "<td>" + item.condition + "</td>";
+                        if (item.isListed == false) {
+                            html += "<td>" + item.quantity + "</td>";
+                        }
+                        else {
+                            html += "<td>" + item.quantityAvailable + "</td>";
+                        }
+                        html += "<td>" + item.logsquantity + "</td>";
+
+                        if (item.currentPrice != null) {
+                            html += "<td>$" + item.currentPrice.toFixed(2) + "</td>";
+                        }
+                        else {
+                            html += "<td>$0.00</td>";
+                        }
+                        if (item.isListed == false) {
+                            html += "<td><i class='fa fa-list' style='color:red'></i></td>"
+                        }
+                        else {
+                            html += "<td><i class='fa fa-list' style='color:green'></i></td>"
+                        }
+
+                        html += '</tr>';
+                    }
+                });//logsquantity
+                $.each(response, function (key, item) {
+                    if (item.condition != Condition) {
+                        html += '<tr style="height:0px !important">';
+
+                        html += "<td>" + item.condition + "</td>";
+                        if (item.isListed == false) {
+                            html += "<td>" + item.quantity + "</td>";
+                        }
+                        else {
+                            html += "<td>" + item.quantityAvailable + "</td>";
+                        }
+                        html += "<td>" + item.quantity + "</td>";
+                        if (item.currentPrice != null) {
+                            html += "<td>$" + item.currentPrice.toFixed(2) + "</td>";
+                        }
+                        else {
+                            html += "<td>$0.00</td>";
+                        }
+                        if (item.isListed == false) {
+                            html += "<td><i class='fa fa-list' style='color:red'></i></td>"
+                        }
+                        else {
+                            html += "<td><i class='fa fa-list' style='color:green'></i></td>"
+                        }
+
+                        html += '</tr>';
+                    }
+                });
+                $("#OtherSkuPricingTableBody").append(html);
+            }
+        });
+    });
+     
+
+    jQuery(document).on('click', '.locationbutton', function () {
+        var $row = $(this).closest("tr");
+        var SKU = $row.find(".SKU").text();
+        var settings = {
+            "url": "/api/Logs/GetLogsLocationBySKU?SKU=" + SKU,
+            "method": "GET",
+            "timeout": 0,
+        };
+
+        $.ajax(settings).done(function (response) {
+            $('#locationtbody').empty();
+            var serial = 1;
+            if (response.length == 0) {
+                $('#locationtbody').append("<tr style='height: 10px !important'><td scope='row' colspan='3'>No Record Found</td></tr>");
+            }
+            else {
+                for (var a = 0; a < response.length; a++) {
+                    $('#locationtbody').append("<tr style='height: 10px !important'><td scope='row'>" + response[a].location + "</td><td>" + response[a].quantity + "</td></tr>");
+                    serial++;
+                }
+            }
+
+
+        });
+    });
+    jQuery(document).on('click', '.salehistorybutton', function () {
+        var $row = $(this).closest("tr");
+        var SKU = $row.find(".SKU").text();
+        var settings = {
+            "url": "/api/SalesOrderDetails/GetSalesOrderDetailsHistoryBySKU?SKU=" + SKU,
+            "method": "GET",
+            "timeout": 0,
+        };
+
+        $.ajax(settings).done(function (response) {
+            $('#salehistorytbody').empty();
+            var serial1 = 1;
+            if (response.length == 0) {
+                $('#salehistorytbody').append("<tr style='height: 10px !important'><td scope='row' colspan='4'>No Record Found</td></tr>");
+            }
+            else {
+                for (var a = 0; a < response.length; a++) {
+                    $('#salehistorytbody').append("<tr style='height: 10px !important'><td scope='row'>" + response[a].quantity + "</td><td>$" + response[a].salePrice + "</td><td>" + response[a].saleDate + "</td></tr>");
+                    serial1++;
+                }
+            }
+
+        });
+    });
+
+
+    ///shippingprofile
+
+    jQuery(document).on('click', '.closeandremoveid', function () {
+        $(".removeid").each(function () {
+            $(this).attr('id', '');
+
+        });
+
+    })
+
+
+
+    jQuery(document).on('click', '.shipping-profile-edit', function () {
+
+        $(".removeid").each(function () {
+            $(this).attr('id', '');
+
+        });
+
+        $(".categorydropdownshipping").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+
+        $(".unselectedptype").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+
+        $row = $(this).closest("tr");    // Find the row
+        var $Skushipping = $row.find(".SKU").text();
+        var $shippingunit = $row.find(".SkuWeightUnit").text();
+        var $SkuWeightMajor = $row.find(".SkuWeightMajor").text();
+        var $SkuWeightMinor = $row.find(".SkuWeightMinor").text();
+        var $skuPackageDepth = $row.find(".skuPackageDepth").text();
+        var $skuPackageLength = $row.find(".skuPackageLength").text();
+        var $SkuPackageType = $row.find(".SkuPackageType").text();
+        var $SkuPackageWidth = $row.find(".SkuPackageWidth").text();
+        var $Platform = $row.find(".Platform").text();
+        $row.find(".SkuWeightMinor").attr('id', '1minor');
+        $row.find(".SkuWeightMajor").attr('id', '1major');
+        $row.find(".shippingprofiledataa").attr('id', '1ship');
+        $row.find(".skuPackageDepth").attr('id', '1dep');
+        $row.find(".SkuPackageWidth").attr('id', '1wid');
+        $row.find(".skuPackageLength").attr('id', '1len');
+        $row.find(".SkuPackageType").attr('id', '1type');
+        var $shippingprofile = $row.find(".shippingprofiledataa").text();
+        var $SkuWeightUnit = $row.find(".SkuWeightUnit").text();
+        /////
+        var ProductCategory = $row.find(".Category").text();
+        //$row.find(".Category").attr('id', '1catgory');
+        var CategoryId = $row.find(".CategoryId").text();
+
+
+        $("#GetRowId").val($row);
+
+        $("#CategoryId").val(CategoryId);
+        $("#Packagewidth").val($SkuPackageWidth);
+        $("#Packagedepth").val($skuPackageDepth);
+        $("#Packagelength").val($skuPackageLength);
+
+
+        $(".packagetypedropselected").find('option[value="' + $SkuPackageType + '"]').attr("selected", "selected");
+        $(".packagetypedropselected").find('option[value="' + $SkuPackageType + '"]').prop("selected", "selected");
+        ///
+        //$(".categorydropdownshipping").find('option[value="' + CategoryId + '"]').attr("selected", "selected");
+        //$(".categorydropdownshipping").find('option[value="' + CategoryId + '"]').prop("selected", "selected");
+        $('.categorydropdownshipping').select2();
+        /////
+
+
+        $(".unselected").each(function () {
+            $(this).attr('selected', false);
+            $(this).prop('selected', false);
+
+        });
+
+
+        RowId = $row.find(".PriceCounter").attr('id');
+        var UPC = $row.find(".UPC").text();
+
+        $("#Weightmajorupdate").val($SkuWeightMajor);
+        $("#Weightminorupdate").val($SkuWeightMinor);
+        $("#skushippingval").val($Skushipping);
+        $('#shippingunit').val($shippingunit)
+        $("#shippingdropselected").find('option[value="' + $shippingprofile + '"]').attr("selected", "selected");
+        $("#shippingdropselected").find('option[value="' + $shippingprofile + '"]').prop("selected", "selected");
+        $.get('/ReadyItemsListing/GetSkuPackingInfo', $.param({ SKU: $Skushipping, skupwidth: $SkuPackageWidth, skupdepth: $skuPackageDepth, skuplength: $skuPackageLength }, true), function (data) {
+
+            $("#packgcategorychng").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".categorydropdownshipping").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".unselectedptype").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".unselected").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+            ////
+            $("#Packagedepth").val("");
+            $("#Packagelength").val("");
+            $("#Packagewidth").val("");
+            $("#Weightmajorupdate").val("");
+            $("#Weightminorupdate").val("");
+            $("#shippingunit").val("");
+            $(".packagename111").val("")
+            ///////
+            $("#Packagedepth").val(data.skuPackageDepth);
+            $("#Packagelength").val(data.skuPackageLength);
+            $("#Packagewidth").val(data.skuPackageWidth);
+            $("#Weightmajorupdate").val(data.skuWeightMajor);
+            $("#Weightminorupdate").val(data.skuWeightMinor);
+            $("#shippingunit").val(data.skuWeightUnit);
+
+
+            $(".packagetypedropselected").find('option[value="' + data.skuPackageType + '"]').attr("selected", "selected");
+            $(".packagetypedropselected").find('option[value="' + data.skuPackageType + '"]').prop("selected", "selected");
+
+            $(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').attr("selected", "selected");
+            $(".categorydropdownshipping").find('option[value="' + data.idOfPreset + '"]').prop("selected", "selected");
+            $('.categorydropdownshipping').select2();
+            $(".packagename111").val(data.packName)
+            $("#packgcategorychng").find('option[value="' + data.packId + '"]').attr("selected", "selected");
+            $("#packgcategorychng").find('option[value="' + data.packId + '"]').prop("selected", "selected");
+            $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').attr("selected", "selected");
+            $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').prop("selected", "selected");
+            $row.find(".SkuWeightUnit").html(data.skuWeightUnit);
+            $row.find(".SkuWeightMajor").html(data.skuWeightMajor);
+            $row.find(".SkuWeightMinor").html(data.skuWeightMinor);
+            $row.find(".skuPackageDepth").html(data.skuPackageDepth);
+            $row.find(".skuPackageLength").html(data.skuPackageLength);
+            $row.find(".SkuPackageType").html(data.skuPackageType);
+            $row.find(".SkuPackageWidth").html(data.skuPackageWidth);
+            $row.find(".shippingprofiledataa").html(data.skuShippingProfile);
+            $row.find(".SkuWeightUnit").html(data.skuWeightUnit);
+            $("#ShippingprofileModal").modal("show");  /////
+        });
+    });
+
+
+    function updatevalueofShippingprofile() {
+        var a = $("#Weightmajorupdate").val();
+        var b = $("#Weightminorupdate").val();
+        var c = $('#shippingdropselected :selected').val();
+        var d = $("#skushippingval").val();
+
+        var e = $(".categorydropdownshipping :selected").val();
+        var f = $(".packagetypedropselected :selected").val();
+        var g = $("#shippingunit").val();
+        var h = $("#packgcategorychng :selected").val();
+        var i = $("#Packagelength").val();
+        var j = $("#Packagedepth").val();
+        var k = $("#Packagewidth").val();
+
+
+        $.get('/ReadyItemsListing/UpdateShipingProfileData', $.param({ SKU: d, SkuWeightMajor: a, SkuWeightMinor: b, shippingprofile: c, shippingcat: e, packtype: f, shippingunit: g, packcat: h, packlength: i, packdepth: j, packwidth: k }, true), function (data) {
+            $("#ShippingprofileModal").modal("hide");
+            $("#1major").html(a);
+            $("#1minor").html(b);
+            $("#1ship").html(c);
+            $("#1dep").html(j);
+            $("#1wid").html(k);
+            $("#1len").html(i);
+            $("#1type").html(h);
+
+            $(".removeid").each(function () {
+                $(this).attr('id', '');
+
+            });
+
+
+            swal.fire({
+                icon: "success",
+                title: '',
+                text: 'Packing Info Updated.',
+                type: "success",
+                timer: 3000,
+            });
+
+        });
+
+    }
+
+
+
+    jQuery(document).on('change', '#categorydropdownshipchng', function () {
+
+        var catname = $("#categorydropdownshipchng :selected").text();
+        $.get('/ReadyItemsListing/GetPackageDetailsByCategoryId', $.param({ categoryname: catname, }, true), function (data) {
+
+            //$(".categorydropdownshipping").each(function () {
+            //    $(this).attr('selected', false);
+            //    $(this).prop('selected', false);
+
+            //});
+
+            $(".unselectedptype").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+
+            $(".unselected").each(function () {
+                $(this).attr('selected', false);
+                $(this).prop('selected', false);
+
+            });
+            $("#Packagedepth").val(data.skuPackageDepth);
+            $("#Packagelength").val(data.skuPackageLength);
+            $("#Packagewidth").val(data.skuPackagewidth);
+            $("#Weightmajorupdate").val(data.skuWeightMajor);
+            $("#Weightminorupdate").val(data.skuWeightMinor);
+            $("#shippingunit").val(data.skuWeightunit);
+            $(".packagetypedropselected").find('option[value="' + data.skuPackingType + '"]').attr("selected", "selected");
+            $("#shippingdropselected").find('option[value="' + data.skuShippingProfile + '"]').attr("selected", "selected");
+
+
+
+
+
+        });
+
+    })
+
+
+    jQuery(document).on('change', '#packgcategorychng', function () {
+        var packcatid = $("#packgcategorychng :selected").val();
+        $.get('/ReadyItemsListing/GetPackageDetailsByPackageCategoryId', $.param({ packagecategoryId: packcatid, }, true), function (data) {
+
+            if (data.length > 0) {
+                console.log(data);
+                var buttonpack = "";
+                for (var i = 0; i < data.length; i++) {
+                    //buttonpack += "<input class='btn btn-info' id='" + data[i].packageName + "' onclick='GetPackageNameData(this.id)' style='display:block;margin-left:6px;' type='button', value='" + data[i].packageName + "'/><br/>"
+                    buttonpack += "<input class='btn btn-info' id='" + data[i].packageName + "," + packcatid + "' onclick='GetPackageNameData(this.id)' style='display:block;margin-left:6px;' type='button', value='" + data[i].packageName + "'/><br/>"
+
+                }
+                $("#packagenameselect").html(buttonpack);
+
+            }
+            $("#packagename").modal("show");
+
+
+        });
+    });
+
+    function GetPackageNameData(val) {
+        var pname = val.toString();
+        $.get('/ReadyItemsListing/GetPackageDetailsByPackageName', $.param({ packname: pname }, true), function (data) {
+
+
+
+            ///
+            $("#Packagedepth").val(data.packageDepth);
+            $("#Packagelength").val(data.packageLength);
+            $("#Packagewidth").val(data.packageWidth);
+            //
+            var myArray = pname.split(",");
+            $(".packagename111").val(myArray[0])
+
+        });
+        $("#packagename").modal("hide");
+    }
+
+</script>

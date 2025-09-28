@@ -1,0 +1,234 @@
+﻿@using Sku_scanning_app.Models.ViewModel
+@model BuyingToolVM
+
+<div>
+
+	<input type="hidden" id="maxPageCount" value="@Model.recordCountToShow" name="maxPageCount" />
+	@using (Html.BeginForm("DeleteRecords", "BuyingTool", FormMethod.Post))
+	{
+
+		<div style="margin-left: 82rem;">
+				<button type="submit" value="Delete" class="btn btn-danger rounded-0" onclick="return confirm('Are you sure?')"><i class="fa fa-trash-o"></i> Delete</button>
+			@*<input type="button" value="Delete" class="btn btn-danger rounded-0" id="submitButton">*@
+			</div>
+		 
+		<table class="table table-striped allbuyingresults" style=" display: block; overflow-x: auto; white-space: nowrap;">
+			<thead>
+				<tr class="table-primary">
+					<th><input type="checkbox" id="checkBoxAll" class="custom-checkbox" /></th>
+					<th>File Name</th>
+					<th>Uploaded Time</th>
+					<th>Cost</th>
+					<th>Freight</th>
+					<th>Total Cost</th>
+					<th>Msrp</th>
+					<th>Ebay Fee</th>
+					<th>ROI Average</th>
+					<th>Cost Average</th>
+					<th>Ext Cost Sum</th>
+
+					<th>Net Average</th>
+
+					<th>Sum Ext Net Show</th>
+					<th></th>
+					<th></th>
+					<th></th>
+
+				</tr>
+			</thead>
+			<tbody id="tablebody">
+				@if (Model.BuyingToolMsrps.Count > 0)
+				{
+					@foreach (var item in Model.BuyingToolMsrps)
+					{
+						var totalcost = Convert.ToDouble(item.TotalCost) + Convert.ToDouble(item.ShippingFeePer);
+						double value = 0.00;
+
+						value = Convert.ToDouble(item.avgRoi);
+
+						var avgroi = Math.Round(value, 2);
+
+						///
+						decimal value1 = 0.00M;
+						value1 = Convert.ToDecimal(item.costAvg);
+						var avgcost = value1.ToString("C");
+						///
+						decimal value2 = 0.00M;
+						//var avgroihunder = Convert.ToDouble(item.netAvg) * 100.00;
+						value2 = Convert.ToDecimal(item.netAvg);
+						var netavg = value2.ToString("C");
+						///
+						decimal value3 = 0.00M;
+						value3 = Convert.ToDecimal(item.extCostSum);
+						var extcostsum = value3.ToString("C");
+						///
+						decimal value4 = 0.00M;
+						value4 = Convert.ToDecimal(item.sumExtNetShow);
+						var sumextnetshow = value4.ToString("C");
+						///
+						decimal value5 = 0.00M;
+						value5 = Convert.ToDecimal(item.TotalCost);
+						var cost = value5.ToString("C");
+						///
+						decimal value6 = 0.00M;
+						value6 = Convert.ToDecimal(item.ShippingFeePer);
+						var ShippingFeePer = value6.ToString("C");
+						///
+						decimal value7 = 0.00M;
+						value7 = Convert.ToDecimal(totalcost);
+						var TotalCost = value7.ToString("C");
+						///
+						decimal value8 = 0.00M;
+						value8 = Convert.ToDecimal(item.Msrp);
+						var msrp = value8.ToString("C");
+						///
+
+						<tr>
+							<td><input type="checkbox" name="ID" value="@item.Id" class="custom-checkbox chkCheckBoxId" /></td>
+							<td style="display:none" id="idtoupdate-@item.Id">@item.Id</td>
+							<td>@item.FileName</td>
+							<td>@item.InsertedDate</td>
+							<td id="totalcoast-@item.Id">@cost</td>
+							<td id="ShippingFeePer-@item.Id">@ShippingFeePer</td>
+
+							<td> @TotalCost </td>
+							<td id="Msrp-@item.Id">@msrp</td>
+							<td id="eabyfee-@item.Id">@item.ebayFee%</td>
+							<td>@avgroi% </td>
+							<td>@avgcost</td>
+							<td>@extcostsum</td>
+							<td>@netavg</td>
+
+
+							<td>@sumextnetshow</td>
+
+							<td>
+								@if (item.calculationStatus == 1)
+								{
+									<div class="" style=" width: 23%; margin-left: 0.7rem;display: inline;" onclick="showMsrpModal(@item.Id)"><i class="fas fa-edit"></i></div>
+								}
+								else
+								{
+									@*<div class=" exceldownload-@item.Id" style=" width: 23%; margin-left: 0.7rem;display: inline;" onclick="showMsrpModal(@item.Id)" disabled><i class="fas fa-edit"></i></div>*@
+								}
+
+								@if (item.calculationStatus == 1)
+								{
+									<div class="" style=" width: 62%; margin-left: 0.7rem;display: inline;" onclick="downloadexcel(@item.Id)"><i class="fas fa-download fa-fw"></i></div>
+								}
+								else
+								{
+									@*<div class=" exceldownload-@item.Id" style=" width: 62%; margin-left: 0.7rem;display: inline;" onclick="downloadexcel(@item.Id)" disabled><i class="fas fa-download fa-fw"></i></div>*@
+
+								}
+							</td>
+							<td>
+								@if (item.execuationStatus == 1)
+								{ 
+
+								}
+								else if (item.execuationStatus == -1 && item.calculationStatus == -1)
+								{
+									<span style="color:red;font-weight:800">Invalid File</span>
+								}
+								else
+								{
+									<div id="hidenotstar-@item.Id">
+										<h4 class="small font-weight-bold">
+											In Progress <span class="float-right">0%</span>
+										</h4>
+										<div class="progress mb-4">
+											<div class="progress-bar bg-danger" role="progressbar" style="width: 0%"
+								 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+										</div>
+									</div>
+
+							////
+									///
+									<div id="BuyingToolExcelFileProgressHandler-@item.Id" style="display:none">
+										<h6 class='dropdown-header'>File Processing Status</h6>
+										<div class="buyexcelreportdownloadprogresscard-@item.Id px-4" style="display:none; ">
+
+											<div id="result" style="font-size: 1.1em; ">
+												<p id="SaleOrderDetailsdownloadprogressBarParagraph" style="text-align:center"></p>
+
+											</div>
+											<div class="progressSaleOrderDetails-@item.Id">
+												<div class="progress-bar progress-bar-striped progress-bar-animated" id="buyexcelreportdownloadprogressbarResult-@item.Id" style="width:0%; text-align:center; ">0%</div>
+											</div>
+											<br />
+										</div>
+										<div class="text-center py-4 px-4 buyexcelreportDetailsdownloadProgessCardLoadCompleted-@item.Id" style="display:none;">
+											<h6><strong>Prcess Completed</strong></h6>
+										</div>
+									</div>
+
+								}
+							</td>
+						</tr>
+
+					}
+				}
+				else
+				{
+					<tr>
+						<td>
+							<div><p>No Record</p></div>
+						</td>
+					</tr>
+				}
+
+			</tbody>
+		</table>
+	}
+	<div class="pagination" style="float: right;">
+		<table cellpadding="0" cellspacing="0">
+			<tr>
+
+				<td> <a href="#" onclick="prevBtnClick(@Model.CurrentPageIndex-1)" id="btnPrev">&laquo;</a></td>
+
+				@for (int i = 1; i <= Model.PageCount; i++)
+				{
+					<td>
+
+						@if (i != Model.CurrentPageIndex)
+						{
+							<a href="#" onclick="ChangeValue(@i)">@i</a>
+						}
+						else
+						{
+
+							<a href="#" class="active">@i</a>
+							<input type="hidden" id="pageNumberIndex" value="@Model.CurrentPageIndex" name="currentPageIndex" />
+							<input type="hidden" id="pageCount" value="@Model.PageCount" name="pageCount" />
+						}
+					</td>
+				}
+				<td> <a href="#" onclick="nxtBtnClick(@Model.CurrentPageIndex + 1)" id="btnNext">&raquo;</a></td>
+
+			</tr>
+		</table>
+	</div>
+
+</div>
+<style>
+	.pagination {
+		display: inline-block;
+	}
+
+		.pagination a {
+			color: black;
+			float: left;
+			padding: 8px 16px;
+			text-decoration: none;
+		}
+
+			.pagination a.active {
+				background-color: #4CAF50;
+				color: white;
+			}
+
+			.pagination a:hover:not(.active) {
+				background-color: #ddd;
+			}
+</style>

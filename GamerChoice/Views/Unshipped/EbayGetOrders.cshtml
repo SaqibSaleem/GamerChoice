@@ -1,0 +1,408 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+
+@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<style>
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+</style>
+
+@*<div class="modal fade" id="CustomTableView" tabindex="-1" role="dialog" aria-labelledby="ExcelSheetModelTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document" style="padding:100px 100px">
+            <div class="modal-content" style="padding-left:20px; padding-right:20px">
+                <div class="modal-header" style="margin-top:30px;">
+                    <h4 class="modal-title" id="exampleModalCenterTitle" style="color:black;font-weight:bold">Customize active view</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+                                <h5 style="color:black; font-weight:bold; padding-bottom:20px;">Availble Options</h5>
+                                <div class="row">
+
+
+                                    <div class="col-lg-6 col-md-6">
+
+
+                                    </div>
+                                    <div class="col-lg-6 col-md-6">
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+                                <h5 style="color:black; font-weight:bold; padding-bottom:20px;">Columns Order</h5>
+                                <div class="table-responsive table-wrapper-scroll-y my-custom-scrollbar" id="orderTable">
+                                    <table class="table table-bordered" id="CustomViewTable" width="100%" cellspacing="0">
+                                        <tbody>
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-lg-12 col-md-12 col-sm-12" style="margin-bottom:50px;">
+                                <button type="button" class="btn btn-primary" onclick="SaveCustomSetting()">Save Changes</button>
+                                <button type="button" class="btn btn-primary" data-dismiss="modal" aria-label="Close">Cancle</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Manifest/ManifestIterations">Un-Shipped Items</a>
+    </div>
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">All Unshipped Items</h1>
+
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <div class="d-sm-flex align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Items</h6>
+                @*<div>
+                        <a href="/Manifest/ManifestDB" class="btn btn-primary">Manifest DB</a>
+                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#CustomTableView">Customize View</button>
+                        <button type="button" class="btn btn-primary" id="DeleteBulk" onclick="BulkDeleteConfirm()">Delete</button>
+                    </div>*@
+
+
+
+            </div>
+
+
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                @{
+                    Html.RenderPartial("MainPage");
+
+                }
+                @*<table class="table table-bordered" id="tbtDataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Sr#</th>
+                                <th>SKU</th>
+                                <th>Buyer Name</th>
+                                <th>Sales Record Number</th>
+                                <th>Item Number</th>
+                                <th>Item Title</th>
+                                <th>Quantity</th>
+                                <th>Sale Price</th>
+
+
+                            </tr>
+                        </thead>
+                        <tbody id="tblBody">
+                        </tbody>
+
+
+                    </table>*@
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<!-- /.container-fluid -->
+
+
+
+
+<style>
+    /* Absolute Center Spinner */
+    .loading {
+        position: fixed;
+        z-index: 999;
+        height: 2em;
+        width: 2em;
+        overflow: show;
+        margin: auto;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+    }
+
+        /* Transparent Overlay */
+        .loading:before {
+            content: '';
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .3);
+        }
+
+        /* :not(:required) hides these rules from IE9 and below */
+        .loading:not(:required) {
+            /* hide "loading..." text */
+            font: 0/0 a;
+            color: transparent;
+            text-shadow: none;
+            background-color: transparent;
+            border: 0;
+        }
+
+            .loading:not(:required):after {
+                content: '';
+                display: block;
+                font-size: 15px;
+                width: 1em;
+                height: 1em;
+                margin-top: -0.5em;
+                -webkit-animation: spinner 150ms infinite linear;
+                -moz-animation: spinner 150ms infinite linear;
+                -ms-animation: spinner 150ms infinite linear;
+                -o-animation: spinner 150ms infinite linear;
+                animation: spinner 150ms infinite linear;
+                border-radius: 0.5em;
+                -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+            }
+
+    /* Animation */
+
+    @@-webkit-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-moz-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-o-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+</style>
+<div class="loading" style="display:none">Loading</div>
+
+
+
+
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+
+
+<script>
+
+    $(document).ready(function () {
+
+        LoadData();
+        let searchParams = new URLSearchParams(window.location.search);
+
+
+
+        //$('#tbtDataTable').dataTable().fnClearTable();
+        $("#tbtDataTable1").DataTable({
+            "processing": true,
+            "serverSide": true,
+            "ordering": false,
+            "scrollY": 700,
+            "pageLength": 25,
+            "deferRender": true,
+
+            "scrollX": true,
+            "filter": true,
+            //"ajax": {
+            //    "url": "/Manifest/GetManifestIterationList",
+            //    "type": "POST",
+            //    "datatype": "json"
+            //},
+        });
+    });
+</script>
+<script>
+    $("#btnNext").click(function () {
+        var offset = $("#idOffSet").val();
+        offset = parseInt(offset) + parseInt(10);
+        alert(offset);
+        $.ajax({
+            type: "GET",
+            url: "/Unshipped/EbayGetOrders",
+            data: { offset: offset },
+            success: function (response) {
+
+            }
+        });
+    })
+</script>
+<script>
+    function LoadData() {
+        debugger
+        var offset = 0;
+        var limit = 10;
+        $.ajax({
+            type: "GET",
+
+            url: "/Unshipped/EbayGetOrders",
+
+            data: { limit: limit, offset: offset },
+            success: function (response) {
+                var html = '';
+                var Counter = 1;
+
+                $.each(response, function (key, item) {
+                    html += '<tr>';
+                    html += '<td>' + Counter + '</td>';
+
+                    html += '<td>' + item.sku + '</td>';
+                    html += '<td>' + item.buyerFullName + '</td>';
+                    html += '<td>' + item.salesRecordNumber + '</td>';
+                    html += '<td>' + item.itemNumber + '</td>';
+                    html += '<td>' + item.itemTitle + '</td>';
+                    html += '<td>' + item.quantity + '</td>';
+                    html += '<td>' + item.salePrice + '$</td>';
+
+                    html += '</tr>';
+                    Counter++;
+                });
+                $('#tblBody').html(html);
+
+            }
+        });
+    };
+
+</script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.js"></script>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.css" rel="stylesheet">
+@*<script type="text/javascript">
+
+        $("#CustomViewTable tbody").sortable();
+    </script>*@

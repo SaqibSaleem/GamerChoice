@@ -1,0 +1,2501 @@
+﻿@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        -webkit-transition: .4s;
+        transition: .4s;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            -webkit-transition: .4s;
+            transition: .4s;
+        }
+
+    .Price-select-condition {
+        cursor: pointer;
+        color: #224abe;
+    }
+
+    input:checked + .slider {
+        background-color: #2196F3;
+    }
+
+    input:focus + .slider {
+        box-shadow: 0 0 1px #2196F3;
+    }
+
+    input:checked + .slider:before {
+        -webkit-transform: translateX(26px);
+        -ms-transform: translateX(26px);
+        transform: translateX(26px);
+    }
+
+    /* Rounded sliders */
+    .slider.round {
+        border-radius: 34px;
+    }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+    /*Toggle END*/
+    .sold-history-condition {
+        display: flex;
+        width: 60%;
+    }
+
+    .div-item-condition {
+        width: 25%;
+    }
+
+    img {
+        float: left;
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+    }
+
+    .paging-bar {
+        float: right;
+        margin: 0px;
+    }
+
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    /*Slect2 issues*/
+    .select2-container {
+        width: 100% !important;
+    }
+</style>
+
+<!-- DataTales Example -->
+
+<div class="container">
+    <input type="hidden" id="ViewBagUpc" value="@ViewBag.Upc" />
+</div>
+<div id="imageModal" class="modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+            <div class="modal-body" style="width:100%;height:100%">
+                <img src="" id="image_container" style="height:100%;width:100%" />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="SoldHistoryModal" tabindex="-1" role="dialog" aria-labelledby="SoldHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width:800px !important">
+            <div class="modal-header">
+                <h5 class="modal-title" id="SoldHistoryModalLabel">Sold History</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container">
+                    <div class="Row">
+                        <div class="col-md-6">
+                            <label>Conditions</label>
+                            <select class="form-control  mt-3 select" id="ConditionsSoldHistoryDD" onchange="GetSoldData()">
+                                <option value='All'>All</option>
+                            </select>
+                        </div>
+                        <br />
+                    </div>
+                   
+                    <div class="row">
+                        <div class="col-md-12" id="GetSoldHistoryDataPartial">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@*Url With Conditions*@
+<div class="modal fade" id="ConditionUrlModal" tabindex="-1" role="dialog" aria-labelledby="ConditionUrlModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="width:800px !important">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ConditionUrlModalLabel">Conditions with URL's</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container">
+
+                    <div class="row">
+                        <div class="col-md-12" id="GetConditionUrlPartial">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+<div class="row">
+    <div class="col-md-11">
+        <h4 class="m-3 text-center" id="my_upc" style="font-weight:bold">Upc:@ViewBag.Upc <i title="refresh" class="fa-solid fa-rotate" onclick="RefreshUpcData()"></i></h4>
+        <h5 class="m-3 text-center" id="my_upc">Last Scrapped Date:&nbsp<Span id="lastScrappedDate" style="font-weight:bold">@ViewBag.lastScrappedDate</Span></h5>
+    </div>
+    <div class="col-md-1 mt-2">
+        <i onclick="ShowSettingsModal()" style="cursor:pointer;font-size:30px" title="Settings" class="fa fa-gear"></i>
+    </div>
+</div>
+
+
+<div class="container">
+    <div class="form-check form-check-inline">
+        <input checked class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" onchange="SelectScrappingMod(1)" value="option1">
+        <label class="form-check-label" for="inlineRadio1">Sold History</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" onchange="SelectScrappingMod(2)" value="option2">
+        <label class="form-check-label" for="inlineRadio2">Listing Items</label>
+    </div>
+
+</div>
+<div class="row m-3">
+
+    <div class="col-md-7"></div>
+    <div class="col-md-5">
+        <div class="row">
+            <div class="col-md-1 mt-2">
+                <i onclick="ShowUpcsHistory()" title="search history" class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div class="col-md-7">
+                <input onclick="ClearValue()" id="myupc" type="text" autofocus placeholder="Search UPC here" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary" onclick="SearchUpc()">Search</button>
+                <input type="hidden" value="@ViewBag.Upc" id="txtUpc" />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-10">
+        <h4 class="m-3" href="" target="_blank">Total Records:<span id="total">0</span></h4>
+
+    </div>
+    <div class="col-md-2">
+        @if (!string.IsNullOrEmpty(ViewBag.list_upcs))
+        {
+            foreach (var item in ViewBag.list_upcs.Split(','))
+            {
+                if (!string.IsNullOrEmpty(item) && item != ViewBag.Upc)
+                {
+                    <div class="row"><i class="fa-solid fa-angles-right"></i>&nbsp<a href="/WebScrapping/view_ScrappeProducts?upc=@item&list_upcs=@ViewBag.list_upcs"> @item</a></div>
+                }
+            }
+        }
+    </div>
+</div>
+
+<div class="row container price_ordering1">
+
+    <div class="col-md-4 mt-3">
+        <div id="reportrange" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+            <i class="fa fa-calendar"></i>&nbsp;
+            <span></span> <i class="fa fa-caret-down"></i>
+        </div>
+    </div>
+    <div class="col-md-3 mt-3">
+        <label style="margin-top:5px">With Shipping</label>
+        <label style="float:right" class="switch">
+            <input type="checkbox" checked onchange="PriceWithShipping()" id="WithShipping">
+            <span class="slider round"></span>
+        </label>
+    </div>
+    <div class="col-md-3 mt-3">
+        <label style="margin-top:5px">Lock selected filters</label>
+        <label style="float:right" class="switch">
+            <input type="checkbox" onchange="ApplyLockSettings()" id="LockCheck">
+            <span class="slider round"></span>
+        </label>
+    </div>
+
+
+</div>
+
+@*<div class="row m-3">
+    <div class="col-md-8">
+    </div>
+    <div class="col-md-4 text-right">
+    <span id="intervl_message_div"></span>
+    </div>
+    </div>*@
+
+
+
+
+<div id="HistoryUpcs" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">History</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+
+            <div class="card-body">
+                <div class="container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Product Title</th>
+                                <th scope="col">Upc</th>
+                                <th scope="col">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history_container">
+                        </tbody>
+                    </table>
+                    <div class="row">
+                        <div class="col-md-12 d-block">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="SettingsModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Outliers %</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="row">
+
+                    @*<div class="p-1">
+                        <input checked id="selectRadio2" class="check radio mt-5" value="selectRadio2" name="DefaultFilterSelection" type="radio" /><br />
+                        </div>
+                        <div class="col-md-5 ml-3 p-1">
+                        <label>Scrapped Conditions</label>
+                        <select id="SelectDefault2" class="form-control select" onchange="ChangeDefaultDD(2)">
+                        <option value="All2">All</option>
+                        <option value="Brand New">Brand New</option>
+                        <option value="New (Other)">New (Other)</option>
+                        <option value="Open Box">Open Box</option>
+                        <option value="Parts Only">Parts Only</option>
+                        <option value="Pre-Owned">Pre-Owned</option>
+                        <option value="Refurbished">Refurbished</option>
+                        </select>
+                        </div>*@
+
+                    <div class="col-md-5 ml-3 p-1">
+                        <label>Low %</label>
+                        <input type="number" min="0" class="form-control" value="" id="LowerBoundId" />
+                    </div>
+
+                    <div class="col-md-5 ml-3 mt-1 p-1">
+                        <label>High %</label>
+                        <input type="number" min="0" class="form-control" value="" id="UpperBoundId" />
+                    </div>
+                </div>
+                @*<div class="row">
+                        <div class="col-md-5 ml-3 p-1">
+                            <label>Apply Outliers </label>
+                            <input id="ApplyOutliersDefault" type="checkbox" class="mt-3" />
+                        </div>
+                        <div class="col-md-5 ml-3 p-1">
+                            <label>Show Excluded Items </label>
+                            <input id="ExcludeOutliersDefault" type="checkbox" class="mt-3" />
+                        </div>
+                    </div>*@
+                <hr />
+                <div class="row">
+                    <div class="col-md-5 ml-3 p-1">
+                        <label>Enter Interval (hours)</label>
+                        <input id="interval" type="number" class="form-control" min="1" value="@ViewBag.interval">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="ApplySettings()">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-3">
+        <h5 class="m-3"><a id="view_source" target="_blank" href="#">View Sold History<i class="fa-solid fa-arrow-trend-up"></i></a>  </h5>
+    </div>
+    <div class="col-md-3 price_ordering1">
+
+        <select class="form-control  mt-3 select" id="my_select" onchange="GetOrderedScrappedProductsByPrice(this.value)">
+            <option value='asch'>Price+Shipping:lowest first</option>
+            <option value='desch'>Price+Shipping:highest first</option>
+            <option selected value='ended_recently'>Ended Recently</option>
+        </select>
+
+    </div>
+    <div class="col-md-2"></div>
+    <div id="Navigate_to_Listing_parent" class="col-md-2 mt-3" style="float:right;display:none">
+        <a id="Navigate_to_Listing" data-toggle="modal" data-target="#ConditionUrlModal" onclick="GetConditionUrl()" class="btn btn-danger">Navigate to Listing</a>
+
+    </div>
+    <div class="col-md-2 mt-3" style="float:right;">
+        <a class="btn btn-primary" href="#!" id="btnNegativeWordsscrap">Negative Words</a>
+
+    </div>
+
+</div>
+<div class="row">
+    <div class="col-md-3">
+        <h5 class="m-3"><a id="view_listing" target="_blank" href="#" style="color:darkmagenta">View Listing<i class="fa-solid fa-arrow-trend-up"></i></a>  </h5>
+    </div>
+
+    <div class="col-md-3" id="price_ordering2">
+        <select class="form-control  mt-3 select" id="my_select" onchange="GetOrderedScrappedProductsByPrice(this.value)">
+            <option value='ascl'>Price+Shipping:lowest first</option>
+            <option value='descl'>Price+Shipping:highest first</option>
+            <option value='best_match'>Best Match</option>
+        </select>
+    </div>
+
+
+</div>
+
+
+<hr />
+<div class="row container">
+    <div class="col-md-6"><h4 style="display:inline">Ebay Category:</h4> <h4 style="display:inline" id="ebaycategory"></h4></div>
+    <div class="col-md-6"><h4 style="display:inline"> Internal Category:</h4> <h4 style="display:inline" id="interncategory"></h4></div>
+
+</div>
+<hr />
+
+<div style="display:flex">
+    @if (ViewBag.Cost.Contains('$'))
+    {
+        <h6 class="m-3">Product Cost:<span style="font-weight:bold">&nbsp $ @ViewBag.Cost</span></h6>
+        @* <h6 class="m-3">Last Sold Price:&nbsp <span id="SpanLastSoldDate" style="font-weight:bold"></span></h6>*@
+    }
+    else
+    {
+        <h6 class="m-3">Product Cost:<span style="font-weight:bold">&nbsp @ViewBag.Cost</span></h6>
+
+    }
+    <div class="sold-history-condition" id="DisplayHistoryOnCondition">
+
+    </div>
+    <div style="float:right;">
+        <h5>NewEgg Price </h5>
+        <h6>@ViewBag.NewEagVal</h6>
+        
+    </div>
+    <span style="
+    border: 1px solid #8080804f;
+    margin-left: 19px;
+"></span>
+    <div style="float:right;margin-left: 12px;">
+         <h5>WalMart Price</h5>
+        <h6>@ViewBag.WalmartVal</h6>
+    </div>
+    @*baker*@
+    <div style="float:right; margin-left: 6rem;display:none;" id="condition_base_exclude">
+        <a href="#table_partial_products_mapping" id="coditonName" style="color: red;font-size:18px;" onclick="getexcludeonclik()">Some Item Excluded click here to View</a>
+    </div>
+    <div style:"float:right; margin-left: 8rem;" id="messagefornodata">
+         
+    </div>
+    @*baker*@
+
+</div>
+<h5 class="modal-title text-dark" id="FileMoodTppe"></h5>
+
+<div class="mx-3 p-3" style="border:1px solid lightgray;background:lightgray">
+    <h6 class=" m-3">Total Price:</h6>
+    <div class="row">
+        <div class="col-md-10">
+            <div class="row mx-1" style="font-weight:bold;color:green">
+                <div class="col-md-2 all">
+                    All
+                </div>
+                <div class="col-md-2 New" id="New">
+                    New
+                </div>
+                <div class="col-md-2 openbox">
+                    Open Box
+                </div>
+                <div class="col-md-2 refurb">
+                    Refurbished
+                </div>
+
+                <div class="col-md-2 parts">
+                    Parts Only
+                </div>
+                <div class="col-md-2 New-Other">
+                    New Other
+                </div>
+                <div class="col-md-2 Pre-Owned">
+                    Pre-Owned
+                </div>
+                <div class="col-md-2 Used">
+                    Used
+                </div>
+                <div class="col-md-2 Brand_New">
+                    Brand-New
+                </div>
+            </div>
+            <div class="row mx-1">
+                <div class="col-md-2 all">
+                    Market Average  <span id="Average_All">0.00</span>
+                </div>
+                <div class="col-md-2 New">
+                    Market Average  <span id="Average_New">0.00</span>
+                </div>
+                <div class="col-md-2 openbox">
+                    Market Average  <span id="Average_OpenBox">0.00</span>
+                </div>
+                <div class="col-md-2 refurb">
+                    Market Average  <span id="Average_Refurbished">0.00</span>
+                </div>
+
+                <div class="col-md-2 parts">
+                    Market Average  <span id="Average_Parts">0.00</span>
+                </div>
+
+                <div class="col-md-2 New-Other">
+                    Market Average  <span id="Average_New-Other">0.00</span>
+                </div>
+                <div class="col-md-2 Pre-Owned">
+                    Market Average  <span id="Average_Pre-Owned">0.00</span>
+                </div>
+                <div class="col-md-2 Used">
+                    Market Average  <span id="Average_Used">0.00</span>
+                </div>
+                <div class="col-md-2 Brand_New">
+                    Market Average  <span id="Average_Brand_New">0.00</span>
+                </div>
+            </div>
+            <div class="row mx-1">
+                <div class="col-md-2 all">
+                    Market Low  <span id="Lower_min_All">0.00</span>
+                </div>
+                <div class="col-md-2 New">
+                    Market Low  <span id="Lower_New">0.00</span>
+                </div>
+                <div class="col-md-2 openbox">
+                    Market Low  <span id="Lower_OpenBox">0.00</span>
+                </div>
+                <div class="col-md-2 refurb">
+                    Market Low  <span id="Lower_Refurbished">0.00</span>
+                </div>
+
+                <div class="col-md-2 parts">
+                    Market Low  <span id="Lower_Parts">0.00</span>
+                </div>
+                <div class="col-md-2 New-Other">
+                    Market Low  <span id="New-Other">0.00</span>
+                </div>
+                <div class="col-md-2 Pre-Owned">
+                    Market Low  <span id="Pre-Owned">0.00</span>
+                </div>
+                <div class="col-md-2 Used">
+                    Market Low  <span id="Used">0.00</span>
+                </div>
+                <div class="col-md-2 Brand_New">
+                    Market Low  <span id="Brand_New">0.00</span>
+                </div>
+            </div>
+            <div class="row mx-1">
+                <div class="col-md-2 all">
+                    Market High  <span id="Higher_max_All">0.00</span>
+
+                </div>
+                <div class="col-md-2 New">
+                    Market High  <span id="Higher_New">0.00</span>
+                </div>
+                <div class="col-md-2 openbox">
+                    Market High  <span id="Higher_OpenBox">0.00</span>
+                </div>
+                <div class="col-md-2 refurb">
+                    Market High  <span id="Higher_Refurbished">0.00</span>
+                </div>
+
+                <div class="col-md-2 parts">
+                    Market High  <span id="Higher_Parts">0.00</span>
+                </div>
+
+                <div class="col-md-2 New-Other">
+                    Market High  <span id="Higher_New-Other">0.00</span>
+                </div>
+                <div class="col-md-2 Pre-Owned">
+                    Market High  <span id="Higher_Pre-Owned">0.00</span>
+                </div>
+                <div class="col-md-2 Used">
+                    Market High  <span id="Higher_Used">0.00</span>
+                </div>
+                <div class="col-md-2 Brand_New">
+                    Market High  <span id="Higher_Brand_New">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="row">
+                <div class="col-md-2 p-0">
+                    <input checked id="select1" class="check mt-4 radio" value="select1" name="FilterSelection" type="radio" onchange="FilterDefault()" /><br />
+                </div>
+                <div class="col-md-10 p-0">
+                    <select id="select_scrapped_products1" class="form-control  mt-3 select" onchange="GetFilteredScrappedProducts(1)">
+                        <option selected value="All">All</option>
+                        <option value="New">New</option>
+                        <option value="Used">Used</option>
+
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2 p-0">
+                    <input id="select2" class="check mt-4 radio" type="radio" value="select2" name="FilterSelection" onchange="FilterDefault(2)" /><br />
+                </div>
+                <div class="col-md-10 p-0">
+                    <select id="select_scrapped_products2" class="form-control  mt-3 select" onchange="GetFilteredScrappedProducts(2)">
+                        <option selected value="All2">All</option>
+                    </select>
+                </div>
+            </div>
+            <input id="outliers" checked type="checkbox" class="mt-3" onchange="ApplyOutliers()" />&nbsp; Apply Outliers<br />
+            <div id="excluded" style="display:none;">
+                <input id="excluded_check" type="checkbox" class="mt-3" onchange="ShowExcludedItems()" />&nbsp;Show Excluded Items
+            </div>
+        </div>
+
+    </div>
+    @* <h6 class="mx-3" style="font-weight:bold;color:green"></h6>*@
+    <div class="row ">
+        <div class="col-md-10">
+            <div class="row mx-1" style="font-weight:bold;color:green">
+                <div class="col-md-2 ShippingPrice">
+                    Shipping Price
+                </div>
+                <div class="col-md-2 Outliers">
+                    Outliers
+                </div>
+            </div>
+            <div class="row mx-1">
+                <div class="col-md-2">
+                    Market Average  <span id="Average_All_Shipping">0.00</span>
+                </div>
+                <div class="col-md-2 all">
+                    Market Average  <span id="Average_Outliers">0.00</span>
+                </div>
+            </div>
+
+            <div class="row mx-1">
+                <div class="col-md-2 ">
+                    Market Low  <span id="Lower_All_Shipping">0.00</span>
+                </div>
+                <div class="col-md-2 Outliers">
+                    Market Low  <span id="Lower_Outliers">0.00</span>
+                </div>
+            </div>
+            <div class="row mx-1">
+                <div class="col-md-2     ">
+                    Market High  <span id="Higher_All_Shipping">0.00</span>
+                </div>
+                <div class="col-md-2 Outliers">
+                    Market High  <span id="Higher_Outliers">0.00</span>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+<div class="p-1" id="tblProductsListMapping">
+</div>
+
+
+@*Negative Words Model*@
+
+<div id="NegativeWordsModalscrap" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row col-md-12">
+                    <h4 class="modal-title">Negative Words List</h4>
+                    <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+                </div>
+
+            </div>
+            <hr />
+            <div class="row container">
+                <div class="col-md-6">
+                    <h5 id="errormsg1" style="color:red"></h5>
+                </div>
+                <div class="col-md-6">
+                    <a class="btn btn-dark" id="viewallnegative" style="margin-left:8rem">View All Negative Words</a>
+                </div>
+
+            </div>
+            <hr />
+            <div class="row container">
+
+                <div class="col-md-6">
+                    <h5>General Words</h5>
+                    <table id="NegativeWordsTableg" style="width: 100%;">
+                        <thead>
+                            <tr style='height: 10px!important;'>
+                                <th width="10%"></th>
+                                <th width="90%"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="NegativeWordsModalTableBodygeneral">
+                        </tbody>
+
+                    </table>
+                    <br />
+                    <button onclick="Add1()" style="text-align: center;font-size: x-large; float:right;" type="button" class="btn btn-success"><i class="fa fa-plus"></i></button>
+
+
+                </div>
+                <div class="col-md-6" style=" border-left: 1px solid #80808038;">
+                    <h5>Category Specific Words</h5>
+                    <table id="NegativeWordsTablei" style="width: 100%;">
+                        <thead>
+                            <tr style='height: 10px!important;'>
+                                <th width="10%"></th>
+                                <th width="90%"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="NegativeWordsModalTableBodyitem">
+                        </tbody>
+
+                    </table>
+                    <br />
+                    <button onclick="Add2()" style="text-align: center;font-size: x-large; float:right;" type="button" class="btn btn-success"><i class="fa fa-plus"></i></button>
+
+
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" id="UpdateNegativeWordsScrap" class="btn btn-primary" style="float:right;margin-left: 40rem;">Update</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* View All Negative Words *@
+<div id="AllNegativeWordsModalscrap" class="modal fade" role="dialog">
+    <div class="modal-dialog modal-lg">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row col-md-12">
+                    <h4 class="modal-title">All Negative Words List</h4>
+                    <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+                </div>
+
+            </div>
+            <hr />
+            <div class="row container">
+                <div class="col-md-6">
+                    <select id="negativewordfilter" class="form-control">
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <h5 id="errormsg2" style="color:red"></h5>
+                </div>
+            </div>
+            <hr />
+            <div class="row container">
+
+                <div class="col-md-12">
+
+                    <table id="AllNegativeWordsTableg" style="width: 100%;">
+                        <thead>
+                            <tr style='height: 10px!important;'>
+                                <th width="30%"></th>
+                                <th width="10%"></th>
+                                <th width="60%"></th>
+                                <th width="20%"></th>
+
+                            </tr>
+                        </thead>
+                        <tbody id="appendingAllNegativeWords">
+                        </tbody>
+
+                    </table>
+                    <br />
+                    @*<button onclick="Add1()" style="text-align: center;font-size: x-large; float:right;" type="button" class="btn btn-success"><i class="fa fa-plus"></i></button>*@
+
+
+                </div>
+
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" id="UpdateAllNegativeWordsScrap" class="btn btn-primary" style="float:right;margin-left: 40rem;">Update</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+    /* Absolute Center Spinner */
+    .loading {
+        position: fixed;
+        z-index: 999;
+        height: 2em;
+        width: 2em;
+        overflow: show;
+        margin: auto;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+    }
+
+        /* Transparent Overlay */
+        .loading:before {
+            content: '';
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .3);
+        }
+
+        /* :not(:required) hides these rules from IE9 and below */
+        .loading:not(:required) {
+            /* hide "loading..." text */
+            font: 0/0 a;
+            color: transparent;
+            text-shadow: none;
+            background-color: transparent;
+            border: 0;
+        }
+
+            .loading:not(:required):after {
+                content: '';
+                display: block;
+                font-size: 15px;
+                width: 1em;
+                height: 1em;
+                margin-top: -0.5em;
+                -webkit-animation: spinner 150ms infinite linear;
+                -moz-animation: spinner 150ms infinite linear;
+                -ms-animation: spinner 150ms infinite linear;
+                -o-animation: spinner 150ms infinite linear;
+                animation: spinner 150ms infinite linear;
+                border-radius: 0.5em;
+                -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+            }
+
+    /* Animation */
+
+    @@-webkit-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-moz-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-o-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+</style>
+<div class="loading" style="display:none">Loading</div>
+<script src="~/assets/js/customjs/SoldScrapping.js"></script>
+@*<script>
+
+        var startDateGlobal;
+        var endDateGlobal;
+        var OrderPrices = $("#my_select").val();
+        var ViewBagUpc = $("#ViewBagUpc").val();
+        // Get saved data from sessionStorage
+        //var LowerBound = sessionStorage.getItem('LowerBound');
+        //var UpperBound = sessionStorage.getItem('UpperBound');
+        //var selectRadio1 = sessionStorage.getItem('selectRadio1');
+        ////var selectRadio2 = sessionStorage.getItem('selectRadio2');
+        //var SelectDefault1 = sessionStorage.getItem('SelectDefault1');
+        ////var SelectDefault2 = sessionStorage.getItem('SelectDefault2');
+        //var ApplyOutliersDefault = sessionStorage.getItem('ApplyOutliersDefault');
+        //var ExcludeOutliersDefault = sessionStorage.getItem('ExcludeOutliersDefault');
+        // Global Values For Lock Toggle
+
+        // Get saved data from sessionStorage For Lock Toggle
+
+            var PriceOrderLock = sessionStorage.getItem('PriceOrderLock');
+            var DateFilterLock = sessionStorage.getItem('DateFilterLock');
+            var StartDateGetLock = sessionStorage.getItem('StartDateGetLock');
+            var EndDateGetLock = sessionStorage.getItem('EndDateGetLock');
+            var Select1Lock = sessionStorage.getItem('Select1Lock');
+            var Select2Lock = sessionStorage.getItem('Select2Lock');
+            var shouldOuttlierApplyLock = sessionStorage.getItem('shouldOuttlierApplyLock');
+            var ApplyOutliersDefaultLock =sessionStorage.getItem('ApplyOutliersDefaultLock');
+            var ExcludeOutliersDefaultLock = sessionStorage.getItem('ExcludeOutliersDefaultLock');
+            var LockValue = sessionStorage.getItem('LockValue');
+            var DropdownSelect = sessionStorage.getItem('DropdownSelect');
+
+
+        $(function() {
+            GetSettings();
+
+            if(PriceOrderLock == "" || PriceOrderLock == null)
+            {
+                sessionStorage.setItem('PriceOrderLock', 'ended_recently');
+            }
+
+            if(LockValue == "true" && sessionStorage.getItem('StartDateGetLock')!=null)
+            {
+                 cb(moment(sessionStorage.getItem('StartDateGetLock')),moment(sessionStorage.getItem('EndDateGetLock')));
+                //cb(sessionStorage.getItem('StartDateGetLock'),sessionStorage.getItem('EndDateGetLock'));
+            }
+            else
+            {
+                var start = moment().subtract(129, 'days');
+                var end = moment();
+                sessionStorage.setItem('StartDateGetLock', moment().subtract(129, 'days'));
+                 sessionStorage.setItem('EndDateGetLock', moment());
+                 cb(start,end);
+            }
+
+            //if(EndDateGetLock == "" || EndDateGetLock == null)
+            //{
+            //    sessionStorage.setItem('EndDateGetLock', moment());
+            //}
+            if(Select1Lock == "" || Select1Lock==null)
+            {
+                sessionStorage.setItem('Select1Lock', 'All');
+            }
+            if(Select2Lock == "" || Select2Lock==null)
+            {
+                sessionStorage.setItem('Select2Lock', 'All2');
+            }
+
+            if(shouldOuttlierApplyLock == "" || shouldOuttlierApplyLock==null)
+            {
+                sessionStorage.setItem('shouldOuttlierApplyLock', "true");
+            }
+            if(ExcludeOutliersDefaultLock == "" || ExcludeOutliersDefaultLock==null)
+            {
+                sessionStorage.setItem('ExcludeOutliersDefaultLock', "false");
+            }
+             if(LockValue == "" || LockValue == null)
+            {
+                sessionStorage.setItem('LockValue', "false");
+            }
+
+            if(DropdownSelect == "" || DropdownSelect == null)
+            {
+                sessionStorage.setItem('DropdownSelect', "1");
+            }
+            //if(SelectDefault1 == "" || SelectDefault1 == null)
+            //{
+            //    // Save data to sessionStorage
+            //    sessionStorage.setItem('SelectDefault1', 'All');
+            //    //sessionStorage.setItem('SelectDefault2', 'All2');
+            //    sessionStorage.setItem('selectRadio1', 'true');
+            //    //sessionStorage.setItem('selectRadio2', 'false');
+
+            //    // Get saved data from sessionStorage
+            //    SelectDefault1 = sessionStorage.getItem('SelectDefault1');
+            //    //SelectDefault2 = sessionStorage.getItem('SelectDefault2');
+
+            //    selectRadio1 = sessionStorage.getItem('selectRadio1');
+            //    //selectRadio2 = sessionStorage.getItem('selectRadio2');
+            //}
+            //if(selectRadio1 == true || selectRadio1 == "true")
+            //{
+            //    $("#selectRadio1").prop("checked", true);
+            //    //$("#selectRadio2").prop("checked", false);
+
+            //    $("#select1").prop("checked", true);
+            //    $("#select2").prop("checked", false);
+            //}
+            //else
+            //{
+            //    $("#selectRadio1").prop("checked", true);
+            //    //$("#selectRadio2").prop("checked", false);
+
+            //    $("#select1").prop("checked", true);
+            //    $("#select2").prop("checked", false);
+            //}
+
+            //if(ApplyOutliersDefault == "" || ApplyOutliersDefault == null){
+            //    sessionStorage.setItem('ApplyOutliersDefault', 'true');
+            //    $("#ApplyOutliersDefault").prop("checked", true);
+            //    $("#excluded").show();
+            //    ApplyOutliersDefault = sessionStorage.getItem('ApplyOutliersDefault');
+            //}
+
+            //if(ExcludeOutliersDefault == "" || ExcludeOutliersDefault == null){
+            //    sessionStorage.setItem('ExcludeOutliersDefault', 'false');
+            //    $("#ExcludeOutliersDefault").prop("checked", false);
+            //    ExcludeOutliersDefault = sessionStorage.getItem('ExcludeOutliersDefault');
+            //}
+
+            //if(ApplyOutliersDefault == true || ApplyOutliersDefault == "true" && (ExcludeOutliersDefault == true || ExcludeOutliersDefault == "true"))
+            //{
+            //    $("#outliers").prop("checked", true);
+            //    $("#excluded_check").prop("checked", true);
+            //    $("#excluded").show();
+            //    $("#ApplyOutliersDefault").prop("checked", true);
+            //    $("#ExcludeOutliersDefault").prop("checked", true);
+            //}
+
+            //else if(ExcludeOutliersDefault == false || ExcludeOutliersDefault == "false" && (ApplyOutliersDefault == false || ApplyOutliersDefault == "false"))
+            //{
+            //    $("#outliers").prop("checked", false);
+            //    $("#excluded_check").prop("checked", false);
+            //    $("#excluded").hide();
+            //    $("#ApplyOutliersDefault").prop("checked", false);
+            //    $("#ExcludeOutliersDefault").prop("checked", false);
+            //}
+
+            //else if(ApplyOutliersDefault == true || ApplyOutliersDefault == "true" && (ExcludeOutliersDefault == false || ExcludeOutliersDefault == "false"))
+            //{
+            //    $("#outliers").prop("checked", true);
+            //    $("#excluded_check").prop("checked", false);
+            //    $("#excluded").show();
+            //    $("#ApplyOutliersDefault").prop("checked", true);
+            //    $("#ExcludeOutliersDefault").prop("checked", false);
+            //}
+
+            //else if(ApplyOutliersDefault == false || ApplyOutliersDefault == "false")
+            //{
+            //    $("#outliers").prop("checked", false);
+            //    $("#excluded_check").prop("checked", false);
+            //    $("#excluded").hide();
+            //    $("#ApplyOutliersDefault").prop("checked", false);
+            //    $("#ExcludeOutliersDefault").prop("checked", false);
+            //}
+
+
+
+            // Set saved data from session to Input
+
+            //$('#SelectDefault1').val(SelectDefault1);
+
+            var contains1 = false;
+            var contains2 = false;
+            //$('#select_scrapped_products1 option').each(function(){
+            //    if (this.value == SelectDefault1) {
+            //        contains1 = true;
+            //        $('#select_scrapped_products1').val(SelectDefault1);
+            //    }
+            //});
+
+            //if(contains1 == false)
+            //{
+            //    $('#select_scrapped_products1').val("All");
+            //}
+            // Save data to sessionStorage (Lock Toggle)
+            PriceOrderLock = sessionStorage.getItem('PriceOrderLock');
+            StartDateGetLock = sessionStorage.getItem('StartDateGetLock');
+            EndDateGetLock = sessionStorage.getItem('EndDateGetLock');
+            Select1Lock = sessionStorage.getItem('Select1Lock');
+            Select2Lock = sessionStorage.getItem('Select2Lock');
+            shouldOuttlierApplyLock = sessionStorage.getItem('shouldOuttlierApplyLock');
+            ApplyOutliersDefaultLock =sessionStorage.getItem('ApplyOutliersDefaultLock');
+            LockValue =sessionStorage.getItem("LockValue");
+            DropdownSelect =sessionStorage.getItem("DropdownSelect");
+
+            //if(sessionStorage.getItem('LockValue') == "false")
+            //{
+            //    LockValue =sessionStorage.getItem("false");
+            //}
+            //else
+            //{
+            //    LockValue =sessionStorage.getItem("true");
+            //}
+
+            ExcludeOutliersDefaultLock = sessionStorage.getItem(false);
+            // Set Session Storage data into fields (Lock Toggle)
+            $("#my_select").val(PriceOrderLock);
+            //cb(StartDateGetLock,EndDateGetLock);
+            $("#select_scrapped_products1").val(Select1Lock);
+            $("#select_scrapped_products2").val(Select2Lock);
+
+            if(shouldOuttlierApplyLock == null || shouldOuttlierApplyLock == "false")
+            {
+                $("#outliers").prop("checked",false);
+            }
+            else
+            {
+                $("#outliers").prop("checked",true);
+            }
+            $("#excluded_check").prop("checked",ExcludeOutliersDefaultLock);
+            if(LockValue == null || LockValue == "false")
+            {
+                $("#LockCheck").prop("checked",false);
+            }
+            else
+            {
+                $("#LockCheck").prop("checked",true);
+            }
+
+            if(DropdownSelect == "2")
+            {
+                $("#select2").prop("checked",true);
+                $("#select1").prop("checked",false);
+            }
+            else
+            {
+                $("#select2").prop("checked",false);
+                $("#select1").prop("checked",true);
+            }
+
+
+            //var start = moment().subtract(129, 'days');
+
+
+
+            $("#OtherSkuPricingTable").DataTable({
+                "searching": false,
+                "filter": true
+            });
+            //$('#reportrange').daterangepicker({ startDate: '03/05/2005', endDate: '03/06/2005' });
+
+            function cb(start, end) {
+
+                var shouldOuttlierApply = false;
+                if ($('#outliers').is(":checked")) {
+                    shouldOuttlierApply = true
+                }
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+                startDateGlobal = start.format('MMMM D, YYYY');
+                endDateGlobal = end.format('MMMM D, YYYY');
+
+
+                sessionStorage.setItem('StartDateGetLock', startDateGlobal);
+                sessionStorage.setItem('EndDateGetLock', endDateGlobal);
+
+                if(LockValue == "true")
+                {
+                        PriceOrderLock = sessionStorage.getItem('PriceOrderLock');
+                        StartDateGetLock = sessionStorage.getItem('StartDateGetLock');
+                        EndDateGetLock = sessionStorage.getItem('EndDateGetLock');
+                        Select1Lock = sessionStorage.getItem('Select1Lock');
+                        Select2Lock = sessionStorage.getItem('Select2Lock');
+                        DropdownSelect = sessionStorage.getItem('DropdownSelect');
+
+                        shouldOuttlierApplyLock = sessionStorage.getItem('shouldOuttlierApplyLock');
+                        ApplyOutliersDefaultLock =sessionStorage.getItem('ApplyOutliersDefaultLock');
+                        GetScrapedData(ViewBagUpc,shouldOuttlierApplyLock,false,PriceOrderLock,start.format('MMMM D, YYYY'),end.format('MMMM D, YYYY'));
+                }
+                else
+                {
+                     GetScrapedData(ViewBagUpc,shouldOuttlierApply,false,"ended_recently",start.format('MMMM D, YYYY'),end.format('MMMM D, YYYY'));
+                }
+
+
+
+            }
+            $('#reportrange').daterangepicker({
+                startDate: start,
+                endDate: end,
+                 "alwaysShowCalendars": true,
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'Last 60 Days': [moment().subtract(59, 'days'), moment()],
+                    'Last 90 Days': [moment().subtract(89, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                }
+            }, cb);
+            cb(start, end);
+        });
+
+        function ChangeDefaultDD(D) {
+
+            if(D == 1) {
+                //$("#SelectDefault2").val("All2");
+                $("#selectRadio1").prop("checked", true);
+            }
+            else
+            {
+                $("#SelectDefault1").val("All");
+                //$("#selectRadio2").prop("checked", true);
+            }
+        }
+        function DropDownCheck(Dvalue)
+        {
+
+                sessionStorage.setItem('DropdownSelect', Dvalue);
+        }
+        function ApplyLockSettings()
+        {
+
+
+            var OrderCondition = $("#my_select").val();
+            var DateFiltet = $("#reportrange span").html();
+            var Select1 = $("#select_scrapped_products1").val();
+            var Select2 = $("#select_scrapped_products2").val();
+
+            //var StartFilter =
+            //var EndFilter =
+            //var DateFilterLock = $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+            var shouldOuttlierApply = true;
+            var ApplyOutliersDefault = true;
+            var ExcludeOutliersDefault = false;
+            var LockValue = false;
+
+            if($('#LockCheck').is(":checked"))
+            {
+
+                    startDateGlobal = sessionStorage.getItem('StartDateGetLock');
+                    endDateGlobal = sessionStorage.getItem('EndDateGetLock');
+                    //var sDate = $('#reportrange').data('daterangepicker').startDate;
+                    //var EDate= $('#reportrange').data('daterangepicker').endDate;
+
+                    //startDateGlobal = sDate.format('MMMM D, YYYY');
+                    //endDateGlobal = EDate.format('MMMM D, YYYY');
+
+                    sessionStorage.setItem('StartDateGetLock', startDateGlobal);
+                    sessionStorage.setItem('EndDateGetLock', endDateGlobal);
+                    function GetDate(StartDateGetLock, EndDateGetLock) {
+
+                var shouldOuttlierApply = false;
+                if ($('#outliers').is(":checked")) {
+                    shouldOuttlierApply = true
+                }
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+                //startDateGlobal = start.format('MMMM D, YYYY');
+                //endDateGlobal = end.format('MMMM D, YYYY');
+
+
+                sessionStorage.setItem('StartDateGetLock', startDateGlobal);
+                sessionStorage.setItem('EndDateGetLock', endDateGlobal);
+
+
+                    GetScrapedData(ViewBagUpc,shouldOuttlierApply,false,"ended_recently",start.format('MMMM D, YYYY'),end.format('MMMM D, YYYY'));
+
+
+            }
+                    if ($('#outliers').is(":checked"))
+                     {
+                        shouldOuttlierApply = true;
+                        ApplyOutliersDefault = true;
+                    }
+                    else
+                    {
+                        shouldOuttlierApply = false;
+                    }
+                    if ($('#ExcludeOutliersDefault').is(":checked"))
+                    {
+                        ExcludeOutliersDefault = true;
+                    }
+                    else
+                    {
+                        ExcludeOutliersDefault = false;
+                    }
+                    if ($('#LockCheck').is(":checked"))
+                    {
+                        LockValue = true;
+                    }
+                    else
+                    {
+                        LockValue = false;
+                    }
+                    sessionStorage.setItem('PriceOrderLock', OrderCondition);
+                    //sessionStorage.setItem('StartDateGetLock', 'ended_recently');
+                    //sessionStorage.setItem('EndDateGetLock', Select1);
+                    sessionStorage.setItem('Select1Lock', Select1);
+                    sessionStorage.setItem('Select2Lock', Select2);
+                    sessionStorage.setItem('shouldOuttlierApplyLock',shouldOuttlierApply);
+                    sessionStorage.setItem('ExcludeOutliersDefaultLock', ExcludeOutliersDefault);
+                    sessionStorage.setItem('LockValue', LockValue);
+            }
+            else
+            {
+            sessionStorage.removeItem('PriceOrderLock');
+            sessionStorage.removeItem('Select1Lock');
+            sessionStorage.removeItem('Select2Lock');
+            sessionStorage.removeItem('shouldOuttlierApplyLock');
+            sessionStorage.removeItem('ExcludeOutliersDefaultLock');
+            sessionStorage.removeItem('LockValue');
+            sessionStorage.setItem('DropDownCheck', "1");
+            //sessionStorage.removeItem('StartDateGetLock');
+            //sessionStorage.removeItem('EndDateGetLock');
+            //sessionStorage.setItem('StartDateGetLock', 'ended_recently');
+            //sessionStorage.setItem('EndDateGetLock', Select1);
+
+            }
+        }
+        function GetConditionUrl()
+        {
+
+           //$("#GetConditionUrlPartial").empty();
+            $.ajax({
+                type: "Get",
+                url: '/WebScrapping/GetUrlOnConditions',
+                data: {
+                    ViewBagUpc: ViewBagUpc
+                },
+                success: function(response) {
+
+                    $("#GetConditionUrlPartial").html(response);
+                    $("#ConditionUrlModal").show();
+                }
+            });
+        }
+        function ApplySettings() {
+
+            var LowerBoundId = $('#LowerBoundId').val();
+            var UpperBoundId = $('#UpperBoundId').val();
+             $.ajax({
+                type: "post",
+                url: '/WebScrapping/SaveSettings',
+                data: {
+                    OutlierLow: LowerBoundId,
+                    OutlierHign: UpperBoundId
+
+                },
+                success: function(response) {
+                    if(response == false)
+                    {
+                        Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Something went wrong',
+                        });
+                    }
+                    else
+                    {
+                        Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'Settings saved Successfully!',
+                        });
+                    }
+                }
+            });
+            var SelectDefault1 = $('#SelectDefault1').val();
+            //var SelectDefault2 = $('#SelectDefault2').val();
+            var interval = $("#interval").val();
+            var shouldOuttlierApply = false;
+            if ($('#ApplyOutliersDefault').is(":checked")) {
+                shouldOuttlierApply = true;
+                ApplyOutliersDefault = true;
+            }
+            else
+            {
+                ApplyOutliersDefault = false;
+            }
+            if ($('#ExcludeOutliersDefault').is(":checked"))
+            {
+                ExcludeOutliersDefault = true;
+            }
+            else
+            {
+                ExcludeOutliersDefault = false;
+            }
+
+            if ($('#selectRadio1').is(":checked")) {
+                $("#select1").prop("checked", true);
+                $("#select2").prop("checked", false);
+                sessionStorage.setItem('selectRadio1', "true");
+                //sessionStorage.setItem('selectRadio2', "false");
+            }
+            else
+            {
+                $("#select1").prop("checked", false);
+                $("#select2").prop("checked", true);
+                sessionStorage.setItem('selectRadio1', "false");
+                //sessionStorage.setItem('selectRadio2', "true");
+            }
+            selectRadio1 = sessionStorage.getItem('selectRadio1');
+            //selectRadio2 = sessionStorage.getItem('selectRadio2');
+
+            if(LowerBoundId < 0 || LowerBoundId == "" || UpperBoundId < 0 || UpperBoundId == "")
+            {
+                alert("Outliers can't be Empty/ less than 0.");
+                return false;
+            }
+            else if(interval == "" || interval == 0){
+                alert("Interval can't be Empty");
+            }
+            else
+            {
+                // Save data to sessionStorage
+                //sessionStorage.setItem('LowerBound', LowerBoundId);
+                //sessionStorage.setItem('UpperBound', UpperBoundId);
+                sessionStorage.setItem('SelectDefault1', SelectDefault1);
+                //sessionStorage.setItem('SelectDefault2', SelectDefault2);
+                sessionStorage.setItem('ApplyOutliersDefault', ApplyOutliersDefault);
+                sessionStorage.setItem('ExcludeOutliersDefault', ExcludeOutliersDefault);
+
+                // Get saved data from sessionStorage
+                //LowerBound = sessionStorage.getItem('LowerBound');
+                //UpperBound = sessionStorage.getItem('UpperBound');
+                SelectDefault1 = sessionStorage.getItem('SelectDefault1');
+                //SelectDefault2 = sessionStorage.getItem('SelectDefault2');
+                ApplyOutliersDefault = sessionStorage.getItem('ApplyOutliersDefault');
+                ExcludeOutliersDefault = sessionStorage.getItem('ExcludeOutliersDefault');
+
+                // set values
+                //$('#LowerBoundId').val(parseInt(LowerBound));
+                //$('#UpperBoundId').val(parseInt(UpperBound));
+                $('#SelectDefault1').val(SelectDefault1);
+                //$('#SelectDefault2').val(SelectDefault2);
+                var contains1 = false;
+                var contains2 = false;
+                $('#select_scrapped_products1 option').each(function(){
+                    if (this.value == SelectDefault1) {
+                        contains1 = true;
+                        $('#select_scrapped_products1').val(SelectDefault1);
+                    }
+                });
+
+                //$('#select_scrapped_products2 option').each(function(){
+                //    if (this.value == SelectDefault2) {
+                //        contains2 = true;
+                //        $('#select_scrapped_products2').val(SelectDefault2);
+                //    }
+                //});
+                if(contains1 == false)
+                {
+                    $('#select_scrapped_products1').val("All");
+                }
+                //if(contains2 == false)
+                //{
+                //    $('#select_scrapped_products2').val("All2");
+                //}
+
+                if(ApplyOutliersDefault == true || ApplyOutliersDefault == "true")
+                {
+                    $("#ApplyOutliersDefault").prop("checked", true);
+                    $("#outliers").prop("checked", true);
+                    $("#excluded").show();
+                }
+                else
+                {
+                    $("#ApplyOutliersDefault").prop("checked", false);
+                    $("#excluded").hide();
+                    $("#outliers").prop("checked", false);
+                    $("#excluded_check").prop("checked", false);
+                }
+
+                if(ExcludeOutliersDefault == true || ExcludeOutliersDefault == "true")
+                {
+                    $("#ExcludeOutliersDefault").prop("checked", true);
+                    $("#excluded_check").prop("checked", true);
+                }
+                else
+                {
+                    $("#ExcludeOutliersDefault").prop("checked", false);
+                    $("#excluded_check").prop("checked", false);
+                }
+
+                $.ajax({
+                        url: '/WebScrapping/ScheduleJobInterval?interval=' + interval,
+                        success: function(response) {
+                            $("#job_schedule").modal("hide");
+                        }
+                    });
+                SelectDefault1 = sessionStorage.getItem('SelectDefault1');
+                //SelectDefault2 = sessionStorage.getItem('SelectDefault2');
+
+                GetScrapedData(ViewBagUpc,shouldOuttlierApply,false,OrderPrices,startDateGlobal,endDateGlobal);
+                $("#SettingsModal").modal("hide");
+            }
+        }
+
+        function ShowSettingsModal() {
+            $("#SettingsModal").modal("show");
+        }
+        function RefreshUpcData() {
+
+            GetScrapedData(ViewBagUpc, true, true,"ended_recently", startDateGlobal, endDateGlobal);
+        }
+
+        function ShowUpcsHistory() {
+            $.ajax({
+                type: "get",
+                url: '/WebScrapping/GetUpcsHistory',
+                success: function(response) {
+                    $("#history_container").empty();
+                    var count = 1;
+                    for (var i = 0; i < response.length; i++) {
+                        $("#history_container").append('<tr><td>' + count + '</td><td>' + response[i].title + '</td><td><a href="/WebScrapping/view_ScrappeProducts?upc=' + response[i].upc + '">' + response[i].upc + '</a></td><td>'+response[i].updatedDateTime+'</td></tr>');
+                        count++;
+                    }
+                    $("#HistoryUpcs").modal("show");
+                    $(".loading").css("display", "none");
+                }
+            });
+        }
+
+        function ClearValue() {
+            $("#myupc").val("");
+        }
+
+        function Refill() {
+            //$("#myupc").focus();
+        }
+
+        function SelectScrappingMod(value) {
+            CurrentScrappingMod = value;
+            $("#outliers").prop("checked", true);
+            $("#excluded").show();
+
+            GetScrapedData(ViewBagUpc, true, false,OrderPrices, startDateGlobal, endDateGlobal)
+        }
+
+
+        function HideOrShowPriceOrdering() {
+            if (CurrentScrappingMod == 2) {
+                $("#price_ordering").show();
+            } else {
+                $("#price_ordering").hide();
+            }
+        }
+
+        function SearchUpc() {
+            window.location.href = "/WebScrapping/view_ScrappeProducts?upc=" + $("#myupc").val();
+        }
+
+        function fillHeading() {
+            if (selectedSelect == 1) {
+                $("#PreOwned_used").text("Used")
+            } else {
+                $("#PreOwned_used").text("Pre Owned")
+            }
+            if (selectedSelect == 1) {
+                $("#new_brandNew").text("New")
+            } else {
+                $("#new_brandNew").text("Brand New")
+            }
+        }
+
+        var CurrentUPC = null;
+        var CurrentScrappingMod = 1;
+        function GetConditions()
+        {
+            var upc= $("#txtUpc").val();
+            //alert(upc);
+            $.ajax({
+                type: "post",
+                url: '/WebScrapping/GetCondition',
+                data: {
+                    UPC: upc
+                },
+                success: function(response) {
+                    var html = '';
+                    $.each(response, function (key, item) {
+
+                        html += '<div class="div-item-condition">';
+                        html += '<div><Span  class="span-condition">Condition:<span class="itemCondition">'+item.condition+'</span></Span></div>';
+                        html += '<div><Span class="-condition-price">Price: <span class="Price-select-condition" data-toggle="modal" data-target="#SoldHistoryModal" onclick="GetSoldHistoryCondtionsByUPC()">$'+item.salePrice+'</span></Span></div>';
+                        var date = new Date(item.saleDate);
+                        html += '<div><Span class="-condition-date">Date: '+((date.getMonth() > 8) ? (date.getMonth() + 1) : ('0' + (date.getMonth() + 1))) + '/' + ((date.getDate() > 9) ? date.getDate() : ('0' + date.getDate())) + '/' + date.getFullYear()+'</Span></div>';
+                        html += '</div>';
+
+                    });
+
+                    $('#DisplayHistoryOnCondition').html(html);
+
+                }
+            });
+        }
+
+        function GetScrapedData(upc, shouldOuttlierApply, shouldRefreshed = false, orderPrices = "ended_recently", startDate = null, endDate = null) {
+            $("#excluded").show();
+            var LowerBound = $("#LowerBoundId").val();
+            var UpperBound = $("#UpperBoundId").val();
+
+            // Remove saved data from sessionStorage
+            //sessionStorage.removeItem('LowerBound');
+            //sessionStorage.removeItem('UpperBound');
+
+            //// Save data to sessionStorage
+            //sessionStorage.setItem('LowerBound', LowerBound);
+            //sessionStorage.setItem('UpperBound', UpperBound);
+
+            GetUrl(orderPrices);
+            ;
+            if (CurrentScrappingMod == 1) {
+                $("#view_source").show();
+                $("#view_listing").hide();
+            } else {
+                $("#view_source").hide();
+                $("#view_listing").show();
+            }
+            var key = "";
+            var showExcluded = false;
+            if ($('#excluded_check').is(":checked")) {
+                showExcluded = true
+            } else {
+                showExcluded = false
+            }
+
+            if (CurrentScrappingMod == 1) {
+                $("#price_ordering1").show();
+                $("#price_ordering2").hide();
+            } else {
+                $("#price_ordering1").hide();
+                $("#price_ordering2").show();
+            }
+
+            //$('outliers').removeattr('checked');
+
+            var key = $("#select_scrapped_products1").val();
+            var Cond =sessionStorage.getItem('Select2Lock');
+            var LockVal = sessionStorage.getItem('LockValue');
+            var select2Val = sessionStorage.getItem('Select2Lock');
+            var select1Val = sessionStorage.getItem('Select1Lock');
+
+            if(LockVal == "true")
+            {
+                if(select2Val != "All" && select2Val != "All2")
+                {
+                    key = select2Val;
+
+                }
+                else
+                {
+                    key = select1Val;
+                }
+            }
+            else
+            {
+                if ($("#select1").is(":checked")) {
+                selectedSelect = 1;
+                key = $("#select_scrapped_products1").val()
+            } else {
+                selectedSelect = 2;
+                key = $("#select_scrapped_products2").val()
+            }
+            }
+
+
+            if(LockValue == "true")
+                {
+                    selectedSelect = sessionStorage.getItem('DropdownSelect');
+                }
+            $(".loading").css("display", "block");
+            CurrentUPC = upc;
+            debugger
+            $.ajax({
+                type: "post",
+                url: '/WebScrapping/ScrapeProductsByUpc',
+                data: {
+                    upc: upc,
+                    condition: key,
+                    outliersShouldApply: shouldOuttlierApply,
+                    showExcluded:showExcluded,
+                    selectedSelect: selectedSelect,
+                    refreshData: shouldRefreshed,
+                    scrapingMod: CurrentScrappingMod,
+                    orderPrices: orderPrices,
+                    startDate: startDateGlobal,
+                    endDate: endDateGlobal,
+                    lowerBoundId: LowerBound,
+                    upperBoundId: UpperBound
+                },
+                success: function(response) {
+                    fillHeading();
+                    if (response == "\r\n") {
+                        $("#tblProductsListMapping").empty();
+                        Swal.fire({
+                            title: 'No records Found',
+                            showClass: {
+                                popup: 'animate__animated animate__fadeInDown'
+                            },
+                            hideClass: {
+                                popup: 'animate__animated animate__fadeOutUp'
+                            }
+                        })
+                        $(".loading").css("display", "none");
+                    } else {
+                        $("#tblProductsListMapping").empty();
+                        $("#tblProductsListMapping").html(response);
+                        var SoldDate = $("#LastSoldDate").val();
+                        $("#SpanLastSoldDate").text(SoldDate);
+                        //$("#table_partial_products_mapping").DataTable({
+                        //
+                        //    "filter": true
+                        //});
+                        $("#table_partial_products_mapping").DataTable({
+                            dom: 'Bfrtip',
+                            buttons: ['csv'
+                            ],
+                            "paging": false
+                        });
+                    }
+
+                    var valResult=1;
+                    if(selectedSelect == "2")
+                    {
+                        valResult = 2;
+                    }
+                    else{
+                        valResult = 1;
+                    }
+
+                    $.ajax({
+                        type: "get",
+                    url: '/WebScrapping/CalculateMarketStaticsMinMaxAver?upc=' + upc + "&outliersShouldApply=" + shouldOuttlierApply + "&showExcluded=" + showExcluded + "&condition=" + key + "&selectedSelect" +  valResult + "&scrapingMod=" + CurrentScrappingMod + "&startDate=" + startDateGlobal + "&endDate=" + endDateGlobal + "&lowerBound=" + LowerBound + "&upperBound=" + UpperBound,
+                        success: function(response) {
+                            ;
+                            //if (response.data.priceAverage_All == '$0.00' || response.data.lowerPrice_All == '$0.00' || response.data.higherPrice_All == '$0.00' || response.data.higherPrice_All == null) {
+                            //    $(".all").hide();
+                            //} else {
+                            //    $(".all").show();
+                            //}
+                            if (response.data.priceAverage_All == '$0.00' || response.data.lowerPrice_All == '$0.00' || response.data.higherPrice_All == '$0.00' || response.data.higherPrice_All == null) {
+                                $(".Outliers").hide();
+                            } else {
+                                $(".Outliers").show();
+                            }
+                            if (response.data.priceAverage_New == '$0.00' || response.data.lowerPrice_New == '$0.00' || response.data.higherPrice_New == '$0.00' || response.data.higherPrice_New == null) {
+                                $(".New").hide();
+                            } else {
+                                $(".New").show();
+                            }
+                            if (response.data.priceAverage_OpenBox == '$0.00' || response.data.lowerPrice_OpenBox == '$0.00' || response.data.higherPrice_OpenBox == '$0.00' || response.data.higherPrice_OpenBox == null) {
+                                $(".openbox").hide();
+                            } else {
+                                $(".openbox").show();
+                            }
+                            if (response.data.priceAverage_Refurbished == '$0.00' || response.data.lowerPrice_Refurbished == '$0.00' || response.data.higherPrice_Refurbished == '$0.00'  || response.data.higherPrice_Refurbished == null) {
+                                $(".refurb").hide();
+                            } else {
+                                $(".refurb").show();
+                            }
+                            if (response.data.priceAverage_Used == '$0.00' || response.data.lowerPrice_Used == '$0.00' || response.data.higherPrice_Used == '$0.00' || response.data.higherPrice_Used == null) {
+                                $(".Used").hide();
+                            } else {
+                                $(".Used").show();
+                            }
+                            if (response.data.priceAverage_Parts == '$0.00' || response.data.lowerPrice_Parts == '$0.00' || response.data.higherPrice_Parts == '$0.00' || response.data.higherPrice_Parts == null) {
+                                $(".parts").hide();
+                            } else {
+                                $(".parts").show();
+                            }
+                            if (response.data.priceAverage_NewOther == '$0.00' || response.data.lowerPrice_NewOther == '$0.00' || response.data.higherPrice_NewOther == '$0.00' || response.data.higherPrice_NewOther == null) {
+                                $(".New-Other").hide();
+                            } else {
+                                $(".New-Other").show();
+                            }
+                            if (response.data.priceAverage_BrandNew == '$0.00' || response.data.lowerPrice_BrandNew == '$0.00' || response.data.higherPrice_BrandNew == '$0.00' || response.data.higherPrice_BrandNew == null) {
+                                $(".Brand_New").hide();
+                            } else {
+                                $(".Brand_New").show();
+                            }
+                            if (response.data.priceAverage_PreOwned == '$0.00' || response.data.lowerPrice_PreOwned == '$0.00' || response.data.higherPrice_PreOwned == '$0.00' || response.data.higherPrice_PreOwned == null) {
+                                $(".Pre-Owned").hide();
+                            } else {
+                                $(".Pre-Owned").show();
+                            }
+                            $("#Lower_min_All").text(response.data.maxMarketLow);
+                            $("#Higher_max_All").text(response.data.maxMarketHigh);
+                            $("#Average_Outliers").text(response.data.priceAverage_All);
+                            $("#Average_All").text(response.data.priceAverage_All)
+                            $("#Average_All_Shipping").text(response.data.priceAverage_Shipping_All)
+                            $("#Average_New_Shipping").text(response.data.priceAverage_Shipping_New)
+                            $("#Average_Used_Shipping").text(response.data.priceAverage_Shipping_Used)
+                            $("#Average_New").text(response.data.priceAverage_New)
+                            $("#Average_OpenBox").text(response.data.priceAverage_OpenBox)
+                            $("#Average_Refurbished").text(response.data.priceAverage_Refurbished)
+                            $("#Average_Used").text(response.data.priceAverage_Used)
+                            $("#Average_Parts").text(response.data.priceAverage_Parts)
+                            $("#Average_New-Other").text(response.data.priceAverage_NewOther)
+                            $("#Lower_Outliers").text(response.data.lowerPrice_All)
+                            //$("#Lower_All").text(response.data.lowerPrice_All)
+                            $("#Lower_All_Shipping").text(response.data.lowerPrice_Shipping_All)
+                            $("#Lower_New_Shipping").text(response.data.lowerPrice_Shipping_New)
+                            $("#Lower_Used_Shipping").text(response.data.lowerPrice_Shipping_Used)
+                            $("#Lower_New").text(response.data.lowerPrice_New)
+                            $("#Lower_OpenBox").text(response.data.lowerPrice_OpenBox)
+                            $("#Lower_Refurbished").text(response.data.lowerPrice_Refurbished)
+                            $("#Used").text(response.data.lowerPrice_Used)
+                            $("#Lower_Parts").text(response.data.lowerPrice_Parts)
+                            $("#Lower_New-Other").text(response.data.lowerPrice_NewOther)
+                            $("#Higher_Outliers").text(response.data.higherPrice_All)
+                            //$("#Higher_All").text(response.data.higherPrice_All)
+                            $("#Higher_All_Shipping").text(response.data.higherPrice_Shipping_All)
+                            $("#Higher_New_Shipping").text(response.data.higherPrice_Shipping_New)
+                            $("#Higher_Used_Shipping").text(response.data.higherPrice_Shipping_Used)
+                            $("#Higher_New").text(response.data.higherPrice_New)
+                            $("#Higher_OpenBox").text(response.data.higherPrice_OpenBox)
+                            $("#Higher_Refurbished").text(response.data.higherPrice_Refurbished)
+                            $("#Higher_Used").text(response.data.higherPrice_Used)
+                            $("#Higher_Parts").text(response.data.higherPrice_Parts)
+                            $("#Higher_New-Other").text(response.data.higherPrice_NewOther)
+                            $("#total").text(response.data.totalCount)
+                            $("#lastScrappedDate").text(response.data.lastScrappedDate);
+                            $("#New-Other").text(response.data.lowerPrice_NewOther);
+                            // Pre-Owned
+                            $("#Pre-Owned").text(response.data.lowerPrice_PreOwned);
+                            $("#Higher_Pre-Owned").text(response.data.higherPrice_PreOwned);
+                            $("#Average_Pre-Owned").text(response.data.priceAverage_PreOwned);
+                            // Brand New
+                            $("#Brand_New").text(response.data.lowerPrice_BrandNew);
+                            $("#Higher_Brand_New").text(response.data.higherPrice_BrandNew);
+                            $("#Average_Brand_New").text(response.data.priceAverage_BrandNew);
+                            //$("#view_source").attr("href", response.data.source)
+                            //$("#view_listing").attr("href", response.data.listingUrl)
+
+                            if (response.data.activeListing !== "" && response.data.activeListing !== null) {
+                                $("#Navigate_to_Listing_parent").show();
+
+                                //$("#Navigate_to_Listing").attr("target", "_blank");
+                                //$("#Navigate_to_Listing").attr("href",response.data.activeListing);
+                            }
+                            $(".loading").css("display", "none");
+                        }
+                    });
+                    GetCondiontionsBYUpc();
+                    GetConditions();
+                }
+            });
+        }
+
+        //GetCondiontionsBYUpc();
+        $(document).ready(function() {
+             //GetCondiontionsBYUpc();
+        });
+
+        $('#myupc').keypress(function(e) {
+            if (e.which == 13) {
+                SearchUpc();
+                return false; //<---- Add this line
+            }
+        });
+
+        function EnlargeImage(id) {
+            var image = $('#zoomimg' + id).attr('src');
+            $("#image_container").attr('src', image)
+            $("#imageModal").modal("show")
+        }
+
+        jQuery(document).on('click', '.Price-select-condition', function(){
+            var CurrentDiv = $(this).closest(".div-item-condition");
+            var itemCondition = CurrentDiv.find(".itemCondition").text();
+            $.ajax({
+                type: "get",
+                url: '/WebScrapping/GetSoldHistoryCondtionsByUPC',
+                data: {
+                    upc: ViewBagUpc
+                },
+                success: function(response) {
+                    $("#ConditionsSoldHistoryDD").empty();
+                    var ConditionsSoldHistoryDD = '<option value="All">All</option>';
+                    for (var i = 0; i < response.length; i++) {
+                        debugger
+                        if(itemCondition == response[i])
+                        {
+                             ConditionsSoldHistoryDD += '<option selected value="' + response[i] + '">' + response[i] + '</option>';
+                        }
+                        else
+                        {
+                             ConditionsSoldHistoryDD += '<option value="' + response[i] + '">' + response[i] + '</option>';
+                        }
+
+                    }
+                    $("#ConditionsSoldHistoryDD").html(ConditionsSoldHistoryDD);
+                    GetSoldData(ViewBagUpc);
+                }
+            });
+        })
+
+        function GetSoldHistoryCondtionsByUPC() {
+
+        }
+
+        function GetSoldData()
+        {
+            var ConditionsSoldHistoryDD = $("#ConditionsSoldHistoryDD :selected").text();
+            $("#GetSoldHistoryDataPartial").empty();
+            $.ajax({
+                type: "post",
+                url: '/WebScrapping/GetSoldHistoryData',
+                data: {
+                    upc: ViewBagUpc,
+                    Condition: ConditionsSoldHistoryDD
+                },
+                success: function(response) {
+
+                    $("#GetSoldHistoryDataPartial").html(response);
+                    $("#GetSoldHistoryDataTable").DataTable({
+                        "searching": false,
+                        "filter": true,
+                        "ordering": false
+                    });
+                }
+            });
+        }
+        function GetSettings()
+        {
+            var id=1;
+            $.ajax({
+                type: "Get",
+                url: '/WebScrapping/GetUserSetting',
+                data:{id:id},
+                success: function(response)
+                {
+
+                    $("#LowerBoundId").val(response.outlierLow);
+                    $("#UpperBoundId").val(response.outlierHign);
+                }
+            });
+        }
+        function DefaultImage(src) {
+            $("#imageModal").modal("hide")
+        }
+
+        function FilterDefault() {
+            if ($("#select1").is(":checked")) {
+                selectedSelect = 1;
+            } else {
+                selectedSelect = 2;
+            }
+            GetFilteredScrappedProducts(selectedSelect)
+        }
+
+        function ClearUpcs() {
+            $("#upcs").val("")
+        }
+        fillHeading();
+        var selectedSelect = 1;
+        var key="All"
+        function GetFilteredScrappedProducts(value) {
+            DropDownCheck(value);
+            var LowerBound = $("#LowerBoundId").val();
+            var UpperBound = $("#UpperBoundId").val();
+            var upc = CurrentUPC
+            var v = startDateGlobal
+            var c3 = endDateGlobal
+            selectedSelect = value;
+            if (selectedSelect == 1) {
+                $("#select1").prop("checked", true);
+                $("#select_scrapped_products2").val("All2");
+            }
+            else {
+                $("#select2").prop("checked", true);
+               $("#select_scrapped_products1").val("All");
+            }
+            fillHeading()
+            $(".loading").css("display", "block");
+            debugger
+            var shouldOuttlierApply = false;
+            var showExcluded = false;
+            if ($('#excluded_check').is(":checked")) {
+                showExcluded = true
+            } else {
+                showExcluded = false
+            }
+            if ($('#outliers').is(":checked")) {
+                shouldOuttlierApply = true
+            } else {
+                shouldOuttlierApply = false
+            }
+
+            if ($("#select1").is(":checked")) {
+                key = $("#select_scrapped_products1").val()
+                selectedSelect = 1;
+            } else {
+                selectedSelect = 2;
+                key = $("#select_scrapped_products2").val()
+            }
+
+            $.ajax({
+                type: "get",
+                url: '/WebScrapping/GetFilteredScrappedProducts?condition=' + key + "&upc=" + upc + "&outliersShouldApply=" + shouldOuttlierApply + "&showExcluded=" + showExcluded + "&selectedSelect=" + selectedSelect + "&scrapingMod=" + CurrentScrappingMod+ "&startDate=" + startDateGlobal + "&endDate=" + endDateGlobal+ "&lowerBound=" + LowerBound + "&upperBound=" + UpperBound+ "&orderPrices=" + OrderPrices,
+                success: function(response) {
+                    //console.log(response)
+                    if (response == "\r\n") {
+                        $("#productsModal").modal("hide")
+                        Swal.fire({
+                            title: 'No records Found',
+                            showClass: {
+                                popup: 'animate__animated animate__fadeInDown'
+                            },
+                            hideClass: {
+                                popup: 'animate__animated animate__fadeOutUp'
+                            }
+                        })
+                        $(".loading").css("display", "none");
+
+                        //GetScrapedData(idGlobal);
+                    }
+                    else
+                    {
+                        //$(".loading").css("display", "none");
+                        //$("#productsModal").modal("show")
+                        //$("#tblProductsListMapping").empty();
+                        $("#tblProductsListMapping").empty();
+                        $("#tblProductsListMapping").html(response);
+
+                        $("#table_partial_products_mapping").DataTable({
+                            dom: 'Bfrtip',
+                            buttons: ['csv'
+                            ],
+                            "paging": false
+                        });
+                        ApplyLockSettings();
+                        $.ajax({
+                            type: "get",
+                            url: '/WebScrapping/CalculateMarketStaticsMinMaxAver?upc=' + upc + "&outliersShouldApply=" + shouldOuttlierApply + "&showExcluded=" + showExcluded + "&condition=" + key + "&selectedSelect" + selectedSelect + "&scrapingMod=" + CurrentScrappingMod + "&startDate=" + startDateGlobal + "&endDate=" + endDateGlobal+ "&lowerBound=" + LowerBound + "&upperBound=" + UpperBound,
+                            success: function(response) {
+                                if (response.data.priceAverage_All == '$0.00' || response.data.lowerPrice_All == '$0.00' || response.data.higherPrice_All == '$0.00' || response.data.higherPrice_All == null)
+                                //{
+                                //$(".all").hide();
+                                //}
+                                //else
+                                //{
+                                //$(".all").show();
+                                //}
+                                {
+                                $(".Outliers").hide();
+                                }
+                                else
+                                {
+                                $(".Outliers").show();
+                                }
+                            if (response.data.priceAverage_New == '$0.00' || response.data.lowerPrice_New == '$0.00' || response.data.higherPrice_New == '$0.00' || response.data.higherPrice_New == null) {
+                                $(".New").hide();
+                            } else {
+                                $(".New").show();
+                            }
+                            if (response.data.priceAverage_OpenBox == '$0.00' || response.data.lowerPrice_OpenBox == '$0.00' || response.data.higherPrice_OpenBox == '$0.00' || response.data.higherPrice_OpenBox == null) {
+                                $(".openbox").hide();
+                            } else {
+                                $(".openbox").show();
+                            }
+                            if (response.data.priceAverage_Refurbished == '$0.00' || response.data.lowerPrice_Refurbished == '$0.00' || response.data.higherPrice_Refurbished == '$0.00'  || response.data.higherPrice_Refurbished == null) {
+                                $(".refurb").hide();
+                            } else {
+                                $(".refurb").show();
+                            }
+                            if (response.data.priceAverage_Used == '$0.00' || response.data.lowerPrice_Used == '$0.00' || response.data.higherPrice_Used == '$0.00' || response.data.higherPrice_Used == null) {
+                                $(".Used").hide();
+                            } else {
+                                $(".Used").show();
+                            }
+                            if (response.data.priceAverage_Parts == '$0.00' || response.data.lowerPrice_Parts == '$0.00' || response.data.higherPrice_Parts == '$0.00' || response.data.higherPrice_Parts == null) {
+                                $(".parts").hide();
+                            } else {
+                                $(".parts").show();
+                            }
+                            if (response.data.priceAverage_NewOther == '$0.00' || response.data.lowerPrice_NewOther == '$0.00' || response.data.higherPrice_NewOther == '$0.00' || response.data.higherPrice_NewOther == null) {
+                                $(".New-Other").hide();
+                            } else {
+                                $(".New-Other").show();
+                            }
+                            if (response.data.priceAverage_BrandNew == '$0.00' || response.data.lowerPrice_BrandNew == '$0.00' || response.data.higherPrice_BrandNew == '$0.00' || response.data.higherPrice_BrandNew == null) {
+                                $(".Brand_New").hide();
+                            } else {
+                                $(".Brand_New").show();
+                            }
+                            if (response.data.priceAverage_PreOwned == '$0.00' || response.data.lowerPrice_PreOwned == '$0.00' || response.data.higherPrice_PreOwned == '$0.00' || response.data.higherPrice_PreOwned == null) {
+                                $(".Pre-Owned").hide();
+                            } else {
+                                $(".Pre-Owned").show();
+                            }
+
+                            $("#Lower_min_All").text(response.data.maxMarketLow);
+                            $("#Higher_max_All").text(response.data.maxMarketHigh);
+                            $("#Average_All").text(response.data.priceAverage_All)
+                            $("#Average_Outliers").text(response.data.priceAverage_All);
+                            $("#Average_All_Shipping").text(response.data.priceAverage_Shipping_All)
+                            $("#Average_New_Shipping").text(response.data.priceAverage_Shipping_New)
+                            $("#Average_Used_Shipping").text(response.data.priceAverage_Shipping_Used)
+                            $("#Average_New").text(response.data.priceAverage_New)
+                            $("#Average_OpenBox").text(response.data.priceAverage_OpenBox)
+                            $("#Average_Refurbished").text(response.data.priceAverage_Refurbished)
+                            $("#Average_Used").text(response.data.priceAverage_Used)
+                            $("#Average_Parts").text(response.data.priceAverage_Parts)
+                            $("#Average_New-Other").text(response.data.priceAverage_NewOther)
+                            //$("#Lower_All").text(response.data.lowerPrice_All)
+                            $("#Lower_Outliers").text(response.data.lowerPrice_All)
+                            $("#Lower_All_Shipping").text(response.data.lowerPrice_Shipping_All)
+                            $("#Lower_New_Shipping").text(response.data.lowerPrice_Shipping_New)
+                            $("#Lower_Used_Shipping").text(response.data.lowerPrice_Shipping_Used)
+                            $("#Lower_New").text(response.data.lowerPrice_New)
+                            $("#Lower_OpenBox").text(response.data.lowerPrice_OpenBox)
+                            $("#Lower_Refurbished").text(response.data.lowerPrice_Refurbished)
+                            $("#Used").text(response.data.lowerPrice_Used)
+                            $("#Lower_Parts").text(response.data.lowerPrice_Parts)
+                            $("#Lower_New-Other").text(response.data.lowerPrice_NewOther)
+                            //$("#Higher_All").text(response.data.higherPrice_All)
+                            $("#Higher_Outliers").text(response.data.higherPrice_All)
+                            $("#Higher_All_Shipping").text(response.data.higherPrice_Shipping_All)
+                            $("#Higher_New_Shipping").text(response.data.higherPrice_Shipping_New)
+                            $("#Higher_Used_Shipping").text(response.data.higherPrice_Shipping_Used)
+                            $("#Higher_New").text(response.data.higherPrice_New)
+                            $("#Higher_OpenBox").text(response.data.higherPrice_OpenBox)
+                            $("#Higher_Refurbished").text(response.data.higherPrice_Refurbished)
+                            $("#Higher_Used").text(response.data.higherPrice_Used)
+                            $("#Higher_Parts").text(response.data.higherPrice_Parts)
+                            $("#Higher_New-Other").text(response.data.higherPrice_NewOther)
+                            $("#total").text(response.data.totalCount)
+                            $("#lastScrappedDate").text(response.data.lastScrappedDate);
+                            $("#New-Other").text(response.data.lowerPrice_NewOther);
+                            // Pre-Owned
+                            $("#Pre-Owned").text(response.data.lowerPrice_PreOwned);
+                            $("#Higher_Pre-Owned").text(response.data.higherPrice_PreOwned);
+                            $("#Average_Pre-Owned").text(response.data.priceAverage_PreOwned);
+                            // Brand New
+                            $("#Brand_New").text(response.data.lowerPrice_BrandNew);
+                            $("#Higher_Brand_New").text(response.data.higherPrice_BrandNew);
+                            $("#Average_Brand_New").text(response.data.priceAverage_BrandNew);
+
+                                //$("#view_source").attr("href", response.data.source)
+                                //$("#view_listing").attr("href", response.data.listingUrl)
+
+                                if (response.data.activeListing !== "" && response.data.activeListing !== null) {
+                                    $("#Navigate_to_Listing_parent").show();
+                                    //$("#Navigate_to_Listing").attr("href", "https://" + response.data.activeListing)
+                                }
+                                $(".loading").css("display", "none");
+
+                            }
+                        });
+                    }
+                }
+            });
+
+        }
+
+        function ApplyOutliers() {
+            var key = $("#select_scrapped_products").val();
+            ApplyLockSettings();
+            if ($('#outliers').is(":checked")) {
+                $("#excluded").show()
+                if (key == "All") {
+                    GetScrapedData(CurrentUPC, true)
+                }
+                else {
+                    GetFilteredScrappedProducts(selectedSelect)
+                }
+            }
+            else {
+                $("#excluded").hide()
+                if (key == "All") {
+                    GetScrapedData(CurrentUPC, false)
+                }
+                else {
+                    GetFilteredScrappedProducts(selectedSelect)
+                }
+            }
+        }
+
+        //GetOrderedScrappedProductsByPrice("ended_recently")
+        function GetOrderedScrappedProductsByPrice(value) {
+
+            GetScrapedData(ViewBagUpc, true, false, value, startDateGlobal, endDateGlobal);
+            ApplyLockSettings();
+        }
+
+        async function GetUrl(value) {
+
+            await $.ajax({
+                type: "Get",
+                url: '/WebScrapping/GetUrl?upc=' + ViewBagUpc + "&scrapingMod=" + CurrentScrappingMod + "&orderPrices=" + value,
+                success: function(response) {
+
+                    if (CurrentScrappingMod == 1) {
+                        $("#view_source").attr("href", response)
+                    } else {
+                        $("#view_listing").attr("href", response)
+                    }
+                }
+            });
+        }
+
+        function ShowExcludedItems() {
+            ApplyOutliers();
+            //if ($('#excluded_check').is(":checked")) {
+            //    GetExcludedItems()
+            //} else {
+            //    GetScrapedData(CurrentUPC, true)
+            //}
+        }
+
+        function toggleSelection() {
+            if ($('#select1').is(":checked")) {
+                $('#select2').attr("checked", false)
+            }
+            if ($('#select2').is(":checked")) {
+                $('#select1').attr("checked", false)
+            }
+        }
+
+        function GetCondiontionsBYUpc() {
+
+            $.ajax({
+                type: "Get",
+                url: '/WebScrapping/GetCondiontionsBYUpc?upc=' + ViewBagUpc + "&scrapingMod=" + CurrentScrappingMod,
+                success: function(response) {
+                    var Cond =sessionStorage.getItem('Select2Lock');
+                    $('#select_scrapped_products2').empty();
+                    $('#select_scrapped_products2').append('<option value="' + "All2" + '">' + "All" + '</option>');
+                    for (var i = 0; i < response.length; i++) {
+                        if(Cond != "All")
+                        {
+
+                            if(Cond == response[i])
+                            {
+                                $("#select2").prop("checked",true);
+                            $("#select1").prop("checked",false);
+                                $('#select_scrapped_products2').append('<option selected value="' + response[i] + '">' + response[i] + '</option>');
+                            }
+                            else
+                            {
+                                $('#select_scrapped_products2').append('<option value="' + response[i] + '">' + response[i] + '</option>');
+                            }
+                        }
+                        else
+                        {
+                            $('#select_scrapped_products2').append('<option value="' + response[i] + '">' + response[i] + '</option>');
+                        }
+
+                    }
+                    //$('#select_scrapped_products2').val(sessionStorage.getItem('SelectDefault2'));
+                }
+            });
+        }
+
+        function GetExcludedItems() {
+            var LowerBound = $("#LowerBoundId").val();
+            var UpperBound = $("#UpperBoundId").val();
+            var shouldOuttlierApply = false;
+            var showExcluded = false;
+            var key = ""
+            if ($('#excluded_check').is(":checked")) {
+                showExcluded = true
+            }
+            else {
+                showExcluded = false
+            }
+            if ($('#outliers').is(":checked")) {
+                shouldOuttlierApply = false
+            }
+            else {
+                shouldOuttlierApply = true
+            }
+            if ($("#select1").is(":checked")) {
+                key = $("#select_scrapped_products1").val()
+                selectedSelect = 1;
+            }
+            else {
+                selectedSelect = 2;
+                key = $("#select_scrapped_products2").val()
+            }
+            $(".loading").css("display", "block");
+            $.ajax({
+                type: "post",
+                url: '/WebScrapping/GetExcludedItems?upc=' + CurrentUPC + "&condition=" + key + "&selectedSelect=" + selectedSelect + "&scrapingMod=" + CurrentScrappingMod + "&startDate=" + startDateGlobal + "&endDate=" + endDateGlobal+ "&lowerBound=" + LowerBound + "&upperBound=" + UpperBound,
+                success: function(response) {
+
+                    if (response == "\r\n") {
+                        $("#productsModal").modal("hide")
+                        Swal.fire({
+                            title: 'No records Found',
+                            showClass: {
+                                popup: 'animate__animated animate__fadeInDown'
+                            },
+                            hideClass: {
+                                popup: 'animate__animated animate__fadeOutUp'
+                            }
+                        })
+                        $(".loading").css("display", "none");
+
+                        //GetScrapedData(idGlobal);
+                    }
+                    else {
+                        //$(".loading").css("display", "none");
+                        //$("#productsModal").modal("show")
+                        //$("#tblProductsListMapping").empty();
+                        $("#tblProductsListMapping").empty();
+                        $("#tblProductsListMapping").html(response);
+
+                        $("#table_partial_products_mapping").DataTable({
+                            dom: 'Bfrtip',
+                            buttons: ['csv'
+                            ],
+                            "paging": false
+                        });
+                    }
+                    $.ajax({
+                        type: "get",
+                        url: '/WebScrapping/CalculateMarketStaticsMinMaxAver?upc=' + CurrentUPC + "&outliersShouldApply=" + shouldOuttlierApply + "&showExcluded=" + showExcluded + "&condition=" + key + "&selectedSelect" + selectedSelect + "&scrapingMod=" + CurrentScrappingMod + "&startDate=" + startDateGlobal + "&endDate=" + endDateGlobal+ "&lowerBound=" + LowerBound + "&upperBound=" + UpperBound,
+                        success: function(response) {
+                            console.log(response)
+
+                            console.log(response)
+                            if (response.data.priceAverage_All == '$0.00' && response.data.lowerPrice_All == '$0.00' && response.data.higherPrice_All == '$0.00')
+                            //{
+                            //    $(".all").hide();
+                            //} else {
+                            //    $(".all").show();
+                            //}
+                                                    {
+                                $(".Outliers").hide();
+                            } else {
+                                $(".Outliers").show();
+                            }
+                            if (response.data.priceAverage_New == '$0.00' || response.data.lowerPrice_New == '$0.00' || response.data.higherPrice_New == '$0.00') {
+                                $(".brandnew").hide();
+                            } else {
+                                $(".brandnew").show();
+                            }
+                            if (response.data.priceAverage_OpenBox == '$0.00' && response.data.lowerPrice_OpenBox == '$0.00' && response.data.higherPrice_OpenBox == '$0.00') {
+                                $(".openbox").hide();
+                            } else {
+                                $(".openbox").show();
+                            }
+                            if (response.data.priceAverage_Refurbished == '$0.00' && response.data.lowerPrice_Refurbished == '$0.00' && response.data.higherPrice_Refurbished == '$0.00') {
+                                $(".refurb").hide();
+                            } else {
+                                $(".refurb").show();
+                            }
+                            if (response.data.priceAverage_Used == '$0.00' || response.data.lowerPrice_Used == '$0.00' || response.data.higherPrice_Used == '$0.00') {
+                                $(".used").hide();
+                            } else {
+                                $(".used").show();
+                            }
+                            if (response.data.priceAverage_Parts == '$0.00' && response.data.lowerPrice_Parts == '$0.00' && response.data.higherPrice_Parts == '$0.00') {
+                                $(".parts").hide();
+                            } else {
+                                $(".parts").show();
+                            }
+                            if (response.data.priceAverage_NewOther == '$0.00' && response.data.lowerPrice_NewOther == '$0.00' && response.data.higherPrice_NewOther == '$0.00') {
+                                $(".newother").hide();
+                            } else {
+                                $(".newother").show();
+                            }
+                            $("#Lower_min_All").text(response.data.maxMarketLow);
+                            $("#Higher_max_All").text(response.data.maxMarketHigh);
+                            $("#Average_All").text(response.data.priceAverage_All)
+                            $("#Average_Outliers").text(response.data.priceAverage_All)
+                            $("#Average_All_Shipping").text(response.data.priceAverage_Shipping_All)
+                            $("#Average_New_Shipping").text(response.data.priceAverage_Shipping_New)
+                            $("#Average_Used_Shipping").text(response.data.priceAverage_Shipping_Used)
+                            $("#Average_New").text(response.data.priceAverage_New)
+                            $("#Average_OpenBox").text(response.data.priceAverage_OpenBox)
+                            $("#Average_Refurbished").text(response.data.priceAverage_Refurbished)
+                            $("#Average_Used").text(response.data.priceAverage_Used)
+                            $("#Average_Parts").text(response.data.priceAverage_Parts)
+                            $("#Average_NewOther").text(response.data.priceAverage_NewOther)
+                            $("#Lower_Outliers").text(response.data.lowerPrice_All)
+                            //$("#Lower_All").text(response.data.lowerPrice_All)
+                            $("#Lower_All_Shipping").text(response.data.lowerPrice_Shipping_All)
+                            $("#Lower_New_Shipping").text(response.data.lowerPrice_Shipping_New)
+                            $("#Lower_Used_Shipping").text(response.data.lowerPrice_Shipping_Used)
+                            $("#Lower_New").text(response.data.lowerPrice_New)
+                            $("#Lower_OpenBox").text(response.data.lowerPrice_OpenBox)
+                            $("#Lower_Refurbished").text(response.data.lowerPrice_Refurbished)
+                            $("#Lower_Used").text(response.data.lowerPrice_Used)
+                            $("#Lower_Parts").text(response.data.lowerPrice_Parts)
+                            $("#Lower_NewOther").text(response.data.lowerPrice_NewOther)
+                            //$("#Higher_All").text(response.data.higherPrice_All)
+                            $("#Higher_Outliers").text(response.data.higherPrice_All)
+                            $("#Higher_All_Shipping").text(response.data.higherPrice_Shipping_All)
+                            $("#Higher_New_Shipping").text(response.data.higherPrice_Shipping_New)
+                            $("#Higher_Used_Shipping").text(response.data.higherPrice_Shipping_Used)
+                            $("#Higher_New").text(response.data.higherPrice_New)
+                            $("#Higher_OpenBox").text(response.data.higherPrice_OpenBox)
+                            $("#Higher_Refurbished").text(response.data.higherPrice_Refurbished)
+                            $("#Higher_Used").text(response.data.higherPrice_Used)
+                            $("#Higher_Parts").text(response.data.higherPrice_Parts)
+                            $("#Higher_NewOther").text(response.data.higherPrice_NewOther)
+                            $("#total").text(response.data.totalCount)
+                            $("#lastScrappedDate").text(response.data.lastScrappedDate)
+                            //$("#view_source").attr("href", response.data.source)
+                            //$("#view_listing").attr("href", response.data.listingUrl)
+
+                            if (response.data.activeListing !== "" && response.data.activeListing !== null) {
+                                $("#Navigate_to_Listing_parent").show();
+                                //$("#Navigate_to_Listing").attr("href", "https://" + response.data.activeListing)
+                            }
+                            $(".loading").css("display", "none");
+                        }
+                    });
+                }
+            });
+        }
+
+        function ClearUpcs() {
+            $("#upcs").val("")
+        }
+    </script>*@
+
+
+

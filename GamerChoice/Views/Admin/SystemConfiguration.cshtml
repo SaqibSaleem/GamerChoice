@@ -1,0 +1,160 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+
+<link href="~/Admin/css/manifest-file.css" rel="stylesheet" />
+
+      
+        <!-- Begin Page Content -->
+        <div class="container-fluid">
+            <div class="breadCrumbs">
+                <a href="/Admin/Index">Home</a> <span> | </span>
+                <a href="/Manifest/UpdateManifest">Settings</a>
+            </div>
+        </div>
+        <div class="container">
+
+            <section>
+                <div class="card shadow mb-4">
+                    <!-- Card Header - Dropdown -->
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Settings</h6>
+
+                    </div>
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        <form method="post">
+                            <div class="container"  style="padding:40px 0 !important">
+                                <div class="row">
+
+                                    <div class="col-md-6 col-sm-12">
+
+                                        <div class="form-group">
+                                            <label for="InvoiceId">Quantity Value:</label>
+                                            <input type="number" class="form-control" id="QuantityRelaxationVaue" value="" placeholder="Enter value">
+                                        </div>
+
+                                    </div>
+                                    <div class="col-md-6 col-sm-12">
+
+                                        <div class="form-group">
+                                            <label for="InvoiceId">Scheduled time:</label>
+                                            <input type="number" class="form-control" max="59" id="Scheduledtime" name="Scheduledtime" value="" placeholder="Enter Minutes">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12 d-block">
+                                        <button type="button" id="btn-Save" onclick="UpdateSettings()"
+                                                class="btn btn-primary pull-right">
+                                            Update
+                                        </button>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </section>
+            <!--                file upload cards-->
+
+
+        </div>
+   
+
+<!-- Logout Modal-->
+<div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                <a class="btn btn-primary" href="login.html">Logout</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+
+<link rel="stylesheet" href="bower_components/sweetalert2/dist/sweetalert2.min.css">
+
+<!-- Include a polyfill for ES6 Promises (optional) for IE11 and Android browser -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/core-js/2.4.1/core.js"></script>
+
+<script>
+ function UpdateSettings()
+{
+     debugger
+     var QuantityRelax = $("#QuantityRelaxationVaue").val();
+     var Scheduledtime = $("#Scheduledtime").val();
+    $.ajax({
+        url: "/Manifest/SaveSettings",
+        type: "Get",
+        data: { quantityRelax: QuantityRelax, Scheduledtime: Scheduledtime },
+        success: function (data) {
+            if (data.status == "success") {
+               
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Successfully Update',
+                        text: 'System Setting updated successfully.'
+                    });
+               
+            }
+        },
+        error: function (data) {
+
+        }
+    })
+}
+</script>
+<script>
+    GetQuantity();
+    function GetQuantity() {
+        debugger
+        $.ajax({
+            url: "/Manifest/GetQuantityValue",
+            type: "GET",
+            success: function (data)
+            {
+                debugger
+                if (data.status == "success") {
+                    $("#QuantityRelaxationVaue").val(data.quantity); 
+                    $("#Scheduledtime").val(data.scheduleTime);
+                   
+                }
+            },
+            error: function (data) {
+
+            }
+        })
+
+    }
+</script>

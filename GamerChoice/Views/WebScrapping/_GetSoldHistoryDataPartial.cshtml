@@ -1,0 +1,39 @@
+﻿@model List<SalesOrderDetails>
+@{
+    if (Model.Count > 0)
+    {
+        foreach (var item1 in ViewBag.QtyBySku)
+        { 
+            <hr />
+            <div class="row">
+                <div class="col-md-4" style="border-left: 1px solid gainsboro;"><h5>Sku</h5><h6>@item1.SKU</h6></div>
+                <div class="col-md-4" style="border-left: 1px solid gainsboro;"><h5>WareHouse Quantity</h5><h5>@item1.WareHouseQty</h5></div>
+                <div class="col-md-4" style="border-left: 1px solid gainsboro;"><h5>Ebay Quantity</h5><h5>@item1.EbayQty</h5></div>
+
+            </div>
+            <hr />
+        }
+
+        <table style="width:100%" class="table table-bordered p-3" cellspacing="0" id="GetSoldHistoryDataTable">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Price</th>
+                    <th>Condition</th>
+                    <th>Sold Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ItemTitle</td>
+                        <td>@item.SalePrice</td>
+                        <td>@item.Condition</td>
+                        <td>@Convert.ToDateTime(item.SaleDate).ToString("MM/dd/yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

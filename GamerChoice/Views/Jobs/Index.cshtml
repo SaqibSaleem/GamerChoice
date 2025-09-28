@@ -1,0 +1,97 @@
+﻿@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="~/assets/css/CustomStyleSheet.css">
+</head>
+<body>
+    <div class="loading" style="display:none">Loading</div>
+    <content class="col-lg-12 col-md-12 col-sm-12 form-group">
+        <h1>
+            Jobs
+        </h1>
+        <hr />
+        <div class="row">
+            <div class="col-md-3">
+                <label>Refresh eBay Stores AccessToken</label>
+                <br />
+                <button class="btn btn-primary" id="btnRefresheBayStoresAccessToken">Execute</button>
+            </div>
+            <div class="col-md-3">
+                <label>Refresh Active Listing</label>
+                <br />
+                <button class="btn btn-primary" id="btnRefreshActiveListing">Execute</button>
+            </div>
+            <div class="col-md-3">
+                <label>Refresh Orders</label>
+                <br />
+                <button class="btn btn-primary" id="btngetOrders">Execute</button>
+            </div>
+            <div class="col-md-3">
+                <label>Update Excess Quantity</label>
+                <br />
+                <button class="btn btn-primary" id="btnUpdateExcessQuantityListedOneBay">Execute</button>
+            </div>
+        </div>
+    </content>
+</body>
+<script>
+
+    $("#btnRefresheBayStoresAccessToken").click(function (){
+        $(".loading").css("display", "block");
+        $.get( "/api/GeneralScripts/GeteBayStoresAccessToken", function(data){
+            $(".loading").css("display", "none");
+            swal.fire({
+                icon: "success",
+                title: '',
+                text: data,
+                type: "success",
+                timer: 10000,
+            });
+        });
+    });
+    
+    $("#btnRefreshActiveListing").click(function (){
+        $(".loading").css("display", "block");
+        $.get( "/api/pricing_db/GetAndInsertEbayActiveListingInDb", function(data){
+            $(".loading").css("display", "none");
+            swal.fire({
+                icon: "success",
+                title: '',
+                text: data,
+                type: "success",
+                timer: 10000,
+            });
+        });
+    });
+    
+    $("#btngetOrders").click(function (){
+        $(".loading").css("display", "block");
+        $.get( "/api/pricing_db/getOrders?pageNumber=0", function(data){
+            $(".loading").css("display", "none");
+            swal.fire({
+                icon: "success",
+                title: '',
+                text: "Orders Refreshed",
+                type: "success",
+                timer: 10000,
+            });
+        });
+    });
+    
+    $("#btnUpdateExcessQuantityListedOneBay").click(function (){
+        $(".loading").css("display", "block");
+        $.get( "/api/GeneralScripts/UpdateExcessQuantityListedOneBay");
+        $(".loading").css("display", "none");
+        swal.fire({
+            icon: "success",
+            title: '',
+            text: "Excess Quantity Listed On eBay is being Updated",
+            type: "success",
+            timer: 10000,
+        });
+    });
+</script>
+</html>

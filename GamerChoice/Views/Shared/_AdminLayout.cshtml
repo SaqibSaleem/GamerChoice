@@ -1,0 +1,1414 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>SB Admin 2 - Dashboard</title>
+    <!-- Custom fonts for this template-->
+    @*<link href="~/Admin/css/all.min.css" rel="stylesheet" type="text/css" />*@
+
+    <link rel="stylesheet" href="~/Admin/css/all.css" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+          rel="stylesheet">
+    @*New Ebay Links*@
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+    @*<link rel="stylesheet" href="~/https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />*@
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+    @*<link rel="stylesheet" href="~/assets/css/style.css">*@
+    @*End Ebay links*@
+    @*<link rel="stylesheet" href="~/Admin/css/Shipment.css" />*@
+    <!-- Custom styles for this template-->
+    <link href="~/Admin/css/sb-admin-2.min.css" rel="stylesheet" />
+
+
+
+    <script src="~/Admin/Js/SweatAlert2.js"></script>
+
+    <script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+    <link rel="stylesheet" href="https://printjs-4de6.kxcdn.com/print.min.css">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
+    
+
+    <style>
+        .notify-counter {
+            position: absolute;
+            transform: scale(.7);
+            transform-origin: top right;
+            right: 0.25rem;
+            margin-top: -0.25rem;
+        }
+
+        .scrollNotification {
+            height: 250px;
+            overflow: scroll;
+        }
+
+        #alertsDropdownFileStatus {
+            height: 1.375rem !important;
+            padding-left: 42px !important;
+            padding-top: 34px;
+            padding-bottom: 9px;
+        }
+
+        #RunTimeProgress {
+            margin-top: 0;
+            margin-bottom: -1rem !important;
+        }
+
+        .navbar-nav .dropdown:hover .dropdown-menu {
+            display: block !important;
+        }
+
+        .breadCrumbs {
+            margin-bottom: 20px;
+            color: #858796;
+            font-size: 17px;
+        }
+
+            .breadCrumbs a {
+                color: #858796;
+                text-decoration: none;
+                font-size: 17px;
+                cursor: pointer;
+            }
+
+            .breadCrumbs span {
+                color: #4e73df;
+            }
+        /* Date Picker*/
+
+    </style>
+
+
+
+</head>
+
+<body id="page-top">
+
+    <!-- /.modal -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" style="border-radius:0px" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="~/Admin/Index">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-laugh-wink"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">LOGO <sup>2</sup></div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item active">
+                <a class="nav-link" asp-page="/Admin/Index">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider">
+
+            <!-- Heading -->
+            <div class="sidebar-heading">
+                Interface
+            </div>
+
+
+            <!-- Nav Item - Pages Collapse Menu -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#ManifestPages"
+                   aria-expanded="true" aria-controls="collapsePages">
+                    <i class="fab fa-mandalorian"></i>
+                    <span>Manifests</span>
+                </a>
+                <div id="ManifestPages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <a class="collapse-item" href="/Manifest/AddManifest">Add Manifest</a>
+                        <a class="collapse-item" href="/Manifest/ManifestIterations">Manifests Iterations</a>
+                        <a class="collapse-item" href="/Manifest/ManifestDB">Manifests DB</a>
+                    </div>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Unshipped/Index">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Sales Processing</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/EbaySales/Index">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Ebay Sales Orders</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/ReadyItemsListing/ReadyItemsListing">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Listing Items</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/inventorysearch/index">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Inventory Search</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/ebaymappingweb">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>eBay Mappings</span>
+                </a>
+            </li>
+            @*///*@
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#BuyingToolPages"
+                   aria-expanded="true" aria-controls="collapsePages">
+                    <i class="fab fa-mandalorian"></i>
+                    <span>Buying Tool</span>
+                </a>
+                <div id="BuyingToolPages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <a class="collapse-item" href="/BuyingTool/Index">Add Files</a>
+                        <a class="collapse-item" href="/BuyingTool/AllBuyingToolResults">Download Files</a>
+
+                    </div>
+                </div>
+            </li>
+            @*///*@
+            <li class="nav-item">
+                <a class="nav-link" href="/Webscrapping/addupcs">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Scrape Sold data</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Shipment">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Buy Labels<span style="color:yellow;font-weight:700"> (<span class="BuyLabelsSpanId">0</span>)</span></span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Shipment/PrintLabelView">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Fulfillment<span style="color:yellow;font-weight:700"> (<span class="FulfillmentSpanId">0</span>)</span></span>
+                </a>
+            </li>
+            @*<li class="nav-item">
+                <a class="nav-link p-0" href="/Shipment/ShipmentBaseOnSKU">
+                <i class="fas fa-fw fa-chart-area"></i>
+                <span>Print Label</span>
+                </a>
+                </li>*@
+            <li class="nav-item">
+                <a class="nav-link" href="/DecreasePrice">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Prices Update</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/Reporting/Index">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Reporting</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/UPCReport/Index">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>UPC Report</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Jobs">
+                    <i class="fas fa-fw fa-chart-area"></i>
+                    <span>Jobs</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#SystemPages"
+                   aria-expanded="true" aria-controls="collapsePages">
+                    <i class="fab fa-mandalorian"></i>
+                    <span>Misc</span>
+                </a>
+                <div id="SystemPages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <a class="collapse-item" href="/Admin/SystemConfiguration">Settings</a>
+                        <a class="collapse-item" href="/Admin/Notifications">Notifications</a>
+
+                    </div>
+                </div>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler (Sidebar) -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+
+            <!--            &lt;!&ndash; Sidebar Message &ndash;&gt;-->
+            <!--            <div class="sidebar-card d-none d-lg-flex">-->
+            <!--                <img class="sidebar-card-illustration mb-2" src="img/undraw_rocket.svg" alt="...">-->
+            <!--                <p class="text-center mb-2"><strong>SB Admin Pro</strong> is packed with premium features, components, and more!</p>-->
+            <!--                <a class="btn btn-success btn-sm" href="https://startbootstrap.com/theme/sb-admin-pro">Upgrade to Pro!</a>-->
+            <!--            </div>-->
+
+        </ul>
+
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+                    <!-- Sidebar Toggle (Topbar) -->
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <!-- Topbar Search -->
+                    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+                        <div class="input-group">
+                            <input type="text" class="form-control bg-light border-0 small" placeholder="Search for..."
+                                   aria-label="Search" aria-describedby="basic-addon2">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="button">
+                                    <i class="fas fa-search fa-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <!-- Topbar Navbar -->
+                    <ul class="navbar-nav ml-auto" style="border-radius:0px;background:transparent;box-shadow:none">
+                        <!-- Nav Item - Search Dropdown (Visible Only XS) -->
+                        <li class="nav-item dropdown no-arrow d-sm-none">
+                            <a class="nav-link dropdown-toggle" href="#" id="searchDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-search fa-fw"></i>
+                            </a>
+                            <!-- Dropdown - Messages -->
+                            <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in"
+                                 aria-labelledby="searchDropdown">
+                                <form class="form-inline mr-auto w-100 navbar-search">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control bg-light border-0 small"
+                                               placeholder="Search for..." aria-label="Search"
+                                               aria-describedby="basic-addon2">
+                                        <div class="input-group-append">
+                                            <button class="btn btn-primary" type="button">
+                                                <i class="fas fa-search fa-sm"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </li>
+
+                        <!-- Nav Item - Alerts -->
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" onmouseover="DeleteNotification()">
+                                <div onclick="NavigateNotifications()">
+                                    <i class="fas fa-bell fa-fw"></i>
+                                </div>
+                                <!-- Counter - Alerts -->
+                                <span class="badge badge-danger badge-counter"></span>
+                            </a>
+                            <!-- Dropdown - Alerts -->
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in NotificationList"
+                                 aria-labelledby="alertsDropdown">
+                            </div>
+                        </li>
+                        @*Manifes File Progress*@
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdownFileStatus" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-download fa-fw"></i>
+
+                                <!-- Counter - Alerts -->
+                                <span class="badge badge-danger notify-counter" id="NotificationCount"></span>
+
+                            </a>
+
+                            <!-- Dropdown - Alerts -->
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                 aria-labelledby="alertsDropdownFileStatus" style="width:32rem !important">
+                                <div class="scrollNotification">
+                                    <div class="text-center py-4 px-4 ManifestFileProgessCardLoad">
+                                        <h6>Nothing to show</h6>
+                                    </div>
+                                    <div id="ManifestProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Upload File Status</h6>
+                                        <div class="manifestprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b>Manifest Progress</b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="progressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+
+                                            <div style="font-size: 1.1em; padding-bottom: 5px; padding-top:5px;text-align:center" id="paragraph">
+                                                <p style="text-align:center">Iterations: (<span id="OutOfIteration"></span>/<span id="TotalIteration"></span>)</p>
+
+                                            </div>
+                                            <div class="progress">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+
+                                        <div class="text-center py-4 px-4 ManifestFileProgessCardLoadCompleted" style="display:none;">
+                                            <h6>Manifest Iteration Completed</h6>
+                                        </div>
+                                    </div>
+                                    @*Order Status Empty String*@
+                                    <div id="EbayFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Download File Status</h6>
+                                        <div class="downloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="downloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progress">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="downloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 downloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>All Orders Download Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    <div id="FetchingEbayFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Fetching Ebay Sales Data</h6>
+                                        <div class="Fetchingprogresscard py-4 px-4" style="display:none; ">
+                                            <h6 style="color:black;text-align:center"><b><span id="spanFetchingProgressHeading">Fetching Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="FetchingprogressBarParagraph" style="text-align:center"></p>
+                                            </div>
+                                            <div class="progress Fetching">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="FetchingprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 FetchingProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Fetching Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Not Started Orders*@
+                                    <div id="NSEbayFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Download File Status</h6>
+                                        <div class="NSdownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanNSProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="NSdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressNS">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="NSdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 NSdownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Not Started Orders Download Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Fulfilled Orders*@
+                                    <div id="FFEbayFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Download File Status</h6>
+                                        <div class="FFdownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanFFProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="FFdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressFF">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="FFdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 FFdownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Fullfilled Orders Download Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Ebay All Items Listing*@
+                                    <div id="ActiveListingProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Active Listing Status</h6>
+                                        <div class="ActiveListingProgressCard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="ActiveListingProgressHeading">Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="FFdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="ActiveListingProgress">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="ActiveListingdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 ActiveListingDownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Active listing completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*EbaySaleOrder Details*@
+                                    <div id="EbaySaleOrderDetailsFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Download File Status</h6>
+                                        <div class="SaleOrderDetailsdownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanSaleOrderDetailsProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="SaleOrderDetailsdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressSaleOrderDetails">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="SaleOrderDetailsdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 SaleOrderDetailsdownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>eBay Sale Orders Details Download Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Excel File Download Details*@
+                                    <div id="ReportExcelFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Download File Status</h6>
+                                        <div class="excelreportdownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanExcelReporDetailsProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="SaleOrderDetailsdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressSaleOrderDetails">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="excelreportdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 excelreportDetailsdownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Excel File Download Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Buying Tool Excel File Download Details*@
+                                    <div id="BuyingToolExcelFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Download File Status</h6>
+                                        <div class="buyexcelreportdownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="buyspanExcelReporDetailsProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="SaleOrderDetailsdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressSaleOrderDetails">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="buyexcelreportdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 buyexcelreportDetailsdownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>B Excel File Download Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Ebay Listed Items Prices Updated*@
+                                    <div id="ULIPProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Active Listing Status</h6>
+                                        <div class="ULIPProgressCard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="AULIPProgressHeading">Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="FFdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="ULIPProgress">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="ULIPdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 ULIPDownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Prices Update of listing items Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Ebay Update Mapping Items Details*@
+                                    <div id="MappingFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Update Items Status</h6>
+                                        <div class="Mappingprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanMappingProgressHeading">Download Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="MappingdownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressMapping">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="MappingdownloadprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 MappingdownloadProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>eBay Items Updatation Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Shipping Label*@
+                                    <div id="LabelFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Label Purchase Status</h6>
+                                        <div class="Labeldownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="spanLabelProgressHeading">Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="LabeldownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="progressLabel">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="LabelprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 LabelProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Label Progress Complete</strong></h6>
+                                        </div>
+                                    </div>
+                                    @*Print Manifest Label*@
+                                    <div id="ManifestLabelFileProgressHandler" style="display:none">
+                                        <h6 class='dropdown-header'>Manifest Status</h6>
+                                        <div class="ManifestLabeldownloadprogresscard py-4 px-4" style="display:none; ">
+
+                                            <h6 style="color:black;text-align:center"><b><span id="ManifestspanLabelProgressHeading">Progress</span></b></h6>
+                                            <div id="result" style="font-size: 1.1em; ">
+                                                <p id="ManifestLabeldownloadprogressBarParagraph" style="text-align:center"></p>
+
+                                            </div>
+                                            <div class="ManifestprogressLabel">
+                                                <div class="progress-bar progress-bar-striped progress-bar-animated" id="ManifestLabelprogressbarResult" style="width:0%; text-align:center; ">0%</div>
+                                            </div>
+                                            <br />
+                                        </div>
+                                        <div class="text-center py-4 px-4 ManifestLabelProgessCardLoadCompleted" style="display:none;">
+                                            <h6><strong>Manifest Printing Completed</strong></h6>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <p id="MappingRunTimeProgress" style="display:none">Completed: <span id="MappingRuntimeProgressSpan"></span></p>
+
+                            <p id="MappingdownloadRunTimeProgress" style="display:none">Completed: <span id="MappingdownloadRuntimeProgressSpan"></span></p>
+                        </li>
+                        <!-- Nav Item - Messages -->
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <!-- Nav Item - User Information -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Admin</span>
+                                <img class="img-profile rounded-circle"
+                                     src="/Admin/Images/svg-images/undraw_profile.svg">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                 aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Settings
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Activity Log
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+
+                    </ul>
+
+                </nav>
+                <!-- End of Topbar -->
+                @RenderBody()
+                <!-- /.container-fluid -->
+            </div>
+            <!-- End of Main Content -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto" style="padding:0 0 !important">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Your Website @Convert.ToDateTime(DateTime.Now).ToString("yyyy")</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        <!-- End of Content Wrapper -->
+        <!-- Scroll to Top Button-->
+        <a class="scroll-to-top rounded" href="#page-top">
+            <i class="fas fa-angle-up"></i>
+        </a>
+        <!-- Logout Modal-->
+        <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                        <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                        @if (User.IsInRole("admin") && User.Identity.IsAuthenticated)
+                        {
+                            <form method="post" asp-area="Identity" asp-page="/Account/Logout">
+                                <input type="submit" value="Logout" class="btn btn-primary" />
+                            </form>
+                        }
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @RenderSection("Scripts", required: false)
+
+    @*<script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>*@
+
+    <script>
+
+        $(document).ready(function () {
+
+            $.ajax({
+                url: "/EbaySales/GetNotification",
+                type: "GET",
+                success: function (data) {
+                    $("#NotificationCount").text(data.notify);
+                },
+                error: function (data) {
+                }
+            })
+
+            $(".dropdown").hover(function () {
+                var dropdownMenu = $(this).children(".dropdown-menu");
+                if (dropdownMenu.is(":visible")) {
+                    dropdownMenu.parent().toggleClass("open");
+                }
+            });
+            GetTotalCountsForShipmnetFromAdmin();
+        });
+
+        function GetTotalCountsForShipmnetFromAdmin(){
+            
+            $.ajax({
+                url: "/Shipment/TotalCounts",
+                type: "GET",
+                success: function (data) {
+
+                    $(".BuyLabelsSpanId").text(data.unBuyedCount);
+                    $(".FulfillmentSpanId").text(data.buyedCount);
+                },
+                error: function (data) {
+                }
+            })
+        }
+    </script>
+    <script>
+
+        GetNotification();
+        function GetNotification() {
+            $.ajax({
+                url: "/Manifest/GetNotifications",
+                type: "GET",
+                success: function (data) {
+
+                    if (data.status == "success") {
+                        $("#alertsDropdown span").empty();
+                        $("#alertsDropdown span").text(data.list.length);
+                        $(".NotificationList").empty();
+                        $(".NotificationList").append($("<h6 class='dropdown-header''>Alerts Center</h6 >"));
+                        for (var i = 0; i < data.list.length; i++) {
+                            var asid = data.list[i];
+                            var strToDate = new Date(asid.notificationDate);
+                            $(".NotificationList").append($(`
+                                                                                    <a class="dropdown-item d-flex align-items-center" href="/Admin/Notifications">
+                                                                                        <div class="mr-3">
+                                                                                            <div class="icon-circle bg-primary">
+                                                                                                <i class="fas fa-file-alt text-white"></i>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div>
+
+                                                                                        <span class="font-weight-bold">`+ asid.detail + `!</span>
+                                                                                         <p class="small text-gray-500">`+ strToDate.getDate() + `-` + strToDate.getMonth() + `-` + strToDate.getFullYear() + `</p>
+                                                                                        </div>
+                                                                                      </a>
+                                                                                `))
+
+                        }
+                        if (data.list.length == 0) {
+                            $(".NotificationList").append($(`
+                                                                                    <a class="dropdown-item d-flex align-items-center" href="#">
+                                                                                        <div class="mr-3">
+                                                                                            <div class="icon-circle bg-primary">
+                                                                                                <i class="fas fa-file-alt text-white"></i>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div>
+
+                                                                                        <span class="font-weight-bold">No Notification Found</span>
+                                                                                        </div>
+                                                                                      </a>
+                                                                                `))
+                        }
+
+                    }
+                },
+                error: function (data) {
+
+                }
+            })
+        }
+        function DeleteNotification() {
+
+            $.ajax({
+                url: "/Manifest/DeleteNotification",
+                type: "Get",
+
+                success: function (data) {
+                    if (data.status == "success") {
+
+                    }
+                },
+                error: function (data) {
+
+                }
+            })
+        }
+        function NavigateNotifications() {
+            location.href = '/Admin/Notifications'
+        }
+
+    </script>
+
+    <link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+    <link href="~/Admin/datatables/buttons.dataTables.min.css" rel="stylesheet" />
+
+    <script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/Admin/datatables/datatables-demo.js"></script>
+
+    <script src="~/Admin/datatables/dataTables.buttons.min.js"></script>
+    <script src="~/Admin/datatables/buttons.html5.min.js"></script>
+
+    <script src="~/Admin/Js/bootstrap/bootstrap.min.js"></script>
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        $(function () {
+            $("#RunTimeProgress").css("display", "none");
+
+            var MultipleConnectionCheck = 0;
+            var NotifyCounter = 0;
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chathub")
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+            //console.log(connection);
+            connection.start().then(function () {
+                console.log('Connection established!');
+            }).catch(function (err) {
+                return console.error(err.toString());
+            });
+            connection.on("AddProgress", function (progressMessage, ProgressPercnet, TotalIteration, CompletedIteration) {
+                NotifyCounter += 1;
+                $("#ManifestProgressHandler").css("display", "block");
+                $(".manifestprogresscard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+
+                $("#progressbarResult").css("width", "" + ProgressPercnet + "%");
+                $("#progressbarResult").html(ProgressPercnet);
+
+                $("#TotalIteration").text(TotalIteration);
+                $("#OutOfIteration").text(CompletedIteration);
+
+                var message = progressMessage + ":" + ProgressPercnet + "%";
+                $('#progressBarParagraph').text(message);
+            });
+            connection.on("TotalIteration", function (TotalIteration) {
+                $("#TotalIteration").text(TotalIteration)
+            });
+            connection.on("OutofIteration", function (outofIteration, TotalIteration) {
+                $("#OutOfIteration").text(outofIteration);
+
+                if (outofIteration == TotalIteration) {
+
+                    GetNotification();
+                    $('.ManifestIterationdatatable').DataTable().clear().destroy();
+
+
+                    $(".manifestprogresscard").css("display", "none");
+                    $(".ManifestFileProgessCardLoadCompleted").css("display", "block");
+                    $("#RunTimeProgress").css("display", "none");
+
+                    NotifyCounter -= 1;
+                    $("#NotificationCount").text(NotifyCounter);
+                    GetManifestIterationList();
+                }
+            });
+
+            connection.on("notify", function (notifyData) {
+                
+                $("#NotificationCount").text(notifyData);
+            });
+
+            connection.on("AddProgressEbaySales", function (percentage, OrderStatus) {
+                if (OrderStatus == "") {
+
+                    $("#EbayFileProgressHandler").css("display", "block");
+                    $(".downloadprogresscard").css("display", "block");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    //$("#paragraph").css("display", "none");
+
+                    $("#downloadprogressbarResult").css("width", "" + percentage + "%");
+                    $("#downloadprogressbarResult").html(percentage + "%");
+
+                    //$(".ebaySalesProgressHeader").text("Download File Status");
+                    $("#spanProgressHeading").text("Download Progress");
+
+                    //$("#RunTimeProgress").css("display", "block");
+                    //$("#RuntimeProgressSpan").text("" + percentage + "%");
+                }
+                if (OrderStatus == "0") {
+
+                    $("#NSEbayFileProgressHandler").css("display", "block");
+                    $(".NSdownloadprogresscard").css("display", "block");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    $("#NSdownloadprogressbarResult").css("width", "" + percentage + "%");
+                    $("#NSdownloadprogressbarResult").html(percentage + "%");
+
+                    $(".NSebaySalesProgressHeader").text("Download File Status");
+                    $("#spanNSProgressHeading").text("Download Not Started Orders Progress");
+                }
+                if (OrderStatus == "1") {
+                    MultipleConnectionCheck = 1;
+
+
+                    $("#FFEbayFileProgressHandler").css("display", "block");
+                    $(".FFdownloadprogresscard").css("display", "block");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    //$("#paragraph").css("display", "none");
+
+                    $("#FFdownloadprogressbarResult").css("width", "" + percentage + "%");
+                    $("#FFdownloadprogressbarResult").html(percentage + "%");
+
+                    $(".FFebaySalesProgressHeader").text("Download File Status");
+                    $("#spanFFProgressHeading").text("Download Fulfilled Orders Progress");
+
+                    //$("#RunTimeProgress").css("display", "block");
+                    //$("#RuntimeProgressSpan").text("" + percentage + "%")
+                }
+                //var message = progressMessage + ":" + ProgressPercnet + "%";
+                //$('#progressBarParagraph').text(message);
+            });
+            connection.on("CompleteEbaySalesDownload", function (CompletedPercentage, OrderStatus) {
+
+                if (OrderStatus == "") {
+                    if (CompletedPercentage == "100") {
+
+                        GetNotification();
+                        $(".downloadProgessCardLoadCompleted").css("display", "block");
+                        $(".downloadprogresscard").css("display", "none");
+                        $(".ManifestFileProgessCardLoad").css("display", "none");
+                        $(".progress").css("display", "none");
+                        $("#downloadprogressbarResult").css("display", "none");
+                        $("#spanProgressHeading").text("Download Completed");
+
+                    }
+                }
+                if (OrderStatus == "0") {
+                    if (CompletedPercentage == "100") {
+
+                        GetNotification();
+                        $(".NSdownloadProgessCardLoadCompleted").css("display", "block");
+                        $(".NSdownloadprogresscard").css("display", "none");
+                        $(".ManifestFileProgessCardLoad").css("display", "none");
+                        $(".progressNS").css("display", "none");
+                        $("#NSdownloadprogressbarResult").css("display", "none");
+                        $("#spanNSProgressHeading").text("Download Completed");
+
+
+                    }
+                }
+                if (OrderStatus == "1") {
+                    if (CompletedPercentage == "100") {
+
+                        GetNotification();
+                        $(".FFdownloadProgessCardLoadCompleted").css("display", "block");
+                        $(".FFdownloadprogresscard").css("display", "none");
+                        $(".ManifestFileProgessCardLoad").css("display", "none");
+                        $(".progressFF").css("display", "none");
+                        $("#FFdownloadprogressbarResult").css("display", "none");
+                        $("#spanFFProgressHeading").text("Download Completed");
+
+
+                    }
+                }
+
+            });
+
+            //Fetching Ebay Sales Order
+            connection.on("FetchingProgressEbaySales", function (percentage) {
+
+                NotifyCounter += 1;
+
+                $("#FetchingEbayFileProgressHandler").css("display", "block");
+                $(".Fetchingprogresscard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                //$("#paragraph").css("display", "none");
+
+                $("#FetchingprogressbarResult").css("width", "" + percentage + "%");
+                $("#FetchingprogressbarResult").html(percentage + "%");
+
+                $(".ebaySalesProgressHeader").text("Fething File Status");
+                $("#spanFetchingProgressHeading").text("Fething Progress");
+            });
+            connection.on("CompleteEbaySalesFetching", function (CompletedPercentage) {
+                if (CompletedPercentage == "100") {
+                    GetNotification();
+                    $(".FetchingProgessCardLoadCompleted").css("display", "block");
+                    $(".Fetchingprogresscard").css("display", "none");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    $(".Fetching").css("display", "none");
+                    $("#FetchingprogressbarResult").css("display", "none");
+                }
+            });
+
+            //ListAllItemOnEbay
+            connection.on("ListAllItemOnEbayStarted", function (percentage, StoreName) {
+                $("#ActiveListingProgressHandler").css("display", "block");
+                $(".ActiveListingProgressCard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                $("#ActiveListingdownloadprogressbarResult").css("width", "" + percentage + "%");
+                $("#ActiveListingdownloadprogressbarResult").html(percentage + "%");
+                $("#ActiveListingProgressHeading").text(StoreName + " Listing Progress");
+            });
+
+            connection.on("ListAllItemOnEbayCompleted", function (CompletedPercentage, StoreName) {
+                if (CompletedPercentage == "100") {
+                    GetNotification();
+                    $(".downloadprogresscard").css("display", "none");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    $(".ActiveListingProgress").css("display", "none");
+                    $("#ActiveListingdownloadprogressbarResult").css("display", "none");
+                    $("#ActiveListingProgressHeading").text(StoreName + " Active Listing completed");
+                }
+            });
+
+             //ListItemOnEbay
+            connection.on("ListItemOnEbayStarted", function (percentage, StoreName) {
+                $("#ActiveListingProgressHandler").css("display", "block");
+                $(".ActiveListingProgressCard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                $("#ActiveListingdownloadprogressbarResult").css("width", "" + percentage + "%");
+                $("#ActiveListingdownloadprogressbarResult").html(percentage + "%");
+                $("#ActiveListingProgressHeading").text(StoreName + " Listing Progress");
+            });
+
+            connection.on("ListItemOnEbayCompleted", function (CompletedPercentage, StoreName) {
+                if (CompletedPercentage == "100") {
+                    GetNotification();
+                    $(".downloadprogresscard").css("display", "none");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    $(".ActiveListingProgress").css("display", "none");
+                    $("#ActiveListingdownloadprogressbarResult").css("display", "none");
+                    $("#ActiveListingProgressHeading").text(StoreName + " Active Listing completed");
+                }
+            });
+
+            //Fetching Ebay Sales Order Details
+            connection.on("AddProgressEbaySalesOrderDetails", function (percentage) {
+
+                $("#EbaySaleOrderDetailsFileProgressHandler").css("display", "block");
+                $(".SaleOrderDetailsdownloadprogresscard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                //$("#paragraph").css("display", "none");
+
+                $("#SaleOrderDetailsdownloadprogressbarResult").css("width", "" + percentage + "%");
+                $("#SaleOrderDetailsdownloadprogressbarResult").html(percentage + "%");
+
+                //$(".ebaySalesProgressHeader").text("Download File Status");
+                $("#spanSaleOrderDetailsProgressHeading").text("Download Progress");
+                //var message = progressMessage + ":" + ProgressPercnet + "%";
+                //$('#progressBarParagraph').text(message);
+            });
+            connection.on("CompleteEbaySalesOrderDetailsDownload", function (CompletedPercentage) {
+
+                if (CompletedPercentage == "100") {
+
+                    GetNotification();
+                    $(".SaleOrderDetailsdownloadProgessCardLoadCompleted").css("display", "block");
+                    $(".SaleOrderDetailsdownloadprogresscard").css("display", "none");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    $(".progressSaleOrderDetails").css("display", "none");
+                    $("#SaleOrderDetailsdownloadprogressbarResult").css("display", "none");
+                    $("#spanSaleOrderDetailsProgressHeading").text("Download Completed");
+
+
+                }
+            });
+
+            //ListAllItemOnEbay
+            connection.on("UpdateListedItemsPrice", function (percentage) {
+
+                $("#ULIPProgressHandler").css("display", "block");
+                $(".ULIPProgressCard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                //$("#paragraph").css("display", "none");
+
+                $("#ULIPdownloadprogressbarResult").css("width", "" + percentage + "%");
+                $("#ULIPdownloadprogressbarResult").html(percentage + "%");
+
+                //$(".ebaySalesProgressHeader").text("Download File Status");
+                $("#spanULIPProgressHeading").text("Update Prices of Listing Item Progress");
+
+                //$("#RunTimeProgress").css("display", "block");
+                //$("#RuntimeProgressSpan").text("" + percentage + "%");
+
+                //var message = progressMessage + ":" + ProgressPercnet + "%";
+                //$('#progressBarParagraph').text(message);
+            });
+            connection.on("ListedItemsPriceUpdateCompleted", function (CompletedPercentage) {
+
+                if (CompletedPercentage == "100") {
+
+                    GetNotification();
+                    //$(".ActiveListingDownloadProgessCardLoadCompleted").css("display", "block");
+                    $(".ULIPProgressCard").css("display", "none");
+                    $(".ULIPDownloadProgessCardLoadCompleted").css("display", "block");
+                    //$(".ManifestFileProgessCardLoad").css("display", "none");
+                    //$(".ULIPProgress").css("display", "none");
+                    //$(".ULIPProgressCard").css("display", "none");
+                    //$("#ULIPdownloadprogressbarResult").css("display", "none");
+                    //$("#ULIPDownloadProgessCardLoadCompleted").css("display", "block");
+                    //$("ULIPProgressHeading").text("Update Prices Progress completed");
+
+                }
+            });
+
+            //Fetching Ebay Sales Order Details
+            connection.on("UpdateEbayMapping", function (percentage) {
+
+                $("#MappingFileProgressHandler").css("display", "block");
+                $(".Mappingprogresscard").css("display", "block");
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                //$("#paragraph").css("display", "none");
+
+                $("#MappingdownloadprogressbarResult").css("width", "" + percentage + "%");
+                $("#MappingdownloadprogressbarResult").html(percentage + "%");
+
+                //$(".ebaySalesProgressHeader").text("Download File Status");
+                $("#spanMappingProgressHeading").text("Download Progress");
+                //var message = progressMessage + ":" + ProgressPercnet + "%";
+                //$('#progressBarParagraph').text(message);
+            });
+            connection.on("UpdateEbayMappingCompleted", function (CompletedPercentage) {
+
+                if (CompletedPercentage == "100") {
+
+                    GetNotification();
+                    $(".MappingdownloadProgessCardLoadCompleted").css("display", "block");
+                    $(".Mappingdownloadprogresscard").css("display", "none");
+                    $(".ManifestFileProgessCardLoad").css("display", "none");
+                    $(".progressMapping").css("display", "none");
+                    $("#MappingdownloadprogressbarResult").css("display", "none");
+                    $("#spanMappingProgressHeading").text("Download Completed");
+
+
+                }
+            });
+
+            // Show Notifications
+            connection.on("GeneralNotofocations", function () {
+                GetNotification();
+            });
+
+            //Print Label For Shipment
+            //connection.on("PrintShipmentLabel", function (percentage) {
+            //    
+            //    $(".PSLProgressCard").css("display", "block");
+            //    $(".ManifestFileProgessCardLoad").css("display", "none");
+            //     $("#PSLProgressHandler").css("display", "block");
+            //    $("#PSLdownloadprogressbarResult").css("width", "" + percentage + "%");
+            //    $("#PSLdownloadprogressbarResult").html(percentage + "%");
+            //    $("#spanPSLProgressHeading").text("Label Printing In Progress");
+            //});
+
+            //connection.on("PrintShipmentLabelCompleted", function (CompletedPercentage, RootPath) {
+            //    
+            //    if (CompletedPercentage == "100") {
+            //        GetNotification();
+            //        $(".PSLProgressCard").css("display", "none");
+            //        $(".PSLDownloadProgessCardLoadCompleted").css("display", "block");
+            //        $(".PSLdownloadprogressbarResult").css("display", "none");
+            //        $(".PSLFileProgessCardLoad").css("display", "none");
+            //        $(".progressPSL").css("display", "none");
+            //        $("#PSLdownloadprogressbarResult").css("display", "none");
+            //        $("#spanPSLProgressHeading").text("Download Completed");
+            //        GetTotalCountsForShipmnetFromAdmin();
+            //        window.open(RootPath, "_blank");
+            //    }
+            //});
+            // Print Manifest
+            connection.on("PrintManifestCompleted", function (RootPath) 
+            {
+                debugger
+               //printJS(RootPath);
+                //GetTotalCountsForShipmnetFromAdmin();
+                window.open(RootPath, "_blank");
+            });
+            // Test
+            
+             // Print Bulk
+            connection.on("PrintBulkkCompleted", function (RootPath) {
+                //GetTotalCountsForShipmnetFromAdmin();
+                window.open(RootPath, "_blank");
+            });
+
+            // Print Label Progress bar
+            connection.on("BuyShippingLabel", function (percentage) {
+                
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                $("#LabelFileProgressHandler").css("display", "block");
+                $(".Labeldownloadprogresscard").css("display", "block");
+                //$("#paragraph").css("display", "none");
+                $("#LabelprogressbarResult").css("width", "" + percentage + "%");
+                $("#LabelprogressbarResult").html(percentage + "%");
+                //$(".ebaySalesProgressHeader").text("Download File Status");
+                //$("#spanSaleOrderDetailsProgressHeading").text("Download Progress");
+            });
+             connection.on("BuyShippingLabelCompleted", function (CompletedPercentage) {
+                
+                if (CompletedPercentage == "100") {
+                    GetNotification();
+                   $(".ManifestFileProgessCardLoad").css("display", "none");
+                   $("#LabelFileProgressHandler").css("display", "block");
+                   $(".Labeldownloadprogresscard").css("display", "none");
+                   //$("#paragraph").css("display", "none");
+                   $("#LabelprogressbarResult").css("display", "none");
+                   $("#spanLabelProgressHeading").css("display", "none");
+                   $(".LabelProgessCardLoadCompleted").css("display","block");
+                   //$("#LabelprogressbarResult").html(percentage + "%");
+                   GetTotalCountsForShipmnetFromAdmin();
+                   swal.fire({
+                       icon: "success",
+                       title: '',
+                       text: "Labels are purchased Successfully",
+                       type: "success",
+                       timer: 3000,
+                   });
+                   //window.open(RootPath, "_blank");
+                }
+            });
+            // Manifest Print Progress
+            connection.on("PrintManifestLabel", function (percentage) {
+                
+                $(".ManifestFileProgessCardLoad").css("display", "none");
+                $("#ManifestLabelFileProgressHandler").css("display", "block");
+                $(".ManifestLabeldownloadprogresscard").css("display", "block");
+                //$("#paragraph").css("display", "none");
+                $("#ManifestLabelprogressbarResult").css("width", "" + percentage + "%");
+                $("#ManifestLabelprogressbarResult").html(percentage + "%");
+                //$(".ebaySalesProgressHeader").text("Download File Status");
+                //$("#spanSaleOrderDetailsProgressHeading").text("Download Progress");
+            });
+             connection.on("PrintManifestLabelCompleted", function (CompletedPercentage) {
+                
+                if (CompletedPercentage == "100") {
+                    GetNotification();
+                   $(".ManifestFileProgessCardLoad").css("display", "none");
+                   $("#ManifestLabelFileProgressHandler").css("display", "block");
+                   $(".ManifestLabeldownloadprogresscard").css("display", "none");
+                   //$("#paragraph").css("display", "none");
+                   $("#ManifestLabelprogressbarResult").css("display", "none");
+                   $("#ManifestspanLabelProgressHeading").css("display", "none");
+                   $(".ManifestLabelProgessCardLoadCompleted").css("display","block");
+                   //$("#LabelprogressbarResult").html(percentage + "%");
+                   GetTotalCountsForShipmnetFromAdmin();
+                   swal.fire({
+                       icon: "success",
+                       title: '',
+                       text: "Manifest Printed",
+                       type: "success",
+                       timer: 3000,
+                   });
+                   //window.open(RootPath, "_blank");
+                }
+            });
+            
+    //Download Reporting Excel File
+    connection.on("AddProgressReportExcelDown", function (percentage) {
+
+        $("#ReportExcelFileProgressHandler").css("display", "block");
+        $(".excelreportdownloadprogresscard").css("display", "block");
+        $(".ManifestFileProgessCardLoad").css("display", "none");
+
+
+        $("#excelreportdownloadprogressbarResult").css("width", "" + percentage + "%");
+        $("#excelreportdownloadprogressbarResult").html(percentage + "%");
+
+
+        $("#spanExcelReporDetailsProgressHeading").text("Download Progress");
+
+    });
+    connection.on("CompleteReportExcelDownload", function (CompletedPercentage) {
+
+        if (CompletedPercentage == "100") {
+            
+            GetNotification();
+            $(".excelreportDetailsdownloadProgessCardLoadCompleted").css("display", "block");
+            $(".excelreportdownloadprogresscard").css("display", "none");
+            $(".ManifestFileProgessCardLoad").css("display", "none");
+            $(".progressSaleOrderDetails").css("display", "none");
+            $("#excelreportdownloadprogressbarResult").css("display", "none");
+            $("#spanExcelReporDetailsProgressHeading").text("Download Completed");
+
+
+        }
+    });
+
+    ///redirecting excel download
+    connection.on("DownloadExcelFileReport", function (RootPath) {
+        //GetTotalCountsForShipmnetFromAdmin();
+        
+        window.open(RootPath, "_blank");
+    });
+
+    ///buying Tool Excel Download
+
+    connection.on("AddProgressBuyingToolExcelDown", function (percentage) {
+
+        $("#BuyingToolExcelFileProgressHandler").css("display", "block");
+        $(".buyexcelreportdownloadprogresscard").css("display", "block");
+        $(".ManifestFileProgessCardLoad").css("display", "none");
+
+
+        $("#buyexcelreportdownloadprogressbarResult").css("width", "" + percentage + "%");
+        $("#buyexcelreportdownloadprogressbarResult").html(percentage + "%");
+
+
+        $("#buyspanExcelReporDetailsProgressHeading").text("Download Progress");
+
+    });
+    connection.on("CompleteReportBuyingToolDownload", function (CompletedPercentage) {
+
+        if (CompletedPercentage == "100") {
+            
+            GetNotification();
+            $(".buyexcelreportDetailsdownloadProgessCardLoadCompleted").css("display", "block");
+            $(".buyexcelreportdownloadprogresscard").css("display", "none");
+            $(".ManifestFileProgessCardLoad").css("display", "none");
+            $(".progressSaleOrderDetails").css("display", "none");
+            $("#buyexcelreportdownloadprogressbarResult").css("display", "none");
+            $("#buyspanExcelReporDetailsProgressHeading").text("Download Completed");
+
+
+        }
+    });
+
+
+    connection.on("DownloadExcelFileBuyingTool", function (RootPath) {
+        //GetTotalCountsForShipmnetFromAdmin();
+        
+        window.open(RootPath, "_blank");
+    });
+
+    ////
+    connection.on("AddProgressBuyingToolExcelDown1", function (percentage, id) {
+
+        $("#BuyingToolExcelFileProgressHandler-" + id).css("display", "block");
+        $(".buyexcelreportdownloadprogresscard-" + id).css("display", "block");
+        $(".ManifestFileProgessCardLoad").css("display", "none");
+
+
+        $("#buyexcelreportdownloadprogressbarResult-" + id).css("width", "" + percentage + "%");
+        $("#buyexcelreportdownloadprogressbarResult-" + id).html(percentage + "%");
+
+
+        //$("#buyspanExcelReporDetailsProgressHeading-" + id).text("Processing Progress");
+
+        $("#hidenotstar-" + id).hide();
+
+ 
+    });
+    connection.on("CompleteReportBuyingToolDownload1", function (CompletedPercentage, id) {
+ 
+        
+        console.log(CompletedPercentage);
+        if (CompletedPercentage == "100") {
+            
+            GetNotification();
+            $(".buyexcelreportDetailsdownloadProgessCardLoadCompleted-" + id).css("display", "block");
+            $(".buyexcelreportdownloadprogresscard-" + id).css("display", "none");
+            $(".ManifestFileProgessCardLoad").css("display", "none");
+            $(".progressSaleOrderDetails-"+id).css("display", "none");
+            $("#buyexcelreportdownloadprogressbarResult-" + id).css("display", "none");
+            //$("#buyspanExcelReporDetailsProgressHeading-" + id).text("File Processing Completed");
+            //toastr.options = {
+            //    "debug": false,
+            //    "positionClass": "toast-bottom-full-width",
+            //    "onclick": null,
+            //    "fadeIn": 300,
+            //    "fadeOut": 1000,
+            //    "timeOut": 5000,
+            //    "extendedTimeOut": 1000
+            //}
+            toastr.success('One Excel File Prcessing Completed')
+            //window.location.href("/BuyingTool/AllBuyingToolResults");
+             location.reload();
+            $(".exceldownload-"+id).attr("disabled", false);
+
+
+        }
+        else if(CompletedPercentage == "0"){
+            location.reload();
+        }
+        else if(CompletedPercentage == "98"){
+            location.reload();
+        }
+        else{
+            location.reload();
+        }
+    });
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,59 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="mt-5">
+        <div class="breadCrumbs">
+            <a href="/Admin/Index">Home</a> <span> | </span>
+            <a href="/BuyingTool/Index">Buying Tool</a>
+        </div>
+    </div>
+    @*///*@
+    <div class="container">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Select Type</h6>
+            </div>
+            <div class="card-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="card bg-secondary text-white shadow">
+                                <div class="card-body">
+                                    <a style=" color: white; font-size: 1.7rem; margin-left: 28px;" href="/BuyingTool/BuyingToolBulkMood">Direct Liquidation</a>
+                                  
+                                </div>
+                            </div>
+                        </div>
+                        @*///*@
+                        <div class="col-md-4 mb-4">
+                            <div class="card bg-secondary text-white shadow">
+                                <div class="card-body">
+                                    <a href="/BuyingTool/ReconGroupBulkMood" style=" color: white; font-size: 1.7rem; margin-left: 28px;">Recon Group</a>
+                                     
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @*////*@
+    @*<div class="card bg-light" style="width:60%">
+        <div class="card-body">
+            <div class="container" style=" margin: 50px;">
+
+
+                <div class="row">
+                    <div class="col-md-3"><a class="btn btn-primary" href="/BuyingTool/BuyingToolBulkMood">Direct Liquidation</a></div>
+                    <div class="col-md-3"><a class="btn btn-primary" href="#!">Recon Group</a></div>
+
+                </div>
+            </div>
+        </div>
+    </div>*@
+</div>

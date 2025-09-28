@@ -1,0 +1,56 @@
+﻿@model List<ProductUpc>
+@{
+    var Counter = 1;
+}
+@{
+    string list_upcs="";
+    if (Model.Count > 0)
+    {
+        <thead>
+            <tr>
+                <th>Sr#</th>
+                <th>UPC</th>
+                <th>Product Title</th>
+            </tr>
+        </thead>
+        <tbody>
+           @foreach (var item in Model)
+            {
+                list_upcs += item.Upc + ',';
+            }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Counter</td>
+                    <td><a target="_blank" href="/WebScrapping/view_ScrappeProducts?upc=@item.Upc&list_upcs=@list_upcs"   style="color:blue">@item.Upc</a></td>
+                    <td>@item.ProductTitle</td>
+                </tr>
+                Counter++;
+            }
+        </tbody>
+    }
+
+}
+
+@*<script>
+    function GetScrapedData() {
+    var upcValue=$("#upc_value").text();
+    var upcs=$("#upcs").val()
+    $.ajax({
+    type: "post",
+    url: '/WebScrapping/ScrapeProductsByUpc?upc='+upcValue,
+    success: function (response) {
+    console.log(response)
+
+    $("#tblProductsListMapping").empty();
+    $("#tblProductsListMapping").html(response);
+    $(".loading").css("display", "none");
+    $("#tblProductsListMapping").DataTable();
+    }
+    });
+    }
+    function ClearUpcs(){
+    $("#upcs").val("")
+    }
+    </script>
+*@

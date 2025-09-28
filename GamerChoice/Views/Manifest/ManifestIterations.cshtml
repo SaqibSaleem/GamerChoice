@@ -1,0 +1,1085 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model Sku_scanning_app.Models.ManifestDB
+@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+    var DateIndex = Sku_scanning_app.Controllers.ManifestController.GetManifestIterationColumnOrderNo("Invoice Date");
+
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<style>
+    #dataTable_filter input {
+        width: 432px;
+        height: 35px;
+        font-size: 17px;
+    }
+
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .btnpdf {
+        background: none;
+        border: none;
+    }
+
+    .btnpdf {
+        color: #4e73df;
+    }
+
+    table tbody tr td a {
+        text-decoration: none !important;
+        color: #858796;
+        font-size: 1rem;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    .IterationName {
+        white-space: nowrap;
+    }
+
+    #tablehead tr th {
+        text-align: center;
+    }
+
+    #fileTable tr td {
+        text-align: center;
+    }
+
+    tfoot tr th {
+        font-size: 18px;
+    }
+
+    #ManifesIterationDateRang .dropdown-menu {
+        min-width: 378px;
+        border: none;
+        box-shadow: 0px 5px 11px -1px rgba(143,134,134,0.75);
+        -webkit-box-shadow: 0px 5px 11px -1px rgba(143,134,134,0.75);
+        -moz-box-shadow: 0px 5px 11px -1px rgba(143,134,134,0.75);
+    }
+
+        #ManifesIterationDateRang .dropdown-menu p {
+            font-size: 15px;
+        }
+
+        #ManifesIterationDateRang .dropdown-menu button {
+            color: white
+        }
+
+    #ManifesIterationDateRang .dropdown .dropdown-toggle::after {
+        float: right;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="modal fade" id="CustomTableView" tabindex="-1" role="dialog" aria-labelledby="ExcelSheetModelTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document" style="padding:100px 100px">
+        <div class="modal-content" style="padding-left:20px; padding-right:20px">
+            <div class="modal-header" style="margin-top:30px;">
+                <h4 class="modal-title" id="exampleModalCenterTitle" style="color:black;font-weight:bold">Customize active view</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+                            <h5 style="color:black; font-weight:bold; padding-bottom:20px;">Availble Options</h5>
+                            <div class="row">
+
+
+                                <div class="col-lg-6 col-md-6">
+                                    @{
+                                        var count = 1;
+                                        var columns = Sku_scanning_app.Controllers.ManifestController.GetManifestIterationColumns();
+
+                                    }
+                                    @for (int i = 0; i < columns.Count; i++)
+                                    {
+                                        if (i <= 7)
+                                        {
+                                            if (columns[i].ColumnName != "Invoice Date")
+                                            {
+                                                if (columns[i].IsShow == true)
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ", "").Replace("%", "")" checked /><label for="@columns[i].ColumnName.Replace(" ", "")">@columns[i].ColumnName</label> </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ", "").Replace("%", "")" /><label for="@columns[i].ColumnName.Replace(" ", "")">@columns[i].ColumnName</label> </div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ", "").Replace("%", "")" checked disabled /><label for="@columns[i].ColumnName.Replace(" ", "")">@columns[i].ColumnName</label> </div>
+
+                                            }
+                                        }
+                                    }
+                                </div>
+                                <div class="col-lg-6 col-md-6">
+                                    @for (var i = 0; i < columns.Count; i++)
+                                    {
+                                        if (i > 7)
+                                        {
+                                            if (columns[i].ColumnName != "Invoice Date")
+                                            {
+                                                if (columns[i].IsShow == true)
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ", "")" checked /><label for="@columns[i].ColumnName.Replace(" ", "")">@columns[i].ColumnName</label> </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ", "")" /><label for="@columns[i].ColumnName.Replace(" ", "")">@columns[i].ColumnName</label> </div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ", "").Replace("%", "")" checked disabled /><label for="@columns[i].ColumnName.Replace(" ", "")">@columns[i].ColumnName</label> </div>
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+                            <h5 style="color:black; font-weight:bold; padding-bottom:20px;">Columns Order</h5>
+                            <div class="table-responsive table-wrapper-scroll-y my-custom-scrollbar" id="orderTable">
+                                <table class="table table-bordered" id="CustomViewTable" width="100%" cellspacing="0">
+                                    <tbody>
+                                        @foreach (var inc in Sku_scanning_app.Controllers.ManifestController.GetManifestIterationColumns().OrderBy(x => x.OderNo))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    @inc.ColumnName
+                                                    <input type="hidden" name="LocationId" class="ColumnOrder" value="@inc.Id" />
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-lg-12 col-md-12 col-sm-12" style="margin-bottom:50px;">
+                            <button type="button" class="btn btn-primary" onclick="SaveCustomSetting()">Save Changes</button>
+                            <button type="button" class="btn btn-primary" data-dismiss="modal" aria-label="Close">Cancle</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*file Model*@
+<div class="modal fade" id="FileModel" tabindex="-1" role="dialog" aria-labelledby="XPOLogisticModelTItle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title text-dark" id="FileMoodTppe"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="container mt-4">
+                <table class="table table-bordered">
+                    <thead id="tablehead">
+
+                    </thead>
+                    <tbody id="fileTable">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer" id="FileModelFooter">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Manifest/ManifestIterations">Manifest Iterations</a>
+    </div>
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">All Manifest Iterations</h1>
+
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+
+            <div class="row d-sm-flex align-items-center justify-content-between">
+                <div class="col-md-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Manifest Iterations</h6>
+                </div>
+                <style>
+                    #ManifesIterationDateRang {
+                        box-sizing: border-box;
+                    }
+
+                        #ManifesIterationDateRang .predefineOption a {
+                            cursor: pointer;
+                            font-weight: bold;
+                        }
+
+                        #ManifesIterationDateRang .predefineOption {
+                            padding: 5px 10px;
+                        }
+
+                            #ManifesIterationDateRang .predefineOption:hover {
+                                background: #4e73df;
+                                color: white;
+                            }
+                </style>
+                <div class="col-md-3" id="ManifesIterationDateRang">
+                    <div class="dropdown show">
+                        <a class="btn dropdown-toggle" href="#" role="button" style="width: 100%; text-align: left; border: 1px solid #d1d3e2; background:white" id="DateRangMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Date Range
+                        </a>
+
+                        <div class="dropdown-menu px-4 py-4" aria-labelledby="DateRangMenuLink">
+
+                            <p class="predefineOption" for="Today"><a id="Today">Today</a></p>
+                            <p class="predefineOption" for="Last7Days"><a id="Last7Days">Last 7 days</a></p>
+                            <p class="predefineOption" for="LastMoth"><a id="LastMoth">Last Month</a></p>
+                            <p class="predefineOption" for="Last3Months"><a id="Last3Months">Last 3 Months</a></p>
+
+                            <div class="row ">
+                                <div class="col-lg-3 pt-2"><p style="font-weight:bold">From:</p></div>
+                                <div class="col-lg-9">
+                                    <div class="form-group">
+                                        <input type="date" name="daterange" id="StartDate" class="form-control" value="" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-lg-3 pt-2"><p style="font-weight:bold">To:</p></div>
+                                <div class="col-lg-9">
+                                    <div class="form-group">
+                                        <input type="date" name="daterange" id="EndDate" class="form-control" value="" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row  d-flex align-items-center justify-content-end">
+                                <button class="btn btn bg-primary" id="DateRangBtn"> Apply</button>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <!--<div class="row dropdown-toggle" id="DateRangMaindDiv" style="background: white; color: black; border-radius: .35rem; border:1px solid #d1d3e2; padding-top:15px; font-weight:bold">
+                        <div class="col-lg-10">
+                            <span>Date rang</span>
+                            <p id="daterang" style="display:none"><span id="stratdate"></span>-<span id="enddate"></span></p>
+                        </div>-->
+                    @*<div class="col-lg-2">
+                            <i class="fa fa-caret-down" aria-hidden="true"></i>
+                        </div>*@
+
+
+                    <!--</div>
+
+                    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in NotificationList"
+                         aria-labelledby="DateRangMaindDiv">
+                        hassan
+                    </div>-->
+                    @*<div class="form-group">
+                            <label>Date Filter:</label>
+                            <input type="text" name="daterange" id="DateRang" class="form-control" value="" />
+                        </div>*@
+                </div>
+
+                <div class="col-md-6 float-lg-right">
+                    <div class="float-lg-right">
+                        <a href="/Manifest/ManifestDB" class="btn btn-primary">Manifest DB</a>
+                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#CustomTableView">Customize View</button>
+                        <a href="/Manifest/DownloadBulk" class="btn btn-primary">Download All Files</a>
+                        <button type="button" class="btn btn-primary" id="DeleteBulk" onclick="BulkDeleteConfirm()">Delete</button>
+                        <button type="button" class="btn btn-primary" onclick="RestFilter()">Reset Filter</button>
+
+                    </div>
+
+
+                </div>
+            </div>
+
+
+
+
+
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered ManifestIterationdatatable" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th class="checkboxclass"><input type="checkbox" id="bulkChecker" /></th>
+                            @foreach (var inc in Sku_scanning_app.Controllers.ManifestController.GetManifestIterationColumns().Where(p => p.IsShow == true).OrderBy(x => x.OderNo))
+                            {
+                                <th id="@inc.ColumnName.Replace(" ", "")" class="@inc.ColumnName.Replace(" ", "")">@inc.ColumnName</th>
+                            }
+
+                        </tr>
+                    </thead>
+                    <tfoot class="pt-4">
+                        <tr>
+                            <th></th>
+                            @{
+
+                                var data = Sku_scanning_app.Controllers.ManifestController.GetManifestIteration();
+                                var QuantitySum = Sku_scanning_app.Controllers.ManifestController.GetManifestQuantitySum();
+
+                            }
+                            @if (data.Count != 0)
+                            {
+                                @foreach (var inc in Sku_scanning_app.Controllers.ManifestController.GetManifestIterationColumns().Where(p => p.IsShow == true).OrderBy(x => x.OderNo))
+                                {
+                                    @*var AvgMSRP = data.Average(p => p.MSRPPercentage);*@
+                                    if (data.Count != 0)
+                                    {
+                                        if (inc.ColumnName == "MSRP %")
+                                        {
+                                            <th id="footer-@inc.ColumnName.Replace(" ","").Replace("%", "")">@*Avg of MSRP:@Math.Round(AvgMSRP,2) %*@</th>
+                                        }
+                                        else if (inc.ColumnName == "Shipping Costs")
+                                        {
+                                            <th id="footer-@inc.ColumnName.Replace(" ","")">@*Sum of SC: @string.Format("{0:c}", @data.Sum(p => p.ShipmentTotal))  (@ViewBag.ShipmentPercentage%)*@</th>
+                                        }
+                                        else if (inc.ColumnName == "Product Costs")
+                                        {
+                                            <th id="footer-@inc.ColumnName.Replace(" ","")">@*Sum of PC: @string.Format("{0:c}", data.Sum(p => p.ProductTotal))*@</th>
+                                        }
+                                        else if (inc.ColumnName == "Total Costs")
+                                        {
+                                            <th id="footer-@inc.ColumnName.Replace(" ","")">@*Sum of TC: @string.Format("{0:c}", data.Sum(p => p.TotalCost))*@ </th>
+                                        }
+                                        else if (inc.ColumnName == "Total MSRP")
+                                        {
+                                            <th id="footer-@inc.ColumnName.Replace(" ","")">@*Sum of T-MSRP: @string.Format("{0:c}", data.Sum(p => p.TotalMSRP))*@ </th>
+                                        }
+                                        else if (inc.ColumnName == "Quantity")
+                                        {
+                                            <th id="footer-@inc.ColumnName.Replace(" ","")">@*Sum of Quantity:  @string.Format("{0:N}", QuantitySum)*@ </th>
+                                        }
+                                        else
+                                        {
+                                            <th></th>
+                                        }
+                                    }
+
+                                }
+
+
+                            }
+
+                        </tr>
+                    </tfoot>
+
+
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+<!-- /.container-fluid -->
+
+
+<style>
+    /* Absolute Center Spinner */
+    .loading {
+        position: fixed;
+        z-index: 999;
+        height: 2em;
+        width: 2em;
+        overflow: show;
+        margin: auto;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+    }
+
+        /* Transparent Overlay */
+        .loading:before {
+            content: '';
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .3);
+        }
+
+        /* :not(:required) hides these rules from IE9 and below */
+        .loading:not(:required) {
+            /* hide "loading..." text */
+            font: 0/0 a;
+            color: transparent;
+            text-shadow: none;
+            background-color: transparent;
+            border: 0;
+        }
+
+            .loading:not(:required):after {
+                content: '';
+                display: block;
+                font-size: 15px;
+                width: 1em;
+                height: 1em;
+                margin-top: -0.5em;
+                -webkit-animation: spinner 150ms infinite linear;
+                -moz-animation: spinner 150ms infinite linear;
+                -ms-animation: spinner 150ms infinite linear;
+                -o-animation: spinner 150ms infinite linear;
+                animation: spinner 150ms infinite linear;
+                border-radius: 0.5em;
+                -webkit-box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+                box-shadow: rgba(78, 115, 223, 0.75) 1.5em 0 0 0, rgba(78, 115, 223, 0.75) 1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) 0 1.5em 0 0, rgba(78, 115, 223, 0.75) -1.1em 1.1em 0 0, rgba(78, 115, 223, 0.75) -1.5em 0 0 0, rgba(78, 115, 223, 0.75) -1.1em -1.1em 0 0, rgba(78, 115, 223, 0.75) 0 -1.5em 0 0, rgba(78, 115, 223, 0.75) 1.1em -1.1em 0 0;
+            }
+
+    /* Animation */
+
+    @@-webkit-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-moz-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@-o-keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes spinner {
+        0% {
+            -webkit-transform: rotate(0deg);
+            -moz-transform: rotate(0deg);
+            -ms-transform: rotate(0deg);
+            -o-transform: rotate(0deg);
+            transform: rotate(0deg);
+        }
+
+        100% {
+            -webkit-transform: rotate(360deg);
+            -moz-transform: rotate(360deg);
+            -ms-transform: rotate(360deg);
+            -o-transform: rotate(360deg);
+            transform: rotate(360deg);
+        }
+    }
+</style>
+<div class="loading" style="display:none">Loading</div>
+
+
+
+
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js" crossorigin="anonymous"></script>
+<script>
+    function DeleteIteration(id) {
+        debugger
+        swal.fire({
+            icon: "warning",
+            title: 'Are you sure?',
+            text: "Are you sure you wnat to delete the iteration all other data include ManifesdDB, pdf and excel file will be deleted",
+            type: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#4e73df',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes Delete It!'
+        }).then(function (isConfirm) {
+            if (isConfirm.isConfirmed == true) {
+                Delete(id)
+                return;
+            }
+        });
+    }
+    function Delete(id) {
+        $.ajax({
+            url: "/Manifest/DeleteIteration",
+            type: "POST",
+            data: { Id: id },
+            success: function (response) {
+                if (response.status === "success") {
+                    swal.fire({
+                        icon: "success",
+                        title: 'Delete Successfully',
+                        text: 'Iteration Deleted Successfully.',
+                        type: "success",
+                        timer: 5000,
+                    });
+                }
+
+                window.location.href = "/Manifest/ManifestIterations";
+            },
+            error: function (response) {
+
+            }
+        });
+
+    }
+    function ShowRelativeFile(id) {
+
+        debugger
+        $.ajax({
+            url: "/Manifest/ShowRelativeFile",
+            type: "POST",
+            data: { Id: id },
+            success: function (response) {
+
+                debugger
+                $("#tablehead").empty();
+                $("#tablehead").append("<tr><th scope='col'>File Name</th><th scope='col'>View</th><th scope='col'>Download</th></tr>")
+                $('#FileModel').modal('show');
+                $("#FileMoodTppe").empty();
+                $("#FileMoodTppe").append(response.fileMoodtype);
+                $("#fileTable").empty();
+                $("#FileModelFooter").empty();
+                $("#FileModelFooter").append("<a href='/Manifest/DownloadById?Id=" + response.iterationId + "' class='btn btn-primary float-lg-right'>Download All Files</a><button type='button' class='btn btn-danger float-lg-right' data-dismiss='modal' aria-label='Close'>Cancel</a>");
+                for (var i = 0; i < response.list.length; i++) {
+                    var asid = response.list[i]
+                    if (asid.fileMood == "pdf") {
+                        $("#fileTable").append('<tr><td>' + asid.fileNmae + '</td><td><a href="/Manifest/OpenPDF?source=' + asid.viewSource + '" target="_blank"><i class="fas fa-eye"></i></a></td><td><a href="/Manifest/DownloadFile?fileSource=' + asid.downloadSource + '&filename=' + asid.fileNmae + '"><i class="fa fa-download"></i></a></td></tr>')
+                    }
+                    else {
+                        $("#fileTable").append('<tr><td>' + asid.fileNmae + '</td><td></td><td><a href="/Manifest/DownloadFile?fileSource=' + asid.downloadSource + '&filename=' + asid.fileNmae + '"><i class="fa fa-download"></i></a></td></tr>')
+                    }
+                }
+            },
+            error: function (response) {
+
+            }
+        });
+    }
+</script>
+<script>
+    function RestFilter() {
+        $('.dataTable').DataTable().clear().destroy();
+        GetManifestIterationList();
+        $("#StartDate").val('');
+        $("#EndDate").val('');
+        $("#DateRangMenuLink").text("Date Range");
+
+    }
+    $(document).ready(function () {
+        debugger
+        GetManifestIterationList();
+        $("#StartDate").on("change", function () {
+            var sdate = $("#StartDate").val();
+            var eDate = $("#EndDate").val();
+            $("#DateRangMenuLink").text("From: "+sdate + " To: " + eDate);
+        });
+        $("#EndDate").on("change", function () {
+            var sdate = $("#StartDate").val();
+            var eDate = $("#EndDate").val();
+            $("#DateRangMenuLink").text("From: " + sdate + " To: " + eDate);
+        });
+
+
+    });
+    function LoadFooterData() {
+        $.ajax({
+            url: "/Manifest/LoadFooterData",
+            type: "POST",
+            dataType:"Json",
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                $("#footer-MSRP").empty();
+                $("#footer-ShippingCosts").empty();
+                $("#footer-ProductCosts").empty();
+                $("#footer-TotalCosts").empty();
+                $("#footer-TotalMSRP").empty();
+                $("#footer-Quantity").empty();
+                for (var i = 0; i < response.footerdata.length; i++) {
+                    var data = response.footerdata[0];
+                    $("#footer-MSRP").text("Avg of MSRP: " + data.averageMSRPPercentage+"%");
+                    $("#footer-ShippingCosts").text("Sum of SC: " + data.totalOfShipmentTotal + " (" + data.shipmentPercentage+"%)");;
+                    $("#footer-ProductCosts").text("Sum of PC: "+data.sumOfProductTotal+"");
+                    $("#footer-TotalCosts").text("Sum of TC: " + data.sumOfTotalCost+"");
+                    $("#footer-TotalMSRP").text("Sum of T-MSRP: " + data.sumOfTotalMsrp+"");
+                    $("#footer-Quantity").text("Sum of Quantity: " + data.sumOfQuantity+"");
+                }
+            },
+            error: function () {
+
+            }
+
+        });
+    }
+    function GetManifestIterationList() {
+        LoadFooterData();
+        let searchParams = new URLSearchParams(window.location.search);
+        $("#dataTable").DataTable({
+            "processing": true,
+            "serverSide": true,
+            "scrollY": 500,
+            "pageLength": @ViewBag.PerPageLength,
+            "order":[],
+            "deferRender": true,
+            "fixedHeader": {
+                header: true,
+                footer: true
+            },
+
+            columnDefs: [
+                {
+                    targets: ["IterationName", "SpreadType", "Files", "Delete", "CreatedDatetime", "checkboxclass","InvoiceDate"],
+                    orderable: false
+                },
+                {
+                    targets: ["IterationId", "ShipmentInvoice", "ProductInvoices", "ShippingCosts", "ProductCosts", "TotalCosts", "MSRP%", "TotalMSRP","Quantity"],
+                    orderable: true
+                }
+            ],
+
+            "scrollX": true,
+
+            "filter": true,
+              initComplete: function () {
+                  this.api().columns([@DateIndex]).every(function () {
+                      var column = this;
+
+                    var select = $('#DateRangBtn')
+                        .on("click", function () {
+                            var StartDate = $("#StartDate").val();
+                            var EndDate = $("#EndDate").val();
+                           // var val = $(this).val();
+                            var val = StartDate +"|"+ EndDate;
+                            column.search(val).draw();
+
+                        });
+                      var select = $('#Today')
+                          .on("click", function () {
+
+                              var date = new Date();
+                              var dateMonth = parseInt(date.getMonth()) + 1;
+                              //JSON.stringify(Date()).slice(1, 16)
+                              //date.setDate(date.getDate() - 7)
+                              // var val = $(this).val();
+                              var val = date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + "|" + date.getFullYear() + "-" + dateMonth + "-" + date.getDate();
+                              $("#DateRangMenuLink").text("From: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                              column.search(val).draw();
+
+                          });
+                      var select = $('#Last7Days')
+                          .on("click", function () {
+                              debugger
+                              var date = new Date();
+                              var dateMonth = parseInt(date.getMonth()) + 1;
+                              //JSON.stringify(Date()).slice(1, 16);
+
+                              var Date7Days = new Date();
+                              Date7Days.setDate(Date7Days.getDate() - 7).toString();
+                             
+                              var month = parseInt(Date7Days.getMonth()) + 1;
+                              var val = Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + "|" + date.getFullYear() + "-" + dateMonth + "-" + date.getDate();
+                              $("#DateRangMenuLink").text("From: " + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                              column.search(val).draw();
+
+                          });
+                      var select = $('#LastMoth')
+                          .on("click", function () {
+                              debugger
+                              var date = new Date();
+                              var dateMonth = parseInt(date.getMonth()) + 1;
+                              //JSON.stringify(Date()).slice(1, 16);
+                              var Date7Days = new Date();
+                              Date7Days.setMonth(Date7Days.getMonth() - 1).toString();
+                              //Date7Days = JSON.stringify(Date7Days.slice(1, 16));
+                              // var val = $(this).val();
+                              var month = parseInt(Date7Days.getMonth()) + 1;
+                             
+                              var val = Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + "|" + date.getFullYear() + "-" + dateMonth + "-" + date.getDate();
+
+                              $("#DateRangMenuLink").text("From: " + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                              column.search(val).draw();
+
+                          });
+
+                      var select = $('#Last3Months')
+                          .on("click", function () {
+                              debugger
+                              var date = new Date();
+                              var dateMonth = parseInt(date.getMonth()) + 1;
+                              //JSON.stringify(Date()).slice(1, 16);
+                              var Date7Days = new Date();
+                              Date7Days.setMonth(Date7Days.getMonth() - 3).toString();
+                              //Date7Days = JSON.stringify(Date7Days.slice(1, 16));
+                              // var val = $(this).val();
+                              var month = parseInt(Date7Days.getMonth()) + 1;
+                              var val = Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + "|" + date.getFullYear() + "-" + dateMonth + "-" + date.getDate();
+                              $("#DateRangMenuLink").text("From: " + Date7Days.getFullYear() + "-" + month + "-" + Date7Days.getDate() + " To: " + date.getFullYear() + "-" + dateMonth + "-" + date.getDate());
+
+                              column.search(val).draw();
+
+                          });
+
+
+                });
+            },
+            "ajax": {
+                "url": "/Manifest/GetManifestIterationList",
+                "type": "POST",
+                "datatype": "json"
+            },
+        });
+
+    }
+</script>
+<script>
+
+    function SaveCustomSetting() {
+        debugger
+        var IterationId = 0;
+        var IterationName = 0;
+        var ShipmentInvoice = 0;
+        var ProductInvoice = 0
+
+        var ShipmentCost = 0;
+        var ProductCost = 0;
+        var TotalCosts = 0;
+        var TotalMSRP = 0;
+        var MSRPPercentage = 0;
+        var CreatedDateTime = 0
+        var SpreadType = 0;
+        var Files = 0;
+        var InvoiceDate = 0;
+        var Quantity = 0;
+        var Delete = 0;
+        var ColumnOrder = [];
+        $(".ColumnOrder").map(function () {
+            var id = this.value;
+            ColumnOrder.push(id);
+        })
+        if ($("#IterationId").is(':checked')) {
+            IterationId = 1
+        }
+        if ($("#IterationName").is(':checked')) {
+            IterationName = 1
+        }
+        if ($("#ShipmentInvoice").is(':checked')) {
+            ShipmentInvoice = 1
+        }
+        if ($("#ProductInvoices").is(':checked')) {
+            ProductInvoice = 1
+        }
+        if ($("#ShippingCosts").is(':checked')) {
+            ShipmentCost = 1
+        }
+        if ($("#ProductCosts").is(':checked')) {
+            ProductCost = 1
+        }
+        if ($("#TotalCosts").is(':checked')) {
+            TotalCosts = 1
+        }
+        if ($("#MSRP").is(':checked')) {
+            MSRPPercentage = 1
+        }
+        if ($("#TotalMSRP").is(':checked')) {
+            TotalMSRP = 1
+        }
+
+        if ($("#CreatedDatetime").is(':checked')) {
+            CreatedDateTime = 1
+        }
+        if ($("#SpreadType").is(':checked')) {
+            SpreadType = 1
+        }
+        if ($("#Files").is(':checked')) {
+            Files = 1
+        }
+        if ($("#Delete").is(':checked')) {
+            Delete = 1
+        }
+        if ($("#InvoiceDate").is(':checked')) {
+            InvoiceDate = 1
+        }
+        if ($("#Quantity").is(':checked')) {
+            Quantity = 1
+        }
+
+        $.ajax({
+            url: "/Manifest/CustomeManifestIterationListDetailView",
+            type: "POST",
+            data: {
+                iterationid: IterationId,
+                iterationname: IterationName,
+                shippmentinvoice: ShipmentInvoice,
+                productinvoice: ProductInvoice,
+                shipmentCost: ShipmentCost,
+                productcost: ProductCost,
+                totalcosts: TotalCosts,
+                totalmsrp: TotalMSRP,
+                msrppercentage: MSRPPercentage,
+                creatingdatetime: CreatedDateTime,
+                spreadtype: SpreadType,
+                files: Files,
+
+                delete: Delete,
+                ColumsList: ColumnOrder,
+                invoiceDate: InvoiceDate,
+                quantity: Quantity
+            },
+            success: function (response) {
+                if (response.status == "success") {
+                    window.location.reload();
+                }
+            },
+            error: function (response) {
+
+            }
+        });
+    }
+</script>
+
+<script>
+    $("#bulkChecker").change(function () {
+        debugger
+        if ($("#bulkChecker").is(":checked")) {
+            $(".deleteCheckbox").map(function () {
+                $(this).prop("checked", true);
+            })
+        }
+        else {
+            $(".deleteCheckbox").map(function () {
+                $(this).prop("checked", false);
+            })
+        }
+    });
+
+    function BulkDeleteConfirm() {
+        debugger
+        var DeletedIds = [];
+        $(".deleteCheckbox").map(function () {
+            if ($(this).is(":checked")) {
+                DeletedIds.push(this.value);
+            }
+        });
+        if (DeletedIds.length == 0) {
+            swal.fire({
+                icon: "error",
+                title: 'Error Occure',
+                text: 'Please Select atleast one Iteration.',
+                type: "error",
+                timer: 5000,
+            });
+        }
+        else {
+            swal.fire({
+                icon: "warning",
+                title: 'Are you sure?',
+                text: "Are you sure you wnat to delete the iterations all other data include ManifesdDB, pdf and excel file will be deleted",
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#4e73df',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes Delete It!'
+            }).then(function (isConfirm) {
+                if (isConfirm.isConfirmed == true) {
+                    DeleteBulIterations()
+                    return;
+                }
+            });
+        }
+
+    }
+
+    function DeleteBulIterations() {
+        debugger
+        $(".loading").css("display", "block");
+        var DeletedIds = [];
+        $(".deleteCheckbox").map(function () {
+            if ($(this).is(":checked")) {
+                DeletedIds.push(this.value);
+            }
+        });
+        $.ajax({
+            url: "/Manifest/BulkDelete",
+            type: "POST",
+            data: { IterationList: DeletedIds },
+            success: function (response) {
+                debugger
+                if (response.status == "success") {
+                    $(".loading").css("display", "none");
+                    swal.fire({
+                        icon: "success",
+                        title: 'Delete Successfully',
+                        text: 'Iterations Deleted Successfully.',
+                        type: "success",
+                        timer: 5000,
+                    });
+
+                    setTimeout(function () {
+                        window.location.href = "/Manifest/ManifestIterations";
+                    }, 2000)
+                }
+                else {
+                    $(".loading").css("display", "none");
+                    swal.fire({
+                        icon: "error",
+                        title: 'Error Occurr',
+                        text: '' + response.Message + '',
+                        type: "error",
+                        timer: 5000,
+                    });
+                }
+            },
+            error: function (response) {
+                $(".loading").css("display", "none");
+                swal.fire({
+                    icon: "error",
+                    title: 'Error occurr',
+                    text: '' + response.Message + '',
+                    type: "warning",
+                    timer: 5000,
+                });
+            }
+        });
+
+    }
+
+</script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.js"></script>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.css" rel="stylesheet">
+<script type="text/javascript">
+
+    $("#CustomViewTable tbody").sortable();
+</script>
+
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<script>
+    $('#DateRang').daterangepicker();
+    $(function () {
+        $(function () {
+            var start = moment().subtract(29, 'days');
+            var end = moment();
+
+            function cb(start, end) {
+                $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+            }
+
+            $('#DateRang').daterangepicker({
+                opens: 'left',
+                startDate: start,
+                endDate: end,
+                ranges: {
+                    'Today': [moment(), moment()],
+                    'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                    'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                    'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                    'This Month': [moment().startOf('month'), moment().endOf('month')],
+                    'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                    'Last 3 Months': [moment().subtract(3, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+                    'Last 6 Months': [moment().subtract(6, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+
+                }
+            }, function (start, end, label) {
+                console.log("A new date selection was made: " + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
+            });
+        });
+    });
+</script>

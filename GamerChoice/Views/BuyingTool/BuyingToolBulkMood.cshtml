@@ -1,0 +1,575 @@
+﻿
+@{
+    ViewData["Title"] = "BuyingToolBulkMood";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<link href="~/Admin/css/manifest-file.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+    .dropzone-desc {
+        top: 33px !important;
+    }
+
+    .dropzone-wrapper {
+        height: 130px !important;
+    }
+</style>
+<div class="container-fluid">
+    <div class="mt-5">
+        <div class="breadCrumbs">
+            <a href="/Admin/Index">Home</a> <span> | </span>
+            <a href="/BuyingTool/Index">Buying Tool</a> <span> | </span>
+            <a href="/BuyingTool/BuyingToolBulkMood">BuyingTool Bulk Mood</a>
+        </div>
+    </div>
+    <div class="container" style="padding:0 0 !important; margin-bottom:20px;">
+        <div class="row">
+            <div class="col-md-3 col-sm-12">
+                <div class="form-group">
+                    <label for="BulkMoodNo1">Bulk No:</label>
+                    <select class="form-control" id="BulkMoodNo1">
+                        <option value="0">Select Bulk No</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                        <option value="21">21</option>
+                        <option value="22">22</option>
+                        <option value="23">23</option>
+                        <option value="24">24</option>
+                        <option value="25">25</option>
+                        <option value="26">6</option>
+                        <option value="27">27</option>
+                        <option value="28">28</option>
+                        <option value="29">29</option>
+                        <option value="30">30</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-6 d-sm-flex align-items-center justify-content-between">
+                <div></div>
+                <button type="button" onclick="savebuyingtool()" id="btn-saveBulkB" class="btn btn-primary pull-right">
+                    Process
+                </button>
+            </div>
+
+            <div class="col-md-3 mt-2">
+                <i onclick="ShowBuyingTollSettings()" style="cursor:pointer;font-size:30px;float:right;margin-top: 1.3rem;" title="Settings" class="fa fa-gear"></i>
+            </div>
+            <hr>
+        </div>
+    </div>
+
+    @*////*@
+    <input type="text" value="0" hidden id="SectionCountB" />
+    <section id="FormSectionforBuyingTool"></section>
+    <hr />
+    <div class="container" style="padding:0 0 !important">
+        <div class="row">
+            <div class="col-md-12 ">
+
+                @*<button type="button" onclick="AddNewSection()" id="AddNewSectionB" class="btn btn-primary pull-right" style="display:none">
+                        AddMore
+                    </button>*@
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+@*///modal*@
+<div id="BuyingToolSetting" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Change Settings</h4>
+                <button type="button" class="close" data-dismiss="modal" id="CloseModal">&times;</button>
+            </div>
+            <div class="card-body">
+                <div class="">
+                    <div class="row">
+
+                        <div class="col-md-10">
+                            <label>Primary</label>
+                            <select class="form-control" id="primary">
+                                <option value="None">--Select Preference--</option>
+                                <option value="All">All</option>
+                                <option value="New">New</option>
+                                <option value="Used">Used</option>
+                            </select>
+                        </div>
+
+                    </div>
+                    <br/>
+                    <div class="row">
+
+                        <div class="col-md-10">
+                            <label>Secondary</label>
+                            <select class="form-control" id="secondary">
+                                <option value="None">--Select Preference--</option>
+                                <option value="All">All</option>
+                                <option value="New">New</option>
+                                <option value="Used">Used</option>
+                            </select>
+                        </div>
+
+                    </div>
+                    <br />
+                    <div class="row">
+
+                        <div class="col-md-10">
+                            <label>Tertiary</label>
+                            <select class="form-control" id="tertiary">
+                                <option value="None">--Select Preference--</option>
+                                <option value="All">All</option>
+                                <option value="New">New</option>
+                                <option value="Used">Used</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                     <br />
+                     <div class="row">
+
+                        <div class="col-md-10">
+                            <label>No Of Days</label>
+                           
+                            <input type="number" class="form-control" id="noofday"/>
+                        </div>
+
+                    </div>
+                     <br />
+                    <div class="row" style="float: right;">
+                        <button class="btn btn-primary" onclick="updateBuyingToolSettings()">Update</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+
+    <script>
+
+        // Shorthand for $( document ).ready()
+        $(function () {
+            console.log("ready!");
+            $('#btn-saveBulkB').prop('disabled', true);
+        });
+
+        var CountList = [];
+        $("#BulkMoodNo1").change(function () {
+            debugger
+            CountList = [];
+            $("#FormSectionforBuyingTool").empty();
+            var FormCreatingCount = $("#BulkMoodNo1").val();
+            var FormCreatginCountConvert = parseInt(FormCreatingCount);
+            for (var i = 1; i <= FormCreatingCount; i++) {
+                var SectionCountB = $("#SectionCountB").val();
+                var count = parseInt(SectionCountB);
+                count = count + 1;
+                CountList.push(count);
+                $("#SectionCountB").val(count.toString());
+                var fromId = "DeletedFromB-" + count;
+                var NewSectionHtml = '<form method="post" enctype="multipart/form-data" id="DeletedFromB"> <hr><div class="container" style="padding:0 0 !important"> <div class="row"> <div class="col-md-2 col-sm-12"> <label for="totalcost">Cost (*): </label> <input class="form-control" type="number" id="totalcost" /></div><div class="col-md-2 col-sm-12"> <label for="MSRP">M S R P (*): </label> <input class="form-control" type="number" id="MSRP" /></div> <div class="col-md-2 col-sm-12">   <label for="ShippingFee">Freight  (*): </label> <input class="form-control" type="number" id="ShippingFee" value="0" /></div><div class="col-md-2 col-sm-12"> <label for="ebayfee">Ebay Fee %(*): </label> <input class="form-control" type="number" id="ebayfee" /></div> <div class="col-md-2 col-sm-12 d-block" style="margin-top: 1.9rem;"><button type="button" onclick="DeleteFuntion(this)" class="btn btn-danger pull-right" style="margin-bottom:10px">Remove Section</button> </div> </div></div><div class="container" style="padding:0 0 !important"><label class="control-label">Upload Excel Sheet (*) </label> <div class="row" id="ExcelSheetDivB">  <div class="preview-zone hidden col-md-6"> <div class="box box-solid"> <div class="box-header with-border"> <div> <div id="MultipleImagePreviewB" class=""><b style="margin:0 auto" id="ExcelPreiviewhide">Preview</b> </div> </div> <div class="box-tools pull-right"> <button id="multipleImageButton" type="button" class="btn btn-danger btn-xs remove-preview" onclick="multipleImageButtonClick(0)"> <i class="fa fa-times"></i> </button> </div> </div> <div class="box-body"> </div> </div> </div> <div class="dropzone-wrapper col-md-6" id="MultipleFileUplodButton"> <div class="dropzone-desc"> <i class="fas fa-cloud-download-alt fa-2x"></i> <p>Choose Excel Sheet or drag it here.</p> </div> <input type="file" id="MultipleExcelB" name="img_logo" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="dropzone"  onchange="MultipleExcelChange(this,0)">  </div> </div> </div> </div> </div> </form> ';
+                SectionCountB = count;
+                //
+                NewSectionHtml = NewSectionHtml.replace(/totalcost/g, "totalcost-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace(/MSRP/g, "MSRP-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace(/ShippingFee/g, "ShippingFee-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace(/ebayfee/g, "ebayfee-" + SectionCountB);
+                ///
+                NewSectionHtml = NewSectionHtml.replace('id="DeletedFromB"', 'id="DeletedFromB-' + SectionCountB + '"');
+                ///
+
+                ////
+                NewSectionHtml = NewSectionHtml.replace("ExcelSheetDivB", "ExcelSheetDivB-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace("MultipleImagePreviewB", "MultipleImagePreviewB-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace("multipleImageButton", "multipleImageButton-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace("MultipleFileUplodButton", "MultipleFileUplodButton-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace("MultipleExcelB", "MultipleExcelB-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace("SpreadChang(0)", "SpreadChang(" + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("XPOLogistictInputTypeChang(0)", "XPOLogistictInputTypeChang(" + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("ProductInvoiceInputTypeChang(0)", "ProductInvoiceInputTypeChang(" + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("pdfFileChange(this,0)", "pdfFileChange(this," + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("XPOLogisticFileChange(this,0)", "XPOLogisticFileChange(this," + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("XPOButtonClick(0)", "XPOButtonClick(" + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("sigleImageButtonClick(0)", "sigleImageButtonClick(" + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("multipleImageButtonClick(0)", "multipleImageButtonClick(" + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("MultipleExcelChange(this,0)", "MultipleExcelChange(this," + SectionCountB + ")");
+                NewSectionHtml = NewSectionHtml.replace("pdfPreviewhide", "pdfPreviewhide-" + SectionCountB);
+                NewSectionHtml = NewSectionHtml.replace("ExcelPreiviewhide", "ExcelPreiviewhide-" + SectionCountB);
+                $("#ExcelSheetDivB" + SectionCountB).addClass("col-md-12");
+
+                $("#FormSectionforBuyingTool").append(NewSectionHtml);
+                $("#AddNewSectionB").css("display", "block");
+
+                $("#spreadModebulk").val('0');
+                $("#XPOLogisticInputTypebulk").val('0');
+                $("#ProductInvoiceInputTypebulk").val('0');
+                $("#XPODropdownbulk").css("display", "none");
+                $("#ProductDropdownbulk").css("display", "none");
+
+
+
+            }
+        });
+
+        ////////////////////////////
+        function DeleteFuntion(x) {
+            debugger
+            var form = $(x).closest('form')[0];
+            $("#" + form.id).remove();
+            var searchIndexValue = form.id.replace("DeletedFrom-", "");
+            var ConverSearchValueInArrayForamt = parseInt(searchIndexValue);
+            var index = CountList.indexOf(ConverSearchValueInArrayForamt)
+            CountList.splice(index, 1)
+            $("#SectionCount").val(CountList.length.toString());
+            $("#BulkMoodNo").val(CountList.length);
+            if (CountList.length == 0) {
+                $("#AddNewSectionB").css("display", "none");
+                $("#spreadModebulk").val('0');
+                $("#XPOLogisticInputTypebulk").val('0');
+                $("#ProductInvoiceInputTypebulk").val('0');
+                $("#XPODropdownbulk").css("display", "none");
+                $("#ProductDropdownbulk").css("display", "none");
+            }
+            //
+           //$("#BulkMoodNo1").val(count.toString());
+        }
+        ////////////////////////////////////////////////////////
+        function MultipleExcelChange(excelfile, x) {
+            debugger
+            if (x != 0) {
+
+                //$("#MultipleFileUplodButton-" + x).css("display", "none");
+                //$("#MultipleImagePreviewB-" + x).empty();
+                $("#ExcelPreiviewhide-" + x).css("display", "none");
+                var $preview = $('#MultipleImagePreviewB-' + x);
+                if (excelfile.files) $.each(excelfile.files, readAndPreview);
+
+                function readAndPreview(i, file) {
+
+                    //if (!/\.(jpe?g|png|gif)$/i.test(file.name)) {
+                    //    return alert(file.name + " is not an image");
+                    //} // else...
+
+                    var reader = new FileReader();
+                    $preview.empty();
+                    $(reader).on("load", function () {
+                        var imageSrc = "../Admin/Images/excel-icon.png";
+                        if ($('#ExcelSheetDivB-' + x).hasClass("col-md-4")) {
+                            $preview.append($("<div class=''><img src=" + imageSrc + " title=" + file.name + " style='width: 73px;height: 62px;margin-bottom: 10px;'><p>" + file.name.slice(0, 13) + "...</p><div>"));
+
+                        }
+                        else {
+                            $preview.append($("<div class=''><img src=" + imageSrc + " title=" + file.name + " style='width: 73px;height: 62px;margin-bottom: 10px;'><p>" + file.name + "</p><div>"));
+
+                        }
+                    });
+
+                    reader.readAsDataURL(file);
+
+                }
+
+
+                //$("#MultipleImagePreviewB-" + x).css("padding-top", "40px")
+
+            }
+            $('#btn-saveBulkB').prop('disabled', false);
+        }
+        //Show Upload Excel firle
+
+        function showMultipleExcel() {
+        }
+
+        ////////////////////////////////////////
+        //reset excel form
+        function multipleImageButtonClick(x) {
+            debugger
+            if (x != 0) {
+
+                $("#MultipleImagePreviewB-" + x).empty();
+                $("#ExcelPreiviewhide-" + x).css("display", "block")
+                $("#MultipleImagePreviewB-" + x).append("<b style='margin: 0 auto'>Preview</b>")
+                $("#MultipleFileUplodButton-" + x).css("display", "block");
+                $("#MultipleImagePreviewB-" + x).css("padding-top", "0px")
+
+                document.getElementById("MultipleExcel-" + x).value = null;
+
+            }
+            else {
+
+                $("#MultipleImagePreviewB").empty();
+                $("#MultipleImagePreviewB").append("<b style='margin: 0 auto'>Preview</b>")
+                $("#MultipleFileUplodButton").css("display", "block");
+                $("#MultipleImagePreviewB").css("padding-top", "0px")
+
+            }
+        }
+
+        /////////////////////////////////
+        //add signle section
+        function AddNewSection() {
+            debugger
+            var SectionCountB = $("#SectionCountB").val();
+            var count = parseInt(SectionCountB);
+            count = count + 1;
+            CountList.push(count);
+            $("#SectionCountB").val(count.toString());
+            var fromId = "DeletedFromB-" + count;
+            var NewSectionHtml = '<form method="post" enctype="multipart/form-data" id="DeletedFromB"> <hr><div class="container" style="padding:0 0 !important"> <div class="row"> <div class="col-md-2 col-sm-12"> <label for="totalcost">Total Cost (*): </label> <input class="form-control" type="number" id="totalcost" /></div><div class="col-md-2 col-sm-12"> <label for="MSRP">MSRP (*): </label> <input class="form-control" type="number" id="MSRP" /></div> <div class="col-md-2 col-sm-12">   <label for="ShippingFee">Shipping Fee (*): </label> <input class="form-control" type="number" id="ShippingFee" /></div><div class="col-md-2 col-sm-12"> <label for="ebayfee">Ebay Fee %(*): </label> <input class="form-control" type="number" id="ebayfee" /></div> <div class="col-md-2 col-sm-12 d-block" style="margin-top: 1.9rem;"><button type="button" onclick="DeleteFuntion(this)" class="btn btn-danger pull-right" style="margin-bottom:10px">Remove Section</button> </div> </div></div><div class="container" style="padding:0 0 !important"> <label class="control-label">Upload Excel Sheet (*) </label><div class="row" id="ExcelSheetDivB">  <div class="preview-zone hidden col-md-6"> <div class="box box-solid"> <div class="box-header with-border"> <div> <div id="MultipleImagePreviewB" class=""><b style="margin:0 auto" id="ExcelPreiviewhide">Preview</b> </div> </div> <div class="box-tools pull-right"> <button id="multipleImageButton" type="button" class="btn btn-danger btn-xs remove-preview" onclick="multipleImageButtonClick(0)"> <i class="fa fa-times"></i> </button> </div> </div> <div class="box-body"> </div> </div> </div> <div class="dropzone-wrapper col-md-6" id="MultipleFileUplodButton"> <div class="dropzone-desc"> <i class="fas fa-cloud-download-alt fa-2x"></i> <p>Choose Excel Sheet or drag it here.</p> </div> <input type="file" id="MultipleExcel" name="img_logo" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="dropzone" multiple onchange="MultipleExcelChange(this,0)"> </div> </div> </div> </div> </div> </form> ';
+            SectionCountB = count;
+            //
+            NewSectionHtml = NewSectionHtml.replace(/totalcost/g, "totalcost-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace(/MSRP/g, "MSRP-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace(/ShippingFee/g, "ShippingFee-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace(/ebayfee/g, "ebayfee-" + SectionCountB);
+            ///
+            NewSectionHtml = NewSectionHtml.replace('id="DeletedFromB"', 'id="DeletedFromB-' + SectionCountB + '"');
+            ///
+
+            ////
+            NewSectionHtml = NewSectionHtml.replace("ExcelSheetDivB", "ExcelSheetDivB-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace("MultipleImagePreviewB", "MultipleImagePreviewB-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace("multipleImageButton", "multipleImageButton-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace("MultipleFileUplodButton", "MultipleFileUplodButton-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace("MultipleExcel", "MultipleExcel-" + SectionCountB);
+            NewSectionHtml = NewSectionHtml.replace("SpreadChang(0)", "SpreadChang(" + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("XPOLogistictInputTypeChang(0)", "XPOLogistictInputTypeChang(" + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("ProductInvoiceInputTypeChang(0)", "ProductInvoiceInputTypeChang(" + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("pdfFileChange(this,0)", "pdfFileChange(this," + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("XPOLogisticFileChange(this,0)", "XPOLogisticFileChange(this," + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("XPOButtonClick(0)", "XPOButtonClick(" + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("sigleImageButtonClick(0)", "sigleImageButtonClick(" + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("multipleImageButtonClick(0)", "multipleImageButtonClick(" + SectionCountB + ")");
+            NewSectionHtml = NewSectionHtml.replace("MultipleExcelChange(this,0)", "MultipleExcelChange(this," + SectionCountB + ")");
+
+            NewSectionHtml = NewSectionHtml.replace("ExcelPreiviewhide", "ExcelPreiviewhide-" + SectionCountB);
+            $("#ExcelSheetDiv" + SectionCountB).addClass("col-md-12");
+            $("#FormSectionforBuyingTool").append(NewSectionHtml);
+            ApplyGlobalFiltersToNewSection(SectionCountB);
+
+            $("#BulkMoodNo1").val(count.toString());
+
+        }
+
+        /////////////////////////////////////////////////
+
+        function ApplyGlobalFiltersToNewSection(sectionCount) {
+            debugger
+            var SpreadValue = $("#spreadModebulk").val();
+            if (SpreadValue == "2" || SpreadValue == "4" || SpreadValue == "5") {
+                XPOGloblefilter(sectionCount);
+                productInvoiceGlobleFilter(sectionCount);
+            }
+            else if (SpreadValue == "1" || SpreadValue == "3") {
+                AddNewSectionPruductChanges(sectionCount);
+            }
+
+
+        }
+        //////////////////////////////
+        function savebuyingtool() {
+            debugger
+            var SectionCount = $("#SectionCountB").val();
+            var IntegerCount = parseInt(SectionCount);
+            var formData = new FormData();
+            formData.append("CountList", CountList);
+            formData.append("SectionCount", SectionCount);
+
+            for (var x = 0; x < CountList.length; x++) {
+                if (CountList[x] != 0) {
+
+                    var totalcost = $("#totalcost-" + CountList[x]).val();
+                    var msrp = $("#MSRP-" + CountList[x]).val();
+                    var ShippingFee = $("#ShippingFee-" + CountList[x]).val();
+                    var ebayfee = $("#ebayfee-" + CountList[x]).val();
+
+                    formData.append("totalcost-" + CountList[x] + "", totalcost);
+                    formData.append("MSRP-" + CountList[x] + "", msrp);
+                    formData.append("ShippingFee-" + CountList[x] + "", ShippingFee);
+                    formData.append("ebayfee-" + CountList[x] + "", ebayfee);
+
+                    //MultipleExcel
+                    var checkExcel = $("#MultipleExcelB-" + CountList[x]).val();
+                    if (checkExcel != "") {
+                        var totalFiles = document.getElementById('MultipleExcelB-' + CountList[x]).files.length;
+                        for (var i = 0; i < totalFiles; i++) {
+                            var file = document.getElementById('MultipleExcelB-' + CountList[x]).files[i];
+                            formData.append("ExcelSheets-" + CountList[x] + "", file);
+                        }
+                    }
+
+                }
+            }
+
+            //////
+             $('#btn-saveBulkB').empty();
+    $('#btn-saveBulkB').prop('disabled', true);
+            $("#btn-saveBulkB").append("Procesings Buying Tool....")
+
+
+      // $('#mod-progress').modal('show');
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("SaveBuyingToolIteration", "BuyingTool")',
+            data: formData,
+            cache: false,
+            contentType: false,
+            processData: false,
+
+            success: function (response)
+            {
+
+
+                debugger
+                if (response == "")
+                {
+
+
+                    $('#btn-saveBulkB').empty();
+                    $('#btn-saveBulkB').prop('disabled', true);
+                    $("#btn-saveBulkB").append("Procesings Buying Tool....")
+                    //$('#mod-progress').modal('hide');
+
+                        setTimeout(function () {
+                            window.location = "/BuyingTool/AllBuyingToolResults"
+                        }, 1000)
+
+
+                }
+
+                //if (response.status == "success")
+                //{
+                //    $('#btn-saveBulkB').empty();
+                //    $('#btn-saveBulkB').prop('disabled', true);
+                //    $("#btn-saveBulkB").append("Procesings Toooool....")
+                //    setTimeout(function () { window.location = "/BuyingTool/AllBuyingToolResults" }, 3000);
+
+
+                //}
+                if (response.status == "error") {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Upload")
+                    $('#mod-progress').modal('hide');
+                    setTimeout(function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error Occurr',
+                            text: '' + response.Message+''
+
+                        });
+                    }, 10000)
+
+
+                }
+            },
+            error: function (response)
+            {
+
+                $('#btn-Save').empty();
+                $('#btn-Save').prop('disabled', false);
+                $("#btn-Save").append("Upload")
+                $('#mod-progress').modal('hide');
+                Swal.fire(" Some error occurr!", "" + response.Message+"", "error")
+                return;
+            }
+
+
+
+        });
+
+
+        }
+
+        ///////
+        function ShowBuyingTollSettings() {
+            debugger
+
+            $.ajax({
+                url: "GetBuyingTollSettings",
+                type: "GET",
+
+                success: function (result) {
+
+                    console.log(result)
+
+                    $("#primary").find('option[value="' + result.primaryPref + '"]').attr("selected", "selected");
+                    $("#primary").find('option[value="' + result.primaryPref + '"]').prop("selected", "selected");
+
+                    ///
+                    $("#secondary").find('option[value="' + result.secondaryPref + '"]').attr("selected", "selected");
+                    $("#secondary").find('option[value="' + result.secondaryPref + '"]').prop("selected", "selected");
+                    ///
+                    $("#tertiary").find('option[value="' + result.tertiaryPref + '"]').attr("selected", "selected");
+                    $("#tertiary").find('option[value="' + result.tertiaryPref + '"]').prop("selected", "selected");
+                    //
+                    $("#noofday").val(result.noOfDays)
+                    $("#BuyingToolSetting").modal("show");
+                }
+            });
+
+        }
+
+
+        function updateBuyingToolSettings() {
+
+            var primval = $("#primary :selected").val();
+            var secondval = $("#secondary :selected").val();
+            var tertval = $("#tertiary :selected").val();
+            var noofday = $("#noofday").val();
+            debugger
+            $.ajax({
+                url: "UpdateBuyingTollSettings",
+                type: "GET",
+                data: {
+                    primval: primval,
+                    secondval: secondval,
+                    tertval: tertval,
+                    noofday: noofday
+                },
+                success: function (result) {
+                                     
+                                   
+                    $("#BuyingToolSetting").modal("hide");
+                    swal.fire({
+                        icon: "success",
+                        title: '',
+                        text: 'Settings Updated',
+                        type: "success",
+                        timer: 1000,
+                    });
+                }
+            });
+        }
+    </script>
+
+
+
+}

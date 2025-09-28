@@ -1,0 +1,723 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+
+
+}
+<style>
+    .dropzone-wrapper {
+        height: 210px !important;
+    }
+
+    .dropzone-desc {
+        top: 70px !important;
+    }
+</style>
+<link href="~/Admin/css/manifest-file.css" rel="stylesheet" />
+<style>
+    .dropzone {
+        height: 100% !important;
+    }
+</style>
+<!-- End of Topbar -->
+<!-- Begin Page Content -->
+<div class="container-fluid">
+
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Manifest/AddManifest">Add Manifest</a>
+    </div>
+
+    <div class="container" style="padding:0 0 !important">
+        <div class="row">
+            <div class="col-md-12">
+
+                <a href="/Manifest/ManifestBulkMood" class="btn btn-primary float-lg-right">
+                    Add in Bulk
+                </a>
+                <button type="button" id="btn-Save" onclick="save()"
+                        class="btn btn-primary float-lg-right mr-2">
+                    Upload
+                </button>
+            </div>
+        </div>
+    </div>
+    <input type="text" value="0" hidden id="SectionCount" />
+    <section id="FormSectionforManifest">
+        <form method="post" enctype="multipart/form-data">
+            <div class="container" style="padding:30px 0 !important">
+                <div class="row">
+                    <div class="col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label for="spreadMode">Spread Type (*):</label>
+                            <select class="form-control" id="spreadMode" onchange="SpreadChang(0)">
+                                <option value="0">Select Spread Type</option>
+                                <option value="1">Direct Liquidation (DL)</option>
+                                <option value="3">The Recon Group (goTRG)</option>
+                                <option value="2">XPOLogistic (XPO)</option>
+                                <option value="4">Freight Quote (FQ)</option>
+                                <option value="5">Custom</option>
+
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-sm-12" id="XPODropdown" style="display:none">
+                        <div class="form-group">
+                            <label for="XPOLogisticInputType">Shipment Input Type (*):</label>
+                            <select class="form-control" id="XPOLogisticInputType" onchange="XPOLogistictInputTypeChang(0)">
+                                <option value="0">Select Input Type</option>
+                                <option value="1">Pdf file </option>
+                                <option value="2">Manually</option>
+
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4 col-sm-12" id="ProductDropdown" style="display:none">
+                        <div class="form-group">
+                            <label for="ProductInvoiceInputType">Product Invoice Input Type (*):</label>
+                            <select class="form-control" id="ProductInvoiceInputType" onchange="ProductInvoiceInputTypeChang(0)">
+                                <option value="0">Select Input Type</option>
+                                <option value="1">Pdf file </option>
+                                <option value="2">Manually</option>
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" id="XpologisticMainId">
+                    <div class="col-md-12 XPOPdfDives" style="display:none">
+                        <div class="form-group">
+                            <label class="control-label">Upload Shipment Invoices</label>
+                            <div class="preview-zone hidden">
+                                <div class="box box-solid">
+                                    <div class="box-header with-border">
+                                        <div id="XPOPreview"><b style="margin:0 auto">Preview</b></div>
+                                        <div class="box-tools pull-right">
+                                            <button id="XPOButton" type="button"
+                                                    class="btn btn-danger btn-xs remove-preview" onclick="XPOButtonClick(0)">
+                                                <i class="fa fa-times"></i> Reset This Form
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="box-body"></div>
+                                </div>
+                            </div>
+                            <div class="dropzone-wrapper" id="XPOUpladButton">
+                                <div class="dropzone-desc">
+                                    <i class="fas fa-cloud-download-alt fa-3x"></i>
+                                    <p>Choose pdf file or drag it here.</p>
+                                </div>
+                                <input type="file" id="XPOLogisticFile" name="img_logo" class="dropzone" accept="application/pdf" onchange="XPOLogisticFileChange(this,0)">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 XPOManuallyInputDives" style="display:none">
+                        <div class="row">
+                            <div class="col-md-6 col-sm-6" id="CustomeSpread" style="display:none">
+                                <div class="form-group">
+                                    <label for="XPOLogisticInvoice">Custom Spread Name:</label>
+                                    <input type="text" class="form-control" id="CustomeSpreadName" placeholder="Custome Spread">
+
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label for="XPOLogisticInvoice">Shipment Invoice:</label>
+                                    <input type="text" class="form-control" id="XPOLogisticInvoice" placeholder="Shipment Invoice">
+
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label for="XPOLogisticTotal">Shipment Total:</label>
+                                    <input type="text" class="form-control" id="XPOLogisticTotal" placeholder="Shipment Total">
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 col-sm-12 ProductPdfDives" style="display:none">
+                        <div class="row ">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="control-label">Upload PDF Invoice (*)</label>
+                                    <div class="preview-zone hidden">
+                                        <div class="box box-solid">
+                                            <div class="box-header with-border">
+                                                <div><div id="preview" class="row"><b style="margin:0 auto" id="previewhide">Preview</b></div></div>
+                                                <div class="box-tools pull-right">
+                                                    <button id="sigleImageButton" type="button"
+                                                            class="btn btn-danger btn-xs remove-preview" onclick="sigleImageButtonClick(0)">
+                                                        <i class="fa fa-times"></i> Reset This Form
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="box-body"></div>
+                                        </div>
+                                    </div>
+                                    <div class="dropzone-wrapper" id="UpladButton">
+                                        <div class="dropzone-desc">
+                                            <i class="fas fa-cloud-download-alt fa-3x"></i>
+                                            <p>Choose  pdf file or drag it here.</p>
+                                        </div>
+                                        <input type="file" id="pdfFile" name="img_logo" class="dropzone" accept="application/pdf" multiple onchange="pdfFileChange(this,0)">
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 ProductManuallyInputDives" style="display:none">
+                        <div class="row">
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label for="ProductInvoice">Product Invoice (*):</label>
+                                    <input type="text" class="form-control" id="ProductInvoice" placeholder="Product Invoice">
+
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-6">
+                                <div class="form-group">
+                                    <label for="ProductTotal">Product Total (*):</label>
+                                    <input type="text" class="form-control" id="ProductTotal" placeholder="Product Total">
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-6" id="DLShipmentTotla" style="display:none">
+                                <div class="form-group">
+                                    <label for="DLSTotal">Shipment Total:</label>
+                                    <input type="text" class="form-control" id="DLSTotal" placeholder="Shipment Total">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12" id="ExcelSheetDiv">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="control-label">Upload Excel Sheet (*)</label>
+                                    <div class="preview-zone hidden">
+                                        <div class="box box-solid">
+                                            <div class="box-header with-border">
+                                                <div><div id="MultipleImagePreview" class="row"><b style="margin:0 auto" id="ExcelPreviewhide">Preview</b></div></div>
+                                                <div class="box-tools pull-right">
+                                                    <button id="multipleImageButton" type="button"
+                                                            class="btn btn-danger btn-xs remove-preview" onclick="multipleImageButtonClick(0)">
+                                                        <i class="fa fa-times"></i> Reset This Form
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="box-body"></div>
+                                        </div>
+                                    </div>
+                                    <div class="dropzone-wrapper" id="MultipleFileUplodButton">
+                                        <div class="dropzone-desc">
+                                            <i class="fas fa-cloud-download-alt fa-3x"></i>
+                                            <p>Choose Excel Sheet or drag it here.</p>
+                                        </div>
+                                        <input type="file" id="MultipleExcel" name="img_logo" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" class="dropzone" multiple onchange="MultipleExcelChange(this,0)">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+
+            </div>
+        </form>
+
+    </section>
+
+
+    <!-- file upload cards-->
+</div>
+<!-- /.container-fluid -->
+@*PROGRESS BAR MODAL*@
+<div class="modal fade in" id="mod-progress" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-body" style="padding:50px 50px 50px 50px">
+                <h4 style="color:black"><b>Manifest Progress:</b></h4>
+                <div class="text-center">
+
+                    <div id="result" style="font-size: 1.1em; padding-bottom: 5px; padding-top:20px">
+                        <p id="progressBarParagraph"></p>
+                    </div>
+                    <div style="font-size: 1.1em; padding-bottom: 5px; padding-top:5px">
+                        <p>Iterations: (<span id="OutOfIteration"></span>/<span id="TotalIteration"></span>)</p>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressbarResult" style="width:0%; text-align:center; ">0%</div>
+                    </div>
+                    <br />
+                </div>
+            </div>
+        </div>
+        <!-- /.modal-content -->
+    </div>
+    <!-- /.modal-dialog -->
+</div>
+
+<!-- Bootstrap core JavaScript-->
+<script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+
+<script src="~/Admin/Js/sb-admin-2.min.js">
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#ExcelSheetDiv").addClass("col-md-12");
+    });
+    function SpreadChang(x) {
+
+        $("#CustomeSpread").css("display", "none")
+        var SpreadValue = $("#spreadMode").val();
+        if (SpreadValue == "1" || SpreadValue == "3") {
+            $("#ProductDropdown").css("display", "block");
+            $("#XPODropdown").css("display", "none");
+            $(".XPOPdfDives").css("display", "none");
+            $(".XPOManuallyInputDives").css("display", "none");
+
+
+            $("#ProductInvoiceInputType").val("1");
+            $("#ExcelSheetDiv").removeClass("col-md-12");
+            $("#ExcelSheetDiv").addClass("col-md-6");
+            $(".ProductPdfDives").css("display", "block");
+            $(".ProductManuallyInputDives").css("display", "none");
+
+
+
+        }
+        if (SpreadValue == "2" || SpreadValue == "4") {
+            $("#ProductDropdown").css("display", "block");
+            $("#XPODropdown").css("display", "block");
+
+            $("#ProductInvoiceInputType").val("1");
+            $("#XPOLogisticInputType").val("1");
+
+            $(".XPOPdfDives").css("display", "block");
+            $(".XPOManuallyInputDives").css("display", "none");
+
+
+
+            $("#ExcelSheetDiv").removeClass("col-md-12");
+            $("#ExcelSheetDiv").addClass("col-md-6");
+            $(".ProductPdfDives").css("display", "block");
+            $(".ProductManuallyInputDives").css("display", "none");
+        }
+        if (SpreadValue == "5") {
+            $("#ProductDropdown").css("display", "block");
+            $("#XPODropdown").css("display", "block");
+            $(".XPOPdfDives").css("display", "none");
+            $(".XPOManuallyInputDives").css("display", "block");
+            $("#CustomeSpread").css("display", "block")
+
+            $("#XPOLogisticInputType").val("2");
+            $("#ProductInvoiceInputType").val("1");
+            $("#ExcelSheetDiv").removeClass("col-md-12");
+            $("#ExcelSheetDiv").addClass("col-md-6");
+            $(".ProductPdfDives").css("display", "block");
+            $(".ProductManuallyInputDives").css("display", "none");
+
+        }
+    }
+
+    //Show Upload file
+    function XPOLogistictInputTypeChang(x) {
+        debugger
+        var XPOInpute = $("#XPOLogisticInputType").val();
+        if (XPOInpute == 1) {
+            $(".XPOPdfDives").css("display", "block");
+            $(".XPOManuallyInputDives").css("display", "none");
+        }
+        if (XPOInpute == 2) {
+            $(".XPOPdfDives").css("display", "none");
+            $(".XPOManuallyInputDives").css("display", "block");
+
+            $("#DLShipmentTotla").css("display", "none");
+        }
+    }
+
+
+    function ProductInvoiceInputTypeChang(x) {
+
+
+
+        var SpreadValue = $("#spreadMode").val();
+        var ProductInvoice = $("#ProductInvoiceInputType").val();
+        if (ProductInvoice == 1) {
+            $("#ExcelSheetDiv").removeClass("col-md-12");
+            $("#ExcelSheetDiv").addClass("col-md-6");
+            $(".ProductPdfDives").css("display", "block");
+            $(".ProductManuallyInputDives").css("display", "none");
+
+        }
+        if (ProductInvoice == 2) {
+            $("#ExcelSheetDiv").addClass("col-md-12");
+            $("#ExcelSheetDiv").removeClass("col-md-6");
+            $(".ProductPdfDives").css("display", "none");
+            $(".ProductManuallyInputDives").css("display", "block");
+
+            if (SpreadValue === "1" || SpreadValue === "3") {
+                $("#DLShipmentTotla").css("display", "block");
+            }
+
+        }
+    }
+
+    function pdfFileChange(pdffile, x) {
+        debugger
+        $("#previewhide").css("display", "none")
+        //$("#UpladButton").css("display", "none");
+        //$("#preview").empty();
+        var $preview = $('#preview');
+        if (pdffile.files) $.each(pdffile.files, readAndPreview);
+
+        function readAndPreview(i, file) {
+            var reader = new FileReader();
+            $(reader).on("load", function () {
+                var imageSrc = "../Admin/Images/pdf-icon.png";
+                if (file.name.length > 25) {
+                    $preview.append($("<div class='col-md-6' style='margin-bottom:10px;' ><img src=" + imageSrc + " title=" + file.name + "  style='width: 68px;height: 84px;'><p class='pt-4'>" + file.name.slice(0, 25) + "...</p><div>"));
+                }
+                else {
+                    $preview.append($("<div class='col-md-6' style='margin-bottom:10px;' ><img src=" + imageSrc + " title=" + file.name + "  style='width: 68px;height: 84px;'><p class='pt-4'>" + file.name + "</p><div>"));
+                }
+            });
+            reader.readAsDataURL(file);
+        }
+        $("#preview").css("padding-top", "55px")
+    }
+
+    function XPOLogisticFileChange(xpofile, x) {
+        $("#XPOUpladButton").css("display", "none");
+        $("#XPOPreview").empty();
+        var $preview = $('#XPOPreview');
+        if (xpofile.files) $.each(xpofile.files, readAndPreview);
+
+        function readAndPreview(i, file) {
+            var reader = new FileReader();
+            $(reader).on("load", function () {
+                var imageSrc = "../Admin/Images/pdf-icon.png";
+                $preview.append($("<img src=" + imageSrc + " title=" + file.name + "><p class='pt-4'>" + file.name/*.slice(0, 19)*/ + "</p>"));
+            });
+            reader.readAsDataURL(file);
+        }
+        $("#XPOPreview").css("padding-top", "45px")
+    }
+    //Reset Pdf Form
+
+    function XPOButtonClick(x) {
+        $("#XPOPreview").empty();
+        $("#XPOPreview").append("<b style='margin: 0 auto'>Preview</b>");
+        $("#XPOUpladButton").css("display", "block");
+        $("#XPOPreview").css("padding-top", "0px");
+
+        document.getElementById("XPOLogisticFile").value = null;
+    }
+
+    //Reset Pdf Form
+
+    function sigleImageButtonClick(x) {
+        $("#preview").empty();
+        $("#preview").append("<b style='margin: 0 auto' id='previewhide'>Preview</b>");
+        $("#UpladButton").css("display", "block");
+        $("#preview").css("padding-top", "0px");
+        document.getElementById("pdfFile").value = null;
+    }
+    //reset excel form
+    function multipleImageButtonClick(x) {
+        $("#MultipleImagePreview").empty();
+        $("#MultipleImagePreview").append("<b style='margin: 0 auto' id='ExcelPreviewhide'>Preview</b>")
+        $("#MultipleFileUplodButton").css("display", "block");
+        $("#MultipleImagePreview").css("padding-top", "0px");
+        document.getElementById("MultipleExcel").value = null;
+    }
+
+</script>
+
+<!-- Page level plugins -->
+
+
+<script>
+    function MultipleExcelChange(excelfile, x) {
+        debugger
+        $("#ExcelPreviewhide").css("display", "none")
+        //$("#MultipleFileUplodButton").css("display", "none");
+        //$("#MultipleImagePreview").empty();
+        var $preview = $('#MultipleImagePreview');
+        var idstokeep = [0, 2];
+        var _files = Array.prototype.slice.call(readAndPreview).splice(idstokeep[0], idstokeep[1]);
+        if (excelfile.files) $.each(excelfile.files, readAndPreview);
+
+        function readAndPreview(i, file) {
+            debugger
+            //if (!/\.(jpe?g|png|gif)$/i.test(file.name)) {
+            //    return alert(file.name + " is not an image");
+            //} // else...
+
+            var reader = new FileReader();
+
+            $(reader).on("load", function (i) {
+                var imageSrc = "../Admin/Images/excel-icon.png";
+                $preview.append($("<div class='col-md-6'><img src=" + imageSrc + " title=" + file.name + " style='width:92px;height:107px;'><p class='pt-4'>" + file.name + "</p><div>"));
+            });
+
+            reader.readAsDataURL(file);
+            $("#MultipleImagePreview").css("padding-top", "40px")
+
+        }
+    }
+    //Show Upload Excel firle
+
+    function showMultipleExcel() {
+
+
+
+    }
+</script>
+<script src="~/Admin/Js/SweatAlert2.js"></script>
+<script>
+   function save()
+   {
+
+       var SectionCount = $("#SectionCount").val();
+       var IntegerCount = parseInt(SectionCount);
+       var formData = new FormData();
+       var CountList = [];
+       CountList.push(0);
+       formData.append("CountList", CountList);
+       formData.append("SectionCount", SectionCount);
+       var ProductInvoice = $("#pdfFile").val();
+       var SpreadMode = $("#spreadMode").val();
+       var XPOLogisticInputeType = $("#XPOLogisticInputType").val();
+       var ProductInvoiceInputType = $("#ProductInvoiceInputType").val();
+       var XPOLogisticInvoice = $("#XPOLogisticInvoice").val();
+       var XPOLogisticTotal = $("#XPOLogisticTotal").val();
+       var ProductInvoiceId = $("#ProductInvoice").val();
+       var ProdurctInvoiceTotal = $("#ProductTotal").val();
+       var DLShipmentTotal = $("#DLSTotal").val();
+       var CustomSpreadName = $("#CustomeSpreadName").val();
+
+       if (SpreadMode == "0") {
+           Swal.fire({
+               icon: 'error',
+               title: 'Selection Error',
+               text: 'Please Select Spread Type!'
+
+           });
+           return;
+       }
+       if (SpreadMode == 2) {
+           if (XPOLogisticInputeType == "0") {
+               Swal.fire({
+                   icon: 'error',
+                   title: 'Selection Error',
+                   text: 'Please Select XPOLogistic Input Type!'
+
+               });
+               return;
+           }
+       }
+       if (ProductInvoiceInputType == "0") {
+           Swal.fire({
+               icon: 'error',
+               title: 'Selection Error',
+               text: 'Please Select Product Invoice Input Type!'
+
+           });
+           return;
+       }
+       if (ProductInvoiceInputType == "1") {
+
+           if (ProductInvoice == "") {
+               Swal.fire({
+                   icon: 'error',
+                   title: 'Validation Error',
+                   text: 'Please Provide Product Invoice pdf!'
+
+               });
+               return;
+           }
+       }
+       if (ProductInvoiceInputType == "2") {
+           if (ProdurctInvoiceTotal == "") {
+               Swal.fire({
+                   icon: 'error',
+                   title: 'Validation Error',
+                   text: 'Please Provide Product Invoice Information!'
+               });
+               return;
+           }
+       }
+       var Excel = $("#MultipleExcel").val();
+       if (Excel == "") {
+           Swal.fire({
+               icon: 'error',
+               title: 'Validation Error',
+               text: 'Please Provide Excel Sheets!'
+           })
+       }
+       //single image
+
+       var totalFiles = document.getElementById('pdfFile').files.length;
+       for (var i = 0; i < totalFiles; i++) {
+           var file = document.getElementById('pdfFile').files[i];
+           formData.append("pdf", file);
+       }
+       //MultipleExcel
+       var totalFiles = document.getElementById('MultipleExcel').files.length;
+       for (var i = 0; i < totalFiles; i++) {
+           var file = document.getElementById('MultipleExcel').files[i];
+           formData.append("ExcelSheets", file);
+       }
+       //XPoLOgistic
+       formData.append("xpoLogisticInvoice", XPOLogisticInvoice);
+       formData.append("xpoLogisticTotal", XPOLogisticTotal);
+       formData.append("productInvoice", ProductInvoiceId);
+       formData.append("produrctInvoiceTotal", ProdurctInvoiceTotal);
+
+       formData.append("XPOLogisticInputeType", XPOLogisticInputeType);
+       formData.append("ProductInvoiceInputType", ProductInvoiceInputType);
+       formData.append("DlShipmentTotal", DLShipmentTotal)
+       formData.append("SpreadType", SpreadMode);
+       formData.append("CustomSpreadName", CustomSpreadName)
+       var checkXPO = $("#XPOLogisticFile").val();
+       if (checkXPO != "") {
+           var totalFiles = document.getElementById('XPOLogisticFile').files.length;
+           for (var i = 0; i < totalFiles; i++) {
+               var file = document.getElementById('XPOLogisticFile').files[i];
+               formData.append("XPOLogistic", file);
+           }
+       }
+       var file = document.getElementById('XPOLogisticFile').files[i];
+       formData.append("XPOLogistic", file);
+       $('#btn-Save').empty();
+       $('#btn-Save').prop('disabled', true);
+       $("#btn-Save").append("Uploading....")
+      // $('#mod-progress').modal('show');
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("SaveManifestIteration", "Manifest")',
+            data: formData,
+            cache: false,
+            contentType: false,
+            processData: false,
+
+            success: function (response)
+            {
+
+                if (response.status == "WrongData")
+                {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Upload");
+                    $('#mod-progress').modal('hide');
+                    if (response.errorCode == 1) {
+                       window.location = "/Manifest/ManifestIterations"
+                    }
+                }
+
+                if (response.status == "success")
+                {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Upload")
+                    //$('#mod-progress').modal('hide');
+                    //setTimeout(function () {
+                    //    Swal.fire({
+                    //        icon: 'success',
+                    //        title: 'Successfully Added',
+                    //        text: 'Sheet spread and save data successfully.'
+
+                    //    });
+                    //}, 10000)
+
+
+                    setTimeout(function () {
+                        window.location = "/Manifest/ManifestIterations"
+                    },3000)
+
+                }
+                if (response.status == "error") {
+                    $('#btn-Save').empty();
+                    $('#btn-Save').prop('disabled', false);
+                    $("#btn-Save").append("Upload")
+                    $('#mod-progress').modal('hide');
+                    setTimeout(function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error Occurr',
+                            text: '' + response.Message+''
+
+                        });
+                    }, 10000)
+
+
+                }
+            },
+            error: function (response)
+            {
+
+                $('#btn-Save').empty();
+                $('#btn-Save').prop('disabled', false);
+                $("#btn-Save").append("Upload")
+                $('#mod-progress').modal('hide');
+                Swal.fire(" Some error occurr!", "" + response.Message+"", "error")
+                return;
+            }
+
+
+
+        });
+
+    }
+</script>
+@*<script>
+        $(function () {
+
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chathub")
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+            console.log(connection);
+            connection.start().then(function () {
+                console.log('Connection established!');
+            }).catch(function (err) {
+                return console.error(err.toString());
+            });
+            connection.on("AddProgress", function (progressMessage, ProgressPercnet) {
+
+                $("#progressbarResult").css("width", "" + ProgressPercnet + "%");
+                $("#progressbarResult").html(ProgressPercnet);
+
+                var message = progressMessage + ":" + ProgressPercnet + "%";
+                $('#progressBarParagraph').text(message);
+
+                if (ProgressPercnet == 100) {
+                    GetNotification();
+
+                }
+
+            });
+            connection.on("TotalIteration", function (TotalIteration) {
+                $("#TotalIteration").text(TotalIteration)
+            });
+            connection.on("OutofIteration", function (outofIteration) {
+                $("#OutOfIteration").text(outofIteration);
+            });
+        })
+    </script>*@

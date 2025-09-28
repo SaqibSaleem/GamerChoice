@@ -1,0 +1,101 @@
+﻿
+@model List<Sku_scanning_app.Models.ScannedProductsLabels>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/3.1.7/signalr.min.js"></script>
+
+    <meta name="viewport" content="width=device-width" />
+    <title>Show Labels</title>
+    <style type="text/css" media="print">
+    </style>
+
+    <script>
+        function printImg() {
+            var printButton = document.getElementById("PrintButton");
+            if (printButton != null) {
+                printButton.style.visibility = 'hidden';
+            }
+            window.print();
+            if (printButton != null) {
+                printButton.style.visibility = 'visible';
+            }
+        }
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chathub")
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        async function start() {
+            try {
+                await connection.start();
+                console.log("SignalR Connected.");
+            } catch (err) {
+                console.log(err);
+                setTimeout(start, 5000);
+            }
+        };
+
+        connection.onclose(async () => {
+            await start();
+        });
+
+        // Start the connection.
+        start();
+        connection.on("Print3", (SKUsList, dpi, message) => {
+
+            window.location.href = '/Home/Print3?SKUsList=' + SKUsList + "&dpi=" + dpi;
+
+            console.log(SKUsList);
+        });
+
+        window.onload = function () {
+
+            console.log('hello');
+            var printerOpen = false;
+            @if(ViewBag.OpenPrinter == true)
+            {
+                @:printerOpen = true;
+            }
+
+            if (printerOpen == true) {
+                console.log('printer');
+                setTimeout(isLoaded, 100);
+            }
+        };
+
+        function isLoaded() {
+            for (var i = 0; i < window.frames.length; i++) {
+
+                window.frames[i].focus();
+                window.frames[i].print();
+            }
+        }
+
+    </script>
+
+</head>
+<body>
+    @if (ViewBag.OpenPrinter != true)
+    {
+        <input type="button" id="PrintButton" value="Print Images" onclick="isLoaded()" @*onclick="printImg()"*@ />
+    }
+    <br>
+    @for (int i = 0; Model != null && i < Model.Count; i++)
+    {
+        <iframe id="pdf-@i" name="pdf" class="iframe" src="@Model[i].ImagePath"></iframe>
+
+        if ((i + 1) < Model.Count)
+        {
+            <p style="page-break-before: always" />
+        }
+    }
+</body>
+</html>

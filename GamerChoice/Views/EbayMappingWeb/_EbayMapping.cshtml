@@ -1,0 +1,47 @@
+﻿
+@model IEnumerable<eBayMapping>
+@{
+    var Counter = 1;
+}
+
+    <thead>
+        <tr>
+            <th>Sr#</th>
+            <th>Category</th>
+            <th>Condition</th>
+            <th>EBay Condition</th>
+            <th>Condition Listing Id</th>
+            <th>Condition Pricing Id</th>
+            <th>Condition Description</th>
+            <th>Description 1</th>
+            <th>Description 2</th>
+            <th>Description 3</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Counter</td>
+                <td>@item.Category</td>
+                <td>@item.Condition</td>
+                <td>@item.eBayCondition</td>
+                <td>@item.ConditionIdListing</td>
+                <td>@item.ConditionIdPricing</td>
+                <td>@item.ConditionDescription</td>
+                <td>@item.Description1</td>
+                <td>@item.Description2</td>
+                <td>@item.Description3</td>
+                <td>
+                    <a href="~/EbayMappingWeb/DuplicateMappingRecord/@item.Id" title="Duplicate")"><i class="fa fa-clone"></i></a>
+                    <a href="~/EbayMappingWeb/EditMappingRecord/@item.Id" title="Edit"><i class="fa fa-edit"></i></a>
+                    <a href="#" title="Delete" onclick="Delete(@item.Id)"><i class="fa fa-trash-alt"></i></a>
+
+                </td>
+            </tr>
+            Counter++;
+        }
+
+    </tbody>
+

@@ -1,0 +1,225 @@
+﻿@model Sku_scanning_app.Models.Helpers.ShippingHelper.SalesDataForLabelPrinting
+<style>
+
+    .order_model {
+        width: 80% !important;
+        left: 15% !important;
+        margin-top: 5% !important;
+    }
+
+</style>
+@{
+    
+    <div class="orders_list">
+        <input type='number' hidden class="IdsClass" value="@Model.Id" />
+        <div class="checkbox_div">
+            @*checkbox div*@
+            <div>
+                <div class="SalesRecordNumber" hidden>@Model.SalesRecordNumber</div>
+                <input type="text" class="SalesRecordNumbersToView" hidden value="@Model.OrderIdToView">
+            </div>
+            <div>
+                @if(Model.isMultipleOrder==false)
+                {
+                    <button class="tag-combine" type="button">&nbsp; <i class="fa fa-check"></i>COMBINED</button>
+                }
+                else if (Model.IsCombined == true && Model.isMultipleOrder==true && Model.ShippingService.Contains("ups"))
+                {
+                    <button class="tag-combine" type="button">&nbsp; <i class="fa fa-check"></i>UPS</button>
+                }
+                else
+                {
+                    <button class="tag-combine" type="button">&nbsp; <i class="fa fa-check"></i>Multiple</button>
+                }
+
+            </div>
+            <div>
+                <p class="order_no">@Model.OrderIdToView</p>
+            </div>
+        </div>
+
+        <div class="table_data">
+            @*table-data div*@
+            @*Expected date Div*@
+            <div class="priority_div">
+                @if (Model.ErrorStatus == true)
+                {
+                    <span id=@("ExpectedDate_container"+Model.SalesRecordNumber) style="display:none" class="expected"></span>
+                }
+                else
+                {
+                    if (Model.EstimatedDeliveryDate == "" || Model.EstimatedDeliveryDate == null)
+                    {
+                        <span id=@("ExpectedDate_container"+Model.SalesRecordNumber) style="display:none" class="expected">
+                        </span>
+                    }
+                    else
+                    {
+                        <div id=@("ExpectedDate_container"+Model.SalesRecordNumber) class="expected"><span>Expected by </span><strong>@Convert.ToDateTime(Model.EstimatedDeliveryDate).ToString("MMM dd")</strong></div>
+                    }
+                }
+                <p class="buyer_paid">Shipping on Date <span class="ship-on-date-color prominent-fields">@Convert.ToDateTime(Model.ShippedOnDate).ToString("MMM dd")</span><br> Sale Date <span class="prominent-fields" style="color:green">@Convert.ToDateTime(Model.SaleDate).ToString("MMM dd")</span><br/> Buyer paid 
+                    @if(@Model.ShippingCost == null || @Model.ShippingCost == 0){<span class="prominent-fields">$0.00</span>}else{<span style="font-weight:700">$@Model.ShippingCost</span>}  for <span class="prominent-fields">@Model.ShippingService</span>  @*@item.postalCode*@</p>
+            </div>
+            @*Product Detail*@
+            <div class="product_details">
+                @foreach (var ModelList in Model.ItemDataList)
+                {
+                    <div class="single_product">
+                        <div class="product_img">
+                            <img src="@ModelList.Images" />
+                        </div>
+                        <div class="product_p">
+                            <p class="p_name">@ModelList.ProductTitle</p>
+                            <p class="p_sku">SKU: @ModelList.SKU <br> Qty: @ModelList.Quantity Sold for: $@ModelList.SalePrice </p>
+                        </div>
+                    </div>
+                }
+            </div>
+            @*Address*@
+            <div class="cust_address">
+                <span id=@("buyer_name"+Model.SalesRecordNumber) class="p_addr BuyerFullName">@Model.BuyerFullName</span>
+                <span id=@("addressline1"+Model.SalesRecordNumber) class="p_addr AddressLine1"> @Model.AddressLine1 </span>
+                <span id=@("state_province"+Model.SalesRecordNumber) class="p_addr StateOrProvince">@Model.StateOrProvince</span>
+                <span id=@("city"+Model.SalesRecordNumber) class="p_addr City">@Model.City</span>
+                <span id=@("ZipCode"+Model.SalesRecordNumber) class="p_addr ZipCode">@Model.postalCode</span>
+                <span id=@("CountryCode"+Model.SalesRecordNumber) class="p_addr CountryCode">@Model.CountryCode</span>
+                @if (string.IsNullOrEmpty(Model.LabelURL) && Model.IsCombined == true)
+                {
+                    <p class="edit_addr"><a class="Addresslink">Edit</a></p>
+                }
+                <div style="padding-top:5px">
+                <select id="PackingPresets" class="form-control" style="font-size:11px">
+                <option value="">Package Name</option>
+                <option value="15">Box</option>
+                <option value="16">Bubble Mailer</option>
+                <option value="17">Priority Flat Rate</option>
+                <option value="18">Priority Mailing Box</option>
+                </select>
+                </div>
+                <div style="padding-top:5px">
+                <select id="PackingPresetsPackageName" class="form-control" style="font-size:11px;display:none">
+                </select>
+                </div>
+            </div>
+            @*Packing Info*@
+            <div class="packing_info">
+            <div hidden class="isDimensionsSorted">@Model.isDimensionsSorted</div>
+                @if (string.IsNullOrEmpty(Model.LabelURL) && Model.IsCombined == true)
+                {
+                    <div aria-label="Select delivery service" data-bind="@Model.SalesRecordNumber,@Model.OrderId" class="ShipmentOption shipment_options disableclass">
+                        <p id=@("ServiceType_" + Model.OrderId) class="ServiceType  prominent-fields">@Model.ShippingService</p>
+                        <i class="fa fa-caret-down"></i>
+                    </div>
+                    <div class="dimensions" data-bind="@Model.OrderIdToView">
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input class="WeightMajor ChangeDimensionsOrWeight" id=@("WeightMajor_"+Model.SalesRecordNumber) value="@Model.SkuWeightMajor" type="number" />
+                                <span>lb</span>
+                            </div>
+                            <div class="single-wt">
+                                <input class="WeightMinor id=@("WeightMinor_"+Model.SalesRecordNumber) ChangeDimensionsOrWeight" value="@Model.SkuWeightMinor" type="number" />
+                                <span>oz</span>
+                            </div>
+                            <div>
+                                <i class="fa fa-search fa-lg searchRates" style="margin-top:13px; cursor:pointer"></i>
+                            </div>
+                            
+                        </div>
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input class="Length ChangeDimensionsOrWeight" id=@("Length_"+Model.SalesRecordNumber) aria-label="lb" type="number" value="@Model.SkuPackageLength" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input class="Width ChangeDimensionsOrWeight" id=@("Width_"+Model.SalesRecordNumber) type="number" value="@Model.SkuPackageWidth" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input  class="Depth ChangeDimensionsOrWeight" id=@("Depth_"+Model.SalesRecordNumber) type="number" value="@Model.SkuPackageDepth" />
+                                <span>in</span>
+                            </div>
+                             <div>
+                                <i class="fa fa-retweet fa-lg ChangeDimensions" style="margin-top:13px; cursor:pointer"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dim_desc">
+                        @if (Model.ErrorStatus == true)
+                        {
+                            <span id="@("ServiceLimit"+Model.SalesRecordNumber)" class="max-dimensions__details text-danger" style="font-size:11px">@Model.LimitMessage</span>
+                        }
+                        else
+                        {
+                            <span id="@("ServiceLimit"+Model.SalesRecordNumber)" class="max-dimensions__details" style="font-size:11px">@Model.LimitMessage</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div aria-label="Select delivery service" data-bind="@Model.SalesRecordNumber,@Model.OrderId" class="shipment_options">
+                        <p id=@("ServiceType_" + Model.SalesRecordNumber)>@Model.ShippingService</p>
+                        <i class="fa fa-caret-down"></i>
+                    </div>
+                    <div class="dimensions">
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input id=@("WeightMajor_"+Model.SalesRecordNumber) disabled  value="@Model.SkuWeightMajor" onfocus="Save_SalesRecorsAndSku(@Model.SalesRecordNumber,@Model.SKU)" type="text" />
+                                <span>lb</span>
+                            </div>
+                            <div class="single-wt">
+                                <input  id=@("WeightMinor_"+Model.SalesRecordNumber) disabled value="@Model.SkuWeightMinor" onfocus="Save_SalesRecorsAndSku(@Model.SalesRecordNumber,@Model.SKU)" type="text" />
+                                <span>oz</span>
+                            </div>
+                        </div>
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input id=@("Length_"+Model.SalesRecordNumber)  disabled onfocus="Save_SalesRecorsAndSku(@Model.SalesRecordNumber,@Model.SKU)" aria-label="lb" type="text" value="@Model.SkuPackageLength" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input id=@("Width_"+Model.SalesRecordNumber) type="text" disabled  value="@Model.SkuPackageWidth" onfocus="Save_SalesRecorsAndSku(@Model.SalesRecordNumber,@Model.SKU)" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input type="text" id=@("Depth_"+Model.SalesRecordNumber) disabled  value="@Model.SkuPackageDepth" onfocus="Save_SalesRecorsAndSku(@Model.SalesRecordNumber,@Model.SKU)" />
+                                <span>in</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dim_desc">
+                        @if (Model.ErrorStatus == true)
+                        {
+                            <span id="@("ServiceLimit"+Model.SalesRecordNumber)" class="max-dimensions__details" style="color:red;font-size:11px">@Model.LimitMessage</span>
+                        }
+                        else
+                        {
+                            <span id="@("ServiceLimit"+Model.SalesRecordNumber)" class="max-dimensions__details" style="font-size:11px">@Model.LimitMessage</span>
+                        }
+                    </div>
+                }
+            </div>
+            @*Price*@
+            <div class="price_tab" style="justify-content:flex-start">
+                @*<p class="product_price">$8.24</p><i class="fa fa-check-circle"></i>*@
+                @if (Model.ErrorStatus == true)
+                {
+                    <span class="product_price" style="display:none" id=@("price_container"+Model.SalesRecordNumber)></span>
+                }
+                else
+                {
+                    if (string.IsNullOrEmpty(Model.LabelURL) && Model.IsCombined == true)
+                    {
+                        <span class="product_price" style="display:none" id=@("price_container"+Model.SalesRecordNumber)>
+                        </span>
+                    }
+                    else
+                    {
+                        <div class="product_price" id=@("price_container"+Model.SalesRecordNumber)>$@Model.LabelAmount&nbsp;<img height="25" src="~/assets/images/CheckRound.png" /></div>
+                        <button style="width:75px" onclick="printJS('@Model.LabelURL')" class="btn-header">Print</button>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}

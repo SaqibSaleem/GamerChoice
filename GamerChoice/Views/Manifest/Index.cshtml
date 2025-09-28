@@ -1,0 +1,890 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model List<Sku_scanning_app.Models.ManifestDB>
+@{
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+    var GetManufectureIndex = Sku_scanning_app.Controllers.ManifestController.GetColumnOrderNo("Manufacturer");
+    var GetCategoryIndex = Sku_scanning_app.Controllers.ManifestController.GetColumnOrderNo("Category");
+    var RetailPriceIndex = Sku_scanning_app.Controllers.ManifestController.GetColumnOrderNo("Retail Price");
+    var ProductCostIndex = Sku_scanning_app.Controllers.ManifestController.GetColumnOrderNo("Product Cost");
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<style>
+    .select2-search__field
+    {
+        height:26px !important;
+    }
+    #dataTable_filter input {
+        width: 432px;
+        height: 35px;
+        font-size: 17px;
+    }
+    .select2-selection--single {
+        height: 37px !important;
+    }
+    .select2-selection__arrow
+    {
+        top:6px !important;
+        right:2px;
+    }
+    #select2-SelectCategory-container, #select2-selectManufecture-container {
+        line-height: 35px !important
+    }
+    thead tr th, tfoot tr th {
+        white-space: nowrap
+    }
+
+    .PreventLineBreak {
+        white-space: nowrap;
+    }
+
+    .tooltip-inner {
+        max-width: 1000px !important;
+        max-height: 50px;
+        background: #4e73df;
+    }
+
+    table tbody tr td {
+        white-space: nowrap;
+    }
+
+    .modal-body label {
+        padding-left: 10px;
+    }
+
+    .customRadio input {
+        width: 21px;
+        height: 19px;
+    }
+
+    .customRadio {
+        padding-bottom: 10px;
+    }
+
+    #orderTable {
+        max-height: 300px;
+    }
+
+        #orderTable table thead tr:nth-child(1) th {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+    .ui-widget-header {
+        background: #4e73df !important;
+    }
+</style>
+
+<div class="modal fade" id="UpcImageModel" tabindex="-1" role="dialog" aria-labelledby="UpcImageModel" aria-hidden="true">
+    <div class="modal-dialog  modal-dialog-centered" role="document">
+        <div class="modal-content" style="padding-left:20px; padding-right:20px">
+            <div class="modal-header" style="margin-top:30px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container" id="UpcImage">
+
+                </div>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="CustomTableView" tabindex="-1" role="dialog" aria-labelledby="ExcelSheetModelTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document" style="padding:100px 100px">
+        <div class="modal-content" style="padding-left:20px; padding-right:20px">
+            <div class="modal-header" style="margin-top:30px;">
+                <h4 class="modal-title" id="exampleModalCenterTitle" style="color:black;font-weight:bold">Customize active view</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+                            <h5 style="color:black; font-weight:bold; padding-bottom:20px;">Availble Options</h5>
+                            <div class="row">
+
+
+                                <div class="col-lg-6 col-md-6">
+                                    @{
+                                        var count = 1;
+                                        var columns = Sku_scanning_app.Controllers.ManifestController.GetColumns();
+
+                                    }
+                                    @for (int i = 0; i < columns.Count; i++)
+                                    {
+                                        if (i <= 7)
+                                        {
+                                            if (columns[i].ColumnName != "Manufacturer" && columns[i].ColumnName != "Category" && columns[i].ColumnName != "Retail Price" && columns[i].ColumnName != "Product Cost")
+                                            {
+                                                if (columns[i].IsShow == true)
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ","")" checked /><label for="@columns[i].ColumnName.Replace(" ","")">@columns[i].ColumnName</label> </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ","")" /><label for="@columns[i].ColumnName.Replace(" ","")">@columns[i].ColumnName</label> </div>
+
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ","")" checked disabled /><label for="@columns[i].ColumnName.Replace(" ","")">@columns[i].ColumnName</label> </div>
+
+                                            }
+                                        }
+
+                                    }
+
+                                </div>
+                                <div class="col-lg-6 col-md-6">
+                                    @for (var i = 0; i < columns.Count; i++)
+                                    {
+                                        if (i > 7)
+                                        {
+                                            if (columns[i].ColumnName != "Manufacturer" && columns[i].ColumnName != "Category" && columns[i].ColumnName != "Retail Price" && columns[i].ColumnName != "Product Cost")
+                                            {
+                                                if (columns[i].IsShow == true)
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ","")" checked /><label for="@columns[i].ColumnName.Replace(" ","")">@columns[i].ColumnName</label> </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ","")" /><label for="@columns[i].ColumnName.Replace(" ","")">@columns[i].ColumnName</label> </div>
+
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="customRadio"><input type="checkbox" id="@columns[i].ColumnName.Replace(" ","")" checked disabled /><label for="@columns[i].ColumnName.Replace(" ","")">@columns[i].ColumnName</label> </div>
+
+                                            }
+                                        }
+
+                                    }
+
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+                            <h5 style="color:black; font-weight:bold; padding-bottom:20px;">Columns Order</h5>
+                            <div class="table-responsive table-wrapper-scroll-y my-custom-scrollbar" id="orderTable">
+                                <table class="table table-bordered" id="CustomViewTable" width="100%" cellspacing="0">
+                                    <tbody>
+                                         @foreach (var inc in Sku_scanning_app.Controllers.ManifestController.GetColumns().OrderBy(x => x.OderNo))
+                                         {
+                                            <tr>
+                                                <td>
+                                                    @inc.ColumnName
+                                                    <input type="hidden" name="LocationId" class="ColumnOrder" value="@inc.Id" />
+                                                </td>
+                                            </tr>
+                                          }
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-lg-12 col-md-12 col-sm-12" style="margin-bottom:50px;">
+                            <button type="button" class="btn btn-primary" onclick="SaveCustomSetting()">Save Changes</button>
+                            <button type="button" class="btn btn-primary" data-dismiss="modal" aria-label="Close">Cancle</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+<!-- Begin Page Content -->
+<div class="container-fluid">
+    <div class="breadCrumbs">
+        <a href="/Admin/Index">Home</a> <span> | </span>
+        <a href="/Manifest/ManifestIterations">Manifest Iterations</a><span> | </span>
+        <a href="#">Iteration Detail</a>
+    </div>
+    <!-- Page Heading -->
+    <h1 class="h3 mb-2 text-gray-800">Iteration Detail</h1>
+
+
+    <!-- DataTales Example -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+           
+            <div class="row">
+                <div class="col-xl-8 col-lg-12 col-md-12 col-sm-12">
+
+                    <div class="row mb-4">
+                        <div class="col-lg-6 col-md-6 col-sm-12">
+                            <p><label>Retail Price : <span id="live_range_val" readonly style="border:0; background:none; font-weight:bold;"></span></label></p>
+                            <div id="val_range" style="width: 100%"></div>
+                        </div>
+                        <div class="col-lg-6 col-md-6 col-sm-12">
+                            <p><label>Product Cost : <span id="Productlive_range_val" readonly style="border:0; background:none; font-weight:bold;"></span></label></p>
+                            <div id="ProductCost_val_range" style="width:100%"></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6 col-md-6 col-sm-12 ManufacturerdynamicSelector">
+                            <div class="form-group">
+                                <label for="selectManufecture">Manufacturer :</label>
+                                <select class="form-control" id="selectManufecture" multiple>
+                                    
+                                </select>
+                                <p id="ManufacturSelectCount" style="margin-top:5px" ></p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-md-6 col-sm-12 CategorydynamicSelector" >
+                            <div class="form-group">
+                                <label for="SelectCategory">Category :</label>
+                                <select class="form-control" id="SelectCategory" multiple>
+                                   
+                                </select>
+                                <p id="CaegroySelectCuunt" style="margin-top:5px" ></p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-xl-4 col-lg-12 col-md-12  col-sm-12  d-flex align-items-center justify-content-end">
+                    <a type="button" asp-controller="Manifest" asp-action="ManifestIterations" class="btn btn-primary">Back to Manifest Iterations</a>
+                    <button type="button" class="btn btn-primary mx-1" data-toggle="modal" data-target="#CustomTableView">Customize View</button>
+                    @*<a type="button" asp-controller="Manifest" asp-action="UpdateManifest" class="btn btn-primary mt-4">Update ManifestDB</a>*@
+                    <button type="button" class="btn btn-primary " onclick="RestFilter()">Reset Filters</button>
+
+                </div>
+                
+            </div>
+            </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            @foreach (var inc in Sku_scanning_app.Controllers.ManifestController.GetColumns().Where(p => p.IsShow == true).OrderBy(x => x.OderNo))
+                            {
+                                @*if (inc.ColumnName == "Shipment Cost")
+                                    {
+                                        <th data-toggle="tooltip" data-placement="top" class="@inc.ColumnName.Replace(" ", "")" title="Extended Retail Price / Total Extended Retail Price * Shipment total">@inc.ColumnName</th>
+                                    }*@
+                                if (inc.ColumnName == "Product Cost")
+                                {
+                                    <th data-toggle="tooltip" data-placement="top" class="@inc.ColumnName.Replace(" ", "")" title="Shipment Cost + Product Total">@inc.ColumnName</th>
+                                }
+                                else if (inc.ColumnName == "Extended PC")
+                                {
+                                    <th data-toggle="tooltip" data-placement="top" class="@inc.ColumnName.Replace(" ", "")" title="Product Cost * Quantity">@inc.ColumnName</th>
+                                }
+                                else
+                                {
+                                    <th class="@inc.ColumnName.Replace(" ", "")">@inc.ColumnName</th>
+                                }
+                            }
+                        </tr>
+                    </thead>
+
+                    @*<tbody>
+                            @if (Model != null)
+                            {
+                                @foreach (var inc in Model)
+                                {
+                                    <tr>
+                                        <td>@inc.ShipmentOnvoiceId</td>
+                                        <td>@inc.ProductInvoiceId</td>
+                                        <td class="PreventLineBreak">@inc.Title</td>
+                                        <td>@inc.Manufacturer</td>
+                                        <td class="PreventLineBreak">@inc.Category</td>
+                                        <td class="PreventLineBreak">@inc.Model</td>
+                                        <td>@inc.Functionality</td>
+                                        <td class="PreventLineBreak">@inc.Condition</td>
+                                        <td>@inc.UPC</td>
+                                        <td>@inc.Quantity</td>
+                                        <td>$@inc.RetailPrice</td>
+                                        <td>$@inc.ExtendedRetailPrice</td>
+                                        @if (inc.ShipmentCost != 0)
+                                        {
+                                            <td>$@inc.ShipmentCost</td>
+                                        }
+                                        else
+                                        {
+                                            <td>@inc.ShipmentCost</td>
+
+                                        }
+
+                                        <td>$@inc.ProductCost</td>
+                                        <td>$@inc.ExtendedPC</td>
+                                        <td>$@inc.PerUPCPrice</td>
+                                    </tr>
+                                }
+                            }
+
+                        </tbody>*@
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+<!-- /.container-fluid -->
+<!-- Bootstrap core JavaScript-->
+<script src="~/Admin/Js/Jquery/jquery.min.js"></script>
+<script src="~/Admin/Js/bootstrap/bootstrap.bundle.min.js"></script>
+
+<!-- Core plugin JavaScript-->
+<script src="~/Admin/Js/jquery-easing/jquery.easing.min.js"></script>
+
+<!-- Custom scripts for all pages-->
+<script src="~/Admin/Js/sb-admin-2.min.js"></script>
+<!-- Page level plugins -->
+<link href="~/Admin/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+<link href="~/Admin/datatables/fixedHeader.dataTables.min.css" rel="stylesheet" />
+
+
+<script src="~/Admin/datatables/jquery.dataTables.min.js"></script>
+<script src="~/Admin/datatables/dataTables.bootstrap4.min.js"></script>
+<script src="~/Admin/datatables/datatables-demo.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $('#selectManufecture').on('select2-loaded', function (e) {
+        debugger
+        dropDownList = e.items.results;
+    }).on('select2-selecting', function (e) {
+        debugger
+        console.log(dropDownList);
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        var ManufactureSearchValue = "";
+        var CategorySearchalue = "";
+        //set Selected Item to 0
+        $("#ManufacturSelectCount ").text("0 Item Selected");
+        $("#CaegroySelectCuunt ").text("0 Item Selected");
+
+        //initialize Manufacturer Select2
+        var Manufacturerselect2 = $('#selectManufecture').select2({
+            placeholder: "Select Manufacturer",
+            minimumResultsForSearch: 4,
+            tags: [],
+            separator: ";",
+            //templateResult: formatState,
+            //templateSelection: formatState,
+            closeOnSelect: false,
+        
+        });
+
+        //inititalize category select2
+        var Categoryselect2 = $('#SelectCategory').select2({
+            placeholder: "Select Category",
+            tags: [],
+            separator: ";",
+            closeOnSelect: false,
+          
+        });
+        //relavent Multiple value add on search in Manufacturer select2
+        $(document).on("keyup", ".ManufacturerdynamicSelector .select2-selection--multiple .select2-search__field", function (e) {
+            if (this.value != "") {
+                ManufactureSearchValue = this.value
+            }
+
+            debugger
+            let searchParams = new URLSearchParams(window.location.search);
+            let id = searchParams.get('IterationId');
+            if (e.keyCode == 13) {
+                $.ajax({
+                    url: "/Manifest/GetManifacturerSearchData",
+                    type: "POST",
+                    data:
+                    {
+                        SearchQuery: ManufactureSearchValue, Id: id
+                    },
+                    success: function (data) {
+                        if (data.status === "success") {
+                            //var newOption = new Option(data.text, data.id, false, false);
+                            $("#selectManufecture").select2({ placeholder: "Select Manufacturer", allowClear: true })
+                            $("#selectManufecture").select2("val", "All");
+
+                            $("#selectManufecture").val(data.list).trigger("change");
+                            $('.ManufacturerdynamicSelector .select2-selection__rendered .select2-selection__choice').hide().slice(0, 4).show();
+                           
+                           // $("#ManufacturSelectCount").css("display", "block");
+                            //$("#ManufacturSelectCount ").text("" + data.list.length + " Items Selected");
+                        }
+                    }
+                });
+            }
+        });
+       //set count on change manufacture select2
+        $(document).on("change","#selectManufecture",function (e) {
+           
+            debugger
+            var data=  $('#selectManufecture').select2('data');
+            $("#ManufacturSelectCount").css("display", "block");
+            if (data.length == 1 || data.length == 0) {
+                $("#ManufacturSelectCount ").text("" + data.length + " Item Selected");
+            }
+            else {
+                $("#ManufacturSelectCount ").text("" + data.length + " Items Selected");
+            }
+            $('.ManufacturerdynamicSelector .select2-selection__rendered .select2-selection__choice').hide().slice(0, 4).show();
+
+        });
+         //relavent Multiple value add on search in category select2
+        $(document).on("keyup",".CategorydynamicSelector .select2-selection--multiple .select2-search__field", function (e) {
+            debugger
+            if (this.value != "") {
+                CategorySearchalue = this.value;
+            }
+            let searchParams = new URLSearchParams(window.location.search);
+            let id = searchParams.get('IterationId');
+            if (e.keyCode == 13) {
+              
+                $.ajax({
+                    url: "/Manifest/GetCategorySearchData",
+                    type: "POST",
+                    data:
+                    {
+                        SearchQuery: CategorySearchalue, Id: id
+                    },
+                    success: function (data) {
+                        if (data.status === "success") {
+                            //var newOption = new Option(data.text, data.id, false, false);
+                            $("#SelectCategory").select2({ placeholder: "Select Manufacturer", allowClear: true })
+                            $("#SelectCategory").select2("val", "All");
+                            $("#SelectCategory").val(data.list).trigger("change");
+                            $('.CategorydynamicSelector .select2-selection__rendered .select2-selection__choice').hide().slice(0, 2).show();
+                        }
+                    }
+                });
+            }
+        });
+
+        //set count on change cateogry select2
+        $(document).on("change", "#SelectCategory", function (e) {
+
+            debugger
+            var data = $('#SelectCategory').select2('data');
+            $("#ManufacturSelectCount").css("display", "block");
+            if (data.length == 1 || data.length == 0) {
+                $("#CaegroySelectCuunt ").text("" + data.length + " Item Selected");
+            }
+            else {
+                $("#CaegroySelectCuunt ").text("" + data.length + " Items Selected");
+            }
+            $('.CategorydynamicSelector .select2-selection__rendered .select2-selection__choice').hide().slice(0, 2).show();
+
+        });
+    function formatState(state)
+    {
+            if (!state.id) {
+                return state.text;
+            }
+            var $state = $(
+                '<span><input type="checkbox" id="' + state.id + '" name="scales" checked> ' + state.text + '</span>'
+            );
+            return $state;
+    };
+    });
+</script>
+<script>
+
+    function SaveCustomSetting() {
+        debugger
+        var ShipmentInvoice = 0;
+        var ProductInvoice = 0
+        var Title = 0;
+        var Category = 0;
+        var Manufacture = 0
+        var Model = 0;
+        var Functionality = 0;
+        var Condition = 0;
+        var UPC = 0;
+        var Quantity = 0;
+        var RetailPrice = 0;
+        var ExtendedRetailPrice = 0;
+
+        var ProductCost = 0;
+        var ExtendedPC = 0;
+        var Image = 0;
+        var MSRP = 0;
+        var ColumnOrder = [];
+        $(".ColumnOrder").map(function () {
+            var id = this.value;
+            ColumnOrder.push(id);
+        })
+        if ($("#Manufacturer").is(':checked')) {
+            Manufacture = 1
+        }
+        if ($("#ShipmentInvoice").is(':checked')) {
+            ShipmentInvoice = 1
+        }
+        if ($("#ProductInvoice").is(':checked')) {
+            ProductInvoice = 1
+        }
+        if ($("#Title").is(':checked')) {
+            Title = 1
+        }
+        if ($("#Category").is(':checked')) {
+            Category = 1
+        }
+        if ($("#Model").is(':checked')) {
+            Model = 1
+        }
+        if ($("#Functionality").is(':checked')) {
+            Functionality = 1
+        }
+        if ($("#Condition").is(':checked')) {
+            Condition = 1
+        }
+        if ($("#UPC").is(':checked')) {
+            UPC = 1
+        }
+        if ($("#Quantity").is(':checked')) {
+            Quantity = 1
+        }
+        if ($("#RetailPrice").is(':checked')) {
+            RetailPrice = 1
+        }
+        if ($("#ExtendedRetailPrice").is(':checked')) {
+            ExtendedRetailPrice = 1
+        }
+
+        if ($("#ProductCost").is(':checked')) {
+            ProductCost = 1
+        }
+        if ($("#ExtendedPC").is(':checked')) {
+            ExtendedPC = 1
+        }
+        if ($("#Image").is(':checked')) {
+            Image = 1
+        }
+
+
+
+
+        $.ajax({
+            url: "/Manifest/CustomeManifestIterationDetailView",
+            type: "POST",
+            data: {
+                shipInvoice: ShipmentInvoice,
+                productInvoice: ProductInvoice,
+                title: Title,
+                category: Category,
+                manufature: Manufacture,
+                model: Model,
+                fucntionality: Functionality,
+                condition: Condition,
+                upc: UPC,
+                quantity: Quantity,
+                retailprice: RetailPrice,
+                extendedRetialPrice: ExtendedRetailPrice,
+
+                productcoset: ProductCost,
+                extendpc: ExtendedPC,
+                image: Image,
+                ColumsList: ColumnOrder
+            },
+            success: function (response) {
+                if (response.status == "success") {
+                    window.location.reload();
+                }
+            },
+            error: function (response) {
+
+            }
+        });
+    }
+</script>
+
+<script>
+    function RestFilter() {
+        $('.dataTable').DataTable().clear().destroy();
+        ManifestIterationDetail();
+        $("#CaegroySelectCuunt ").text("0 Item Selected")
+        $("#ManufacturSelectCount ").text("0 Item Selected")
+        $("#selectManufecture").select2('val', 'All').trigger("chang");
+        $("#SelectCategory").select2('val', 'All').trigger("chang");
+ 
+        //$("#select2-selectManufecture-container").text('Select Manufacturer');
+        //$("#select2-SelectCategory-container").text('Select Category');
+        //$('#select2-SelectCategory-container').prop('title', 'Select Category');
+        //$('#select2-selectManufecture-container').prop('title', 'Select Manufacturer');
+    }
+    $(document).ready(function () {
+
+        ManifestIterationDetail();
+    });
+    function ManifestIterationDetail() {
+           debugger
+        let searchParams = new URLSearchParams(window.location.search);
+        let id = searchParams.get('IterationId')
+        var val_range;
+        $.fn.dataTable.ext.search.push(
+            function (settings, data, dataIndex)
+            {
+                var min = parseFloat(val_range.slider("values", 0));
+                var max = parseFloat(val_range.slider("values", 1));
+                var col = parseFloat(data[@RetailPriceIndex]) || 0; // data[number] = column number
+                if ((isNaN(min) && isNaN(max)) ||
+                    (isNaN(min) && col <= max) ||
+                    (min <= col && isNaN(max)) ||
+                    (min <= col && col <= max)) {
+                    return true;
+                }
+                return false;
+            }
+        );
+          $.fn.dataTable.ext.search.push(
+            function (settings, data, dataIndex)
+            {
+                  var min = parseFloat(Product_val_range.slider("values", 0));
+                  var max = parseFloat(Product_val_range.slider("values", 1));
+                var col = parseFloat(data[@ProductCostIndex]) || 0; // data[number] = column number
+                if ((isNaN(min) && isNaN(max)) ||
+                    (isNaN(min) && col <= max) ||
+                    (min <= col && isNaN(max)) ||
+                    (min <= col && col <= max)) {
+                    return true;
+                }
+                return false;
+            }
+        );
+        val_range = $("#val_range");
+        var live_range_val = $("#live_range_val");
+
+        var Product_val_range;
+        Product_val_range = $("#ProductCost_val_range");
+        var Product_live_range_val = $("#Productlive_range_val");
+
+
+       var table= $("#dataTable").DataTable({
+           "processing": true,
+           "serverSide": true,
+           "ordering": true,
+           "scrollY": 500,
+           "pageLength": @ViewBag.PerPageLength,
+           "deferRender": true,
+           "fixedHeader": {
+               header: true,
+               footer: true
+           },
+           "bFilter" : true,
+           "order": [],
+           "scrollX": true,
+           "filter": true,
+
+           initComplete: function () {
+               $("#live_range_val").text("$" +@ViewBag.MinRetailPirce + " - $" +@ViewBag.MaxRetailPirce);
+               $("#Productlive_range_val").text("$" + @ViewBag.MinProductCost + " - $" +@ViewBag.MaxProductCost)
+                this.api().columns([@GetManufectureIndex]).every(function () {
+                    var column = this;
+                    var select = $('#selectManufecture')
+                        .on('change', function () {
+                            var val = "";
+                            if ($(this) != "") {
+                                var getlist = $('#selectManufecture').select2('data');
+                                var datalenth = getlist.length;
+                                for (var i = 0; i < datalenth; i++) {
+                                    if (i == datalenth - 1) {
+                                        val += getlist[i].text
+                                    }
+                                    else {
+                                        val += getlist[i].text + ";"
+                                    }
+                                }
+                            }
+                            else {
+                                val = $(this).val();
+                            }
+                           
+                            column.search(val).draw();
+                        });
+
+                    //column.data().unique().sort().each(function (d, j) {
+                    //    select.append('<option value="' + d + '">' + d + '</option>')
+                    //});
+                });
+
+                 this.api().columns([@GetCategoryIndex]).every(function () {
+                    var column = this;
+                     var select = $('#SelectCategory')
+                         .on('change', function () {
+                             var val = "";
+                             if ($(this) != "") {
+                                 var getlist = $('#SelectCategory').select2('data');
+                                 var datalenth = getlist.length;
+                                 for (var i = 0; i < datalenth; i++) {
+                                     if (i == datalenth - 1) {
+                                         val += getlist[i].text
+                                     }
+                                     else {
+                                         val += getlist[i].text + ";"
+                                     }
+                                 }
+                             }
+                             else {
+                                 val = $(this).val();
+                             }
+                            
+                            column.search(val).draw();
+                        });
+
+                    //column.data().unique().sort().each(function (d, j) {
+                    //    select.append('<option value="' + d + '">' + d + '</option>')
+                    //});
+                 });
+
+                this.api().columns([@RetailPriceIndex]).every(function () {
+                    var column = this;
+                    val_range.slider({
+                        range: true,
+                        min: @ViewBag.MinRetailPirce,
+                        max: @ViewBag.MaxRetailPirce,
+                        step: 1,
+                        values: [@ViewBag.MinRetailPirce, @ViewBag.MaxRetailPirce],
+                        slide: function (event, ui) {
+                            live_range_val.empty();
+                            live_range_val.append("$" + ui.values[0] + " - " + "$" + ui.values[1]);
+                        },
+                        stop: function (event, ui) {
+                            debugger
+
+                            var val = $("#live_range_val").text();
+                            column.search(val).draw();
+                        }
+                    });
+                });
+
+                this.api().columns([@ProductCostIndex]).every(function () {
+                    var column = this;
+                    Product_val_range.slider({
+                         range: true,
+                         min: @ViewBag.MinProductCost,
+                         max: @ViewBag.MaxProductCost ,
+                         step: 1,
+                         values: [@ViewBag.MinProductCost, @ViewBag.MaxProductCost ],
+                         slide: function (event, ui) {
+                             Product_live_range_val.empty();
+                             Product_live_range_val.append("$" + ui.values[0] + " - " + "$" + ui.values[1]);
+                         },
+                         stop: function (event, ui) {
+                             var val = $("#Productlive_range_val").text();
+                             column.search(val).draw();
+                         }
+                     });
+                });
+                loadfilters();
+            },
+            "ajax": {
+                "url": "/Manifest/GetManifestDBByIdDataTable",
+                "type": "POST",
+                "datatype": "json",
+                "data":
+                {
+                    Id: id
+                }
+            },
+
+
+       });
+
+
+    }
+
+
+    $(document).ready(function () {
+
+    });
+</script>
+<script>
+    function loadfilters() {
+        var baseUrl = (window.location).href; // You can also use document.URL
+        var id = baseUrl.substring(baseUrl.lastIndexOf('=') + 1);
+        
+        $.ajax({
+            url: "/Manifest/GetManifestDBCategories",
+            type: "POST",
+            datatype: "json",
+            data: { IterationId: id},
+            success: function (data) {
+                $('#SelectCategory').empty();
+                for (var i = 0; i < data.list.length; i++) {
+                    $('#SelectCategory').append('<option value="' + data.list[i] + '">' + data.list[i] + '</option>')
+
+                }
+
+                $.ajax({
+                    url: "/Manifest/GetManifestDBManufectures",
+                    type: "POST",
+                    datatype: "json",
+                    data: { IterationId: id},
+                    success: function (data) {
+                        $('#selectManufecture').empty();
+                        for (var i = 0; i < data.list.length; i++) {
+                            $('#selectManufecture').append('<option value="' + data.list[i] + '">' + data.list[i] + '</option>')
+                        }
+
+                    }
+                });
+
+            }
+        });
+
+
+    }
+</script>
+<script>
+    $(document).ready(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+</script>
+
+
+<script>
+    function UpcImageGet(UPC) {
+        debugger
+        var UpcValue = UPC.value;
+        $.ajax({
+            url: "/Manifest/GetImage",
+            type: "POST",
+            data: { upc: UpcValue },
+            success: function (response) {
+                $("#UpcImageModel").modal('show');
+                debugger
+                $("#UpcImage").empty();
+
+                $("#UpcImage").append("<img src='" + response.image + "' style='width:100%; height:100%'>");
+
+
+            }
+        });
+    }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.js"></script>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.css" rel="stylesheet">
+<script type="text/javascript">
+
+    $("#CustomViewTable tbody").sortable();
+</script>

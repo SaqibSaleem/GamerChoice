@@ -1,0 +1,279 @@
+﻿@model Sku_scanning_app.Models.Helpers.ShippingHelper.DataForLabelPrinting
+
+<span hidden id="CombineCount">@Model.CombineCount</span>
+
+@foreach (var item in Model.SalesDataForLabelPrintingList)
+{
+    <div class="orders_list">
+        <input type='number' hidden class="IdsClass" value="@item.Id" />
+        <div class="checkbox_div">
+            @*checkbox div*@
+            <div>
+                <input id=@("sales_record"+item.OrderIdToView) type="checkbox" class="checkbox_order @item.OrderIdToView" />
+                <div class="SalesRecordNumber" hidden>@item.SalesRecordNumber</div>
+                <input type="text" class="SalesRecordNumbersToView" hidden value="@item.OrderIdToView">
+            </div>
+            @if (item.IsCombined == true && item.isMultipleOrder==false)
+            {
+                <div class="combine-tag">
+                    <button class="tag-combine" type="button" disabled>&nbsp; <i class="fa fa-check"></i><div class="CombineCount">COMBINED</div></button>
+                </div>
+            }
+            else if (item.IsCombined == true && item.isMultipleOrder==true)
+            {
+                if (item.IsCombined == true && item.isMultipleOrder==true && item.ShippingService.Contains("ups"))
+                {
+                    <div class="combine-tag">
+                    <button class="tag-combine" type="button" disabled>&nbsp; <i class="fa fa-check"></i>UPS</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="combine-tag">
+                    <button class="tag-combine" type="button" disabled>&nbsp; <i class="fa fa-check"></i>Multiple</button>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="combine-tag">
+                    @*<button class="tag-combine" type="button" disabled>&nbsp; <i class="fa fa-check"></i><div class="CombineCount">UPS</div></button>*@
+                </div>
+            }
+            <div>
+                <p class="order_no">@item.OrderIdToView</p>
+            </div>
+            @if (item.IsCombined == true && item.isMultipleOrder==false)
+            {
+                <div style="display:flex">
+                    <span data-bind="@item.OrderIdToView" class="UnCombineOrders undo-combine">Undo combine</span>
+                </div>
+            }
+        </div>
+
+        <div class="table_data">
+            @*table-data div*@
+            @*Expected date Div*@
+            <div class="priority_div">
+                @if (item.ErrorStatus == true)
+                {
+                    <span id=@("ExpectedDate_container"+item.SalesRecordNumber) style="display:none" class="expected"></span>
+                }
+                else
+                {
+                    if (item.IsCombined == true)
+                    {
+                        <span id=@("ExpectedDate_container"+item.SalesRecordNumber) hidden class="expected">
+                        </span>
+                    }
+                    else
+                    {
+                        <div id=@("ExpectedDate_container"+item.SalesRecordNumber) class="expected">
+                            @if(string.IsNullOrEmpty(item.EstimatedDeliveryDate) && item.AddressResultCode != "200")
+                            {
+                                
+                            }
+                            else
+                            {
+                                <span>Expected by <span class="prominent-fields">@Convert.ToDateTime(item.EstimatedDeliveryDate).ToString("MMM dd")</span></span>
+                            }
+                        </div>
+                    }
+                }
+                <p class="buyer_paid">Shipping on Date <span class="ship-on-date-color prominent-fields">@Convert.ToDateTime(item.ShippedOnDate).ToString("MMM dd")</span><br> Sale Date <span class="prominent-fields" style="color:green">@Convert.ToDateTime(item.SaleDate).ToString("MMM dd")</span><br/> Buyer paid 
+                    @if(@item.ShippingCost == null || @item.ShippingCost == 0){<span class="prominent-fields">$0.00</span>}else{<span style="font-weight:700">$@item.ShippingCost</span>}  for <span class="prominent-fields">@item.ShippingService</span><br/>Tracking No: @item.TrackingId  @*@item.postalCode*@</p>
+            </div>
+            @*Product Detail*@
+            <div class="product_details">
+                @foreach (var itemList in item.ItemDataList)
+                {
+                    <div class="single_product">
+                        <div class="product_img">
+                            <img src="@itemList.Images" />
+                        </div>
+                        <div class="product_p">
+                            <p class="p_name">@itemList.ProductTitle</p>
+                            <p class="p_sku">SKU: @itemList.SKU <br> Qty: @itemList.Quantity Sold for: $@itemList.SalePrice </p>
+                        </div>
+                    </div>
+                }
+                <button class="more_less btn-header" style="display:none">More</button>
+            </div>
+            @*Address*@
+            <div class="cust_address">
+                <span id=@("buyer_name"+item.SalesRecordNumber) class="p_addr BuyerFullName">@item.BuyerFullName</span>
+                <span id=@("addressline1"+item.SalesRecordNumber) class="p_addr AddressLine1"> @item.AddressLine1 </span>
+                <span id=@("addressline2"+item.SalesRecordNumber) class="p_addr AddressLine2"> @item.AddressLine2 </span>
+                <span id=@("state_province"+item.SalesRecordNumber) class="p_addr StateOrProvince">@item.StateOrProvince</span>
+                <span id=@("city"+item.SalesRecordNumber) class="p_addr City">@item.City</span>
+                <span id=@("ZipCode"+item.SalesRecordNumber) class="p_addr ZipCode">@item.postalCode</span>
+                <span id=@("CountryCode"+item.SalesRecordNumber) class="p_addr CountryCode">@item.CountryCode</span>
+                @if (item.IsCombined != true)
+                {
+                    <p class="edit_addr"><a class="Addresslink">Edit</a></p>
+                    <div style="padding-top:5px">
+                <select id="PackingPresets" class="form-control PackingPresets" style="font-size:11px">
+                <option value="">Package Name</option>
+                <option value="15">Box</option>
+                <option value="16">Bubble Mailer</option>
+                <option value="17">Priority Flat Rate</option>
+                <option value="18">Priority Mailing Box</option>
+                </select>
+                </div>
+                <div style="padding-top:5px">
+                <select id="PackingPresetsPackageName" class="form-control PackingPresetsPackageName" style="font-size:11px;display:none">
+                </select>
+                </div>
+                }
+            </div>
+            @*Packing Info*@
+            <div class="packing_info">
+                <div hidden class="isDimensionsSorted">@item.isDimensionsSorted</div>
+                @if (item.IsCombined != true)
+                {
+                    <div aria-label="Select delivery service" data-bind="@item.SalesRecordNumber,@item.OrderId" class="ShipmentOption shipment_options">
+                        <p class="prominent-fields" id=@("ServiceType_" + item.SalesRecordNumber)>@item.ShippingService</p>
+                        <i class="fa fa-caret-down"></i>
+                    </div>
+                    <div class="dimensions">
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input id=@("WeightMajor_"+item.SalesRecordNumber) class="ChangeDimensionsOrWeight" value="@item.SkuWeightMajor" type="number" />
+                                <span>lb</span>
+                            </div>
+                            <div class="single-wt">
+                                <input testid="weight-minor" id=@("WeightMinor_"+item.SalesRecordNumber) class="ChangeDimensionsOrWeight" value="@item.SkuWeightMinor" type="number" />
+                                <span>oz</span>
+                            </div>
+                            
+                        </div>
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input id=@("Length_"+item.SalesRecordNumber) class="ChangeDimensionsOrWeight Length"  aria-label="lb" type="number" value="@item.SkuPackageLength" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input id=@("Width_"+item.SalesRecordNumber) class="ChangeDimensionsOrWeight Width" type="number" value="@item.SkuPackageWidth" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input type="number" id=@("Depth_"+item.SalesRecordNumber) class="ChangeDimensionsOrWeight Depth" value="@item.SkuPackageDepth"  />
+                                <span>in</span>
+                            </div>
+                            <div>
+                                <i class="fa fa-retweet fa-lg ChangeDimensions" style="margin-top:13px; cursor:pointer"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dim_desc">
+                        @if (item.ErrorStatus == true)
+                        {
+                            <span id="@("ServiceLimit"+item.SalesRecordNumber)" class="max-dimensions__details text-danger" style="font-size:11px">@item.LimitMessage</span>
+                        }
+                        else
+                        {
+                            <span id="@("ServiceLimit"+item.SalesRecordNumber)" class="max-dimensions__details" style="font-size:11px">@item.LimitMessage</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div aria-label="Select delivery service" data-bind="@item.SalesRecordNumber,@item.OrderId" class="shipment_options">
+                        <p class="prominent-fields" id=@("ServiceType_" + item.SalesRecordNumber)>@item.ShippingService</p>
+                        <i class="fa fa-caret-down"></i>
+                    </div>
+                    <div class="dimensions">
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input id=@("WeightMajor_"+item.SalesRecordNumber) disabled testid="weight-major" value="@item.SkuWeightMajor" onfocus="Save_SalesRecorsAndSku(@item.SalesRecordNumber,@item.SKU)" type="text" />
+                                <span>lb</span>
+                            </div>
+                            <div class="single-wt">
+                                <input testid="weight-minor" id=@("WeightMinor_"+item.SalesRecordNumber) disabled value="@item.SkuWeightMinor" onfocus="Save_SalesRecorsAndSku(@item.SalesRecordNumber,@item.SKU)" type="text" />
+                                <span>oz</span>
+                            </div>
+                        </div>
+                        <div class="wt">
+                            <div class="single-wt">
+                                <input id=@("Length_"+item.SalesRecordNumber) testid="weight-major" disabled onfocus="Save_SalesRecorsAndSku(@item.SalesRecordNumber,@item.SKU)" aria-label="lb" type="text" value="@item.SkuPackageLength" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input id=@("Width_"+item.SalesRecordNumber) type="text" disabled testid="weight-minor" value="@item.SkuPackageWidth" onfocus="Save_SalesRecorsAndSku(@item.SalesRecordNumber,@item.SKU)" />
+                                <span>in</span>
+                            </div>
+                            <div class="single-wt">
+                                <input type="text" id=@("Depth_"+item.SalesRecordNumber) disabled testid="weight-minor" value="@item.SkuPackageDepth" onfocus="Save_SalesRecorsAndSku(@item.SalesRecordNumber,@item.SKU)" />
+                                <span>in</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dim_desc">
+                        @if (item.ErrorStatus == true)
+                        {
+                            <span id="@("ServiceLimit"+item.SalesRecordNumber)" class="max-dimensions__details" style="color:red;font-size:11px">@item.LimitMessage</span>
+                        }
+                        else
+                        {
+                            <span id="@("ServiceLimit"+item.SalesRecordNumber)" class="max-dimensions__details" style="font-size:11px">@item.LimitMessage</span>
+                        }
+                    </div>
+                }
+            </div>
+            @*Mark For Paid *@
+            <div class=".mark_tab">
+                @if(@item.ShippingCost != 0 && @item.ShippingCost != null)
+                {
+                    <img height="30" src="assets/images/warning-sign.png" />
+                }
+                
+            </div>
+            @*Price*@
+            <div class="price_tab">
+                @*<p class="product_price">$8.24</p><i class="fa fa-check-circle"></i>*@
+                @if (item.ErrorStatus == true)
+                {
+                    @if(item.IsCombined == true)
+                    {
+                        
+                    }
+                    else
+                    {
+                         <span class="product_price" style="display:none" id=@("price_container"+item.SalesRecordNumber)></span>
+                    }
+                   
+                }
+                else
+                {
+                    @*<span class="doller-sign">$</span>*@
+                    if (item.IsCombined == true)
+                    {
+                        <span class="product_price" style="display:none" id=@("price_container"+item.SalesRecordNumber)>
+                        </span>
+                    }
+                    else
+                    {
+                        if(item.LabelAmount == null && item.AddressResultCode != "200")
+                        {
+                            <div style="display:flex;flex-direction:column">
+                            <div class="product_price" id=@("price_container"+item.SalesRecordNumber)>
+                                 <span class='text-danger AddressError' style='font-size:17px;font-weight:900'>!</span>@item.AddressResultCodeDescription
+                            </div>
+                            <div>
+                                <input id="SkipAddress" class="SkipAddress" type="checkbox" />
+                                <label style="color:red">Skip</label>
+                            </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="product_price" id=@("price_container"+item.SalesRecordNumber)>
+                                $<span class="labelCost">@item.LabelAmount</span><img height="25" src="assets/images/CheckRound.png" />
+                            </div>
+                        }
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
